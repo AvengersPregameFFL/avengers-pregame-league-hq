@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-11-29T02:09:27.128186+00:00",
+      "verified_at": "2026-11-29T20:29:15.708854+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -198,7 +198,7 @@
       ]
     },
     "11": {
-      "verified_at": "2026-11-29T02:09:27.222307+00:00",
+      "verified_at": "2026-11-29T20:29:15.851276+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -263,7 +263,7 @@
       ]
     },
     "12": {
-      "verified_at": "2026-11-29T02:09:27.318689+00:00",
+      "verified_at": "2026-11-29T20:29:16.015868+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -271,12 +271,12 @@
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
-              "points": 67.7
+              "points": 89.4
             },
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 117.9
+              "points": 151.0
             }
           ]
         },
@@ -286,12 +286,12 @@
             {
               "roster_id": 1,
               "name": "Juggernauts Jumbo Package",
-              "points": 111.74
+              "points": 128.04
             },
             {
               "roster_id": 3,
               "name": "Fantastic Four Skin",
-              "points": 35.6
+              "points": 93.86
             }
           ]
         },
@@ -301,12 +301,12 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 34.74
+              "points": 52.44
             },
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 25.1
+              "points": 69.24
             }
           ]
         },
@@ -316,19 +316,19 @@
             {
               "roster_id": 7,
               "name": "Loki Down Bad",
-              "points": 17.66
+              "points": 80.26
             },
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 26.5
+              "points": 78.9
             }
           ]
         }
       ]
     },
     "13": {
-      "verified_at": "2026-11-29T02:09:27.411277+00:00",
+      "verified_at": "2026-11-29T20:29:16.151535+00:00",
       "matchups": [
         {
           "matchup_id": 1,
