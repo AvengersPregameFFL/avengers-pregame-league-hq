@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 12,
-  "generated_at_utc": "2026-11-28T22:48:38.231135+00:00",
+  "generated_at_utc": "2026-11-29T03:45:27.804643+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -334,6 +334,12 @@
       "position": "QB",
       "status": "Inactive",
       "team": "BAL"
+    },
+    "4892": {
+      "name": "Baker Mayfield",
+      "position": "QB",
+      "status": "Active",
+      "team": "TB"
     },
     "4983": {
       "name": "DJ Moore",
@@ -1078,7 +1084,7 @@
       "players": [
         "11560",
         "12512",
-        "5012",
+        "4892",
         "5844",
         "5967",
         "6650",
@@ -1095,7 +1101,7 @@
       "reserve": [],
       "roster_id": 8,
       "starters": [
-        "8183",
+        "4892",
         "9224",
         "8138",
         "6801",
@@ -1828,7 +1834,7 @@
         "players": [
           "11560",
           "12512",
-          "5012",
+          "4892",
           "5844",
           "5967",
           "6650",
@@ -1845,7 +1851,7 @@
         "points": 26.5,
         "roster_id": 8,
         "starters": [
-          "8183",
+          "4892",
           "9224",
           "8138",
           "6801",
@@ -2202,7 +2208,7 @@
         "players": [
           "11560",
           "12512",
-          "5012",
+          "4892",
           "5844",
           "5967",
           "6650",
@@ -2219,7 +2225,7 @@
         "points": 0.0,
         "roster_id": 8,
         "starters": [
-          "8183",
+          "4892",
           "9224",
           "8138",
           "6801",
