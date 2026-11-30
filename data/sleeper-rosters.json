@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 12,
-  "generated_at_utc": "2026-11-29T21:46:32.217329+00:00",
+  "generated_at_utc": "2026-11-30T03:27:35.961732+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -1529,7 +1529,7 @@
           "9488",
           "GB"
         ],
-        "points": 139.84,
+        "points": 180.84,
         "roster_id": 1,
         "starters": [
           "3294",
@@ -1548,8 +1548,8 @@
           33.3,
           7.3,
           20.4,
-          2.7,
-          1.8,
+          26.8,
+          18.7,
           4.9,
           19.6,
           16.3,
@@ -1576,7 +1576,7 @@
           "MIN",
           "SF"
         ],
-        "points": 72.34,
+        "points": 111.84,
         "roster_id": 2,
         "starters": [
           "4984",
@@ -1593,14 +1593,14 @@
         "starters_points": [
           5.54,
           0.0,
-          3.5,
-          0.0,
+          19.1,
+          5.9,
           16.8,
-          0.0,
+          15.0,
           29.2,
           2.3,
           4.0,
-          11.0
+          14.0
         ]
       },
       {
@@ -1670,7 +1670,7 @@
           "JAX",
           "LAR"
         ],
-        "points": 82.04,
+        "points": 118.34,
         "roster_id": 4,
         "starters": [
           "6770",
@@ -1691,7 +1691,7 @@
           11.7,
           16.5,
           2.1,
-          5.7,
+          42.0,
           12.3,
           7.9,
           4.0
@@ -1763,7 +1763,7 @@
           "9758",
           "TB"
         ],
-        "points": 154.14,
+        "points": 175.3,
         "roster_id": 6,
         "starters": [
           "11566",
@@ -1778,12 +1778,12 @@
           "TB"
         ],
         "starters_points": [
-          0.44,
+          8.1,
           48.2,
           11.9,
           26.7,
           15.4,
-          0.0,
+          13.5,
           43.0,
           0.0,
           8.5,
@@ -1809,7 +1809,7 @@
           "8129",
           "IND"
         ],
-        "points": 91.06,
+        "points": 97.46,
         "roster_id": 7,
         "starters": [
           "4046",
@@ -1832,7 +1832,7 @@
           -0.5,
           7.5,
           0.0,
-          0.0,
+          6.4,
           6.0
         ]
       },
