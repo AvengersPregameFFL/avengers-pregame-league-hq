@@ -212,9 +212,10 @@ function refreshCoachProfiles(){
 function init(){
 var ids=['standings','pickem','survivor','records','awards','accuracy'];
 var state={},pending=new Set(),inFlight=false,lastStart=0,cycle=0;
-var indicator=document.createElement('div');
+var indicator=document.createElement('button');
+indicator.type='button';
 indicator.id='hq-data-freshness';
-indicator.setAttribute('role','status');
+indicator.setAttribute('aria-label','League data status: tap for source details');
 indicator.setAttribute('aria-live','polite');
 indicator.style.cssText='margin:10px 0;padding:9px 12px;background:#17132b;color:#fff;border:2px solid #ffd400;font:700 12px/1.4 Arial,sans-serif;border-radius:4px;cursor:pointer';
 indicator.title='Tap for individual source freshness';
@@ -226,7 +227,7 @@ function render(){
  var good=ids.filter(function(id){return state[id]&&state[id].ok===true});
  var old=good.filter(function(id){return state[id].current===false||Date.now()-state[id].success>300000});
  indicator.textContent=inFlight?'LEAGUE DATA · Checking '+pending.size+' sources…':failed.length?'LEAGUE DATA · '+failed.length+' connection'+(failed.length===1?'':'s')+' unavailable · DETAILS':old.length?'LEAGUE DATA · '+good.length+'/'+ids.length+' loaded · '+old.length+' delayed/review · DETAILS':good.length===ids.length?'LEAGUE DATA · '+ids.length+'/'+ids.length+' sources current · '+clock(Math.min.apply(null,good.map(function(id){return state[id].success}))):'LEAGUE DATA · Waiting for source checks';
- indicator.style.borderColor=failed.length?'#ff786b':'#ffd400';
+ indicator.dataset.warning=String(failed.length>0||old.length>0);
 }
 reportStatus=function(id,message,ok,current){
  if(ids.indexOf(id)<0)return;
