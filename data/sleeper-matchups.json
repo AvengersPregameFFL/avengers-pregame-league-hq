@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-11-30T02:44:18.962737+00:00",
+      "verified_at": "2026-12-01T01:58:43.618038+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -198,7 +198,7 @@
       ]
     },
     "11": {
-      "verified_at": "2026-11-30T02:44:19.148466+00:00",
+      "verified_at": "2026-12-01T01:58:43.696088+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -263,7 +263,7 @@
       ]
     },
     "12": {
-      "verified_at": "2026-11-30T02:44:19.346108+00:00",
+      "verified_at": "2026-12-01T01:58:43.782127+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -271,12 +271,12 @@
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
-              "points": 108.94
+              "points": 113.84
             },
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 175.3
+              "points": 184.2
             }
           ]
         },
@@ -301,12 +301,12 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 102.64
+              "points": 131.44
             },
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 118.34
+              "points": 118.64
             }
           ]
         },
@@ -316,19 +316,19 @@
             {
               "roster_id": 7,
               "name": "Loki Down Bad",
-              "points": 96.46
+              "points": 105.56
             },
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 104.9
+              "points": 101.26
             }
           ]
         }
       ]
     },
     "13": {
-      "verified_at": "2026-11-30T02:44:19.540706+00:00",
+      "verified_at": "2026-12-01T01:58:43.861797+00:00",
       "matchups": [
         {
           "matchup_id": 1,
