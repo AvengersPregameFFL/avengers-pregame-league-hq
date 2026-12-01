@@ -18,16 +18,20 @@ bold = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
 titlefont = ImageFont.truetype(bold, 42)
 subfont = ImageFont.truetype(bold, 21)
 labelfont = ImageFont.truetype(bold, 25)
-d.rectangle((0,0,W,77),fill="#f4dec1")
+d.rectangle((0,0,W,77),fill="#111d32")
 d.rectangle((0,0,W,8), fill="#181116")
-d.text((22,17),"THE PREGAME BUGLE",fill="#ba1929",font=titlefont,stroke_width=1,stroke_fill="#171011")
-d.text((886,29),"ISSUE "+ISSUE["serial"],fill="#171011",font=subfont)
+d.text((22,17),"THE PREGAME BUGLE",fill="#f4ce69",font=titlefont,stroke_width=1,stroke_fill="#171011")
+d.text((886,29),"ISSUE "+ISSUE["serial"],fill="#f4ce69",font=subfont)
 # Comic page gutters and colorful panel edges. Each of the four art images is present.
 panel_positions=[(14,88,590,341),(610,88,1186,341),(14,353,590,616),(610,353,1186,616)]
 if len(ART)==5:
     panel_positions=[(14,88,470,616),(490,88,831,341),(845,88,1186,341),(490,353,831,616),(845,353,1186,616)]
-elif len(ART)<4:
-    panel_positions=panel_positions[:len(ART)]
+elif len(ART)==3:
+    panel_positions=[(14,88,590,616),(610,88,1186,341),(610,353,1186,616)]
+elif len(ART)==2:
+    panel_positions=[(14,88,590,616),(610,88,1186,616)]
+elif len(ART)==1:
+    panel_positions=[(14,88,1186,616)]
 for (label,path),rect in zip(ART,panel_positions):
     if not path.is_file():
         raise FileNotFoundError(path)
