@@ -1,0 +1,224 @@
+/* Match League HQ's navy panels, slate borders and gold emphasis. */
+:is(.snapshot-metric-page, #survivor) {
+  --records-panel: #111d32;
+  --records-surface: #1c2c44;
+  --records-edge: #526681;
+  --records-gold: #f4ce69;
+  --records-text: #f1f5ff;
+  --records-muted: #c4d0e4;
+}
+html body .wrap > :is(.snapshot-metric-page, #survivor) > h1 {
+  color: var(--records-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  margin: 12px 0 18px !important;
+  font: 800 clamp(1.75rem, 5vw, 3rem)/1.1 system-ui, sans-serif !important;
+  letter-spacing: -.035em !important;
+}
+.snapshot-metric-page .records-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.snapshot-metric-page .records-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--records-edge);
+  border-radius: 8px;
+  background: var(--records-surface);
+  color: var(--records-text);
+  font-weight: 750;
+  font-size: .875rem;
+}
+.snapshot-metric-page .records-tabs [aria-current] {
+  background: var(--records-gold);
+  border-color: var(--records-gold);
+  color: var(--records-panel);
+}
+html body .snapshot-metric-page .snapshot-comparison,
+html body #survivor .surv-board {
+  background: var(--records-panel) !important;
+  color: var(--records-text) !important;
+  border: 1px solid var(--records-edge) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  padding: clamp(10px, 2.3vw, 22px) !important;
+  margin: 0 0 24px !important;
+}
+:is(.snapshot-metric-page, #survivor) .records-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: clamp(12px, 3vw, 24px);
+  background: linear-gradient(115deg, #263953, #1c2c44);
+  border: 1px solid var(--records-edge);
+  border-left: 4px solid var(--records-gold);
+  border-radius: 8px;
+}
+html body :is(.snapshot-metric-page, #survivor) .records-leader h2 {
+  display: block !important;
+  width: auto !important;
+  font: 850 clamp(1.45rem, 4vw, 2.25rem)/1.12 system-ui, sans-serif !important;
+  color: var(--records-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  -webkit-text-stroke: 0 !important;
+  margin: 0 0 5px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html body :is(.snapshot-metric-page, #survivor) .records-leader p,
+html body .snapshot-comparison > p {
+  color: var(--records-muted) !important;
+  font: 600 .875rem/1.4 system-ui, sans-serif !important;
+  margin: 0 !important;
+}
+:is(.snapshot-metric-page, #survivor) .records-value {
+  color: var(--records-text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+:is(.snapshot-metric-page, #survivor) .records-hero .records-value {
+  color: var(--records-gold) !important;
+  font-size: clamp(1.25rem, 3.6vw, 2rem);
+}
+.snapshot-metric-page .records-value small {
+  display: block;
+  color: var(--records-muted);
+  font: 600 .875rem/1.3 system-ui, sans-serif;
+  margin-top: 3px;
+}
+html body .snapshot-metric-page .snapshot-bars {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+html body .snapshot-metric-page .snapshot-bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, .8fr) minmax(36px, 2fr) minmax(0, 8rem);
+  align-items: center;
+  gap: 6px 12px;
+  padding: 5px 8px;
+  margin: 0;
+  border-bottom: 1px solid #344862;
+  font: 700 1rem/1.3 system-ui, sans-serif;
+}
+html body .snapshot-metric-page .snapshot-bar-row > a,
+html body #survivor .surv-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--records-text) !important;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font-weight: 750;
+}
+.snapshot-metric-page .records-rank {
+  color: var(--records-muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.snapshot-metric-page .records-first {
+  background: var(--records-surface);
+  border-radius: 6px;
+}
+.snapshot-metric-page .snapshot-bar-row > .records-value { text-align: right; }
+.snapshot-metric-page .records-first > .records-value { color: var(--records-gold); }
+html body .snapshot-metric-page .snapshot-bar-track,
+html body #survivor .surv-track {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  background: #3c516d;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+html body .snapshot-metric-page .snapshot-bar-fill {
+  background: #8cbdff;
+  border-radius: inherit;
+}
+html body .snapshot-metric-page .records-first .snapshot-bar-fill { background: var(--records-gold); }
+html body #survivor #sync-survivor {
+  background: var(--records-surface) !important;
+  color: var(--records-text) !important;
+  border: 1px solid var(--records-edge) !important;
+  border-radius: 8px;
+  font: 700 .875rem/1.4 system-ui, sans-serif;
+  padding: 9px 12px !important;
+}
+#survivor .surv-legend {
+  gap: 8px 16px;
+  margin: 14px 0 4px;
+  color: var(--records-muted);
+  font-size: .875rem;
+}
+#survivor .surv-key {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 3px;
+}
+#survivor .surv-entry {
+  border-bottom: 1px solid #344862;
+  padding: 8px 10px 10px;
+}
+#survivor .surv-champion { background: var(--records-surface); border-radius: 8px; }
+#survivor .surv-head { margin-bottom: 3px; }
+#survivor .surv-state {
+  color: var(--records-muted);
+  font-size: .875rem;
+  text-transform: none;
+}
+#survivor .surv-champion .surv-state { color: var(--records-gold); }
+#survivor .surv-win { background: #80e3ba; }
+#survivor .surv-revive { background: repeating-linear-gradient(135deg,#f4ce69 0 5px,#b98435 5px 10px); }
+#survivor .surv-stats { margin-top: 8px; font-size: .875rem; color: var(--records-muted); }
+html body #survivor .surv-picks summary {
+  display: list-item !important;
+  min-height: 44px;
+  padding: 12px 0 !important;
+  color: #a8ccff !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font: 750 .9375rem/1.4 system-ui, sans-serif !important;
+  cursor: pointer;
+}
+#survivor .surv-pick-list { padding: 0; margin: 0; list-style: none; }
+#survivor .surv-pick {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr) minmax(0, auto);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #344862;
+  color: var(--records-muted);
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+#survivor .surv-pick strong { color: var(--records-text); }
+#survivor .surv-correct { color: #80e3ba; }
+:is(.snapshot-metric-page, #survivor) :is(a, summary):focus-visible {
+  outline: 2px solid var(--records-gold);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  html body .snapshot-metric-page .snapshot-bar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 9px;
+    padding-bottom: 10px;
+  }
+  .snapshot-metric-page .snapshot-bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .snapshot-metric-page .snapshot-bar-row > .records-value { grid-row: 1; grid-column: 2; }
+}

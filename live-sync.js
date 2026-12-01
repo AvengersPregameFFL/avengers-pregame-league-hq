@@ -16,7 +16,7 @@ function status(id,message,ok,current){if(reportStatus)reportStatus(id,message,o
 function replace(id,node){if(id==='records')return;var sec=document.getElementById(id);if(!sec)return;
 if(id==='awards'){sec.querySelectorAll('.live-awards-details,#sync-awards').forEach(function(x){x.remove()});return;}
 if(id==='accuracy'){var oldAccuracy=sec.querySelector('.live-sync-body');if(oldAccuracy)oldAccuracy.remove();var accuracyWrap=el('div','live-sync-body');accuracyWrap.appendChild(node);var accuracyStatus=document.getElementById('sync-accuracy');var tracker=sec.querySelector('#optimal-table');var trackerPanel=tracker&&tracker.closest('.panel');if(trackerPanel){trackerPanel.before(accuracyWrap);accuracyWrap.before(accuracyStatus)}else sec.appendChild(accuracyWrap);Array.from(sec.children).forEach(function(child){child.classList.remove('sync-old-hidden')});return;}
-var old=sec.querySelector('.live-sync-body');if(old)old.remove();var wrap=el('div','live-sync-body');wrap.appendChild(node);var st=document.getElementById('sync-'+id);st.insertAdjacentElement('afterend',wrap);Array.from(sec.children).forEach(function(child){if(child!==wrap&&child!==st&&child.classList&&!child.classList.contains('back')&&child.tagName!=='H1')child.classList.add('sync-old-hidden')})}
+var old=sec.querySelector('.live-sync-body');if(old)old.remove();var wrap=el('div','live-sync-body');wrap.appendChild(node);var st=document.getElementById('sync-'+id);st.insertAdjacentElement('afterend',wrap);Array.from(sec.children).forEach(function(child){if(child!==wrap&&child!==st&&child.classList&&!child.matches('.back,.ap-smart-nav')&&child.tagName!=='H1')child.classList.add('sync-old-hidden')})}
 function panel(title){var p=el('div','panel');if(title)p.appendChild(el('h2','',title));return p}
 function row(left,right,small){var r=el('div','row'),l=el('div'),rr=el('div','right');l.appendChild(el('strong','',left));if(small)l.appendChild(el('small','',small));rr.textContent=right;r.appendChild(l);r.appendChild(rr);return r}
 function sleep(path){return fetch('https://api.sleeper.app/v1'+path,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Sleeper '+r.status);return r.json()})}
@@ -131,7 +131,60 @@ function pickem(){
   sheetRows(gids.pickem).then(showPartial).catch(function(err){status('pickem','Pickem connection unavailable: '+e.message+'; '+err.message,false,false)});
  });
 }
-function survivor(){fetch('./data/league-contests.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Survivor data unavailable');return r.json()}).then(function(d){if(!d.survivor||d.survivor_champion?.manager!=='Mike')throw Error('Final champion data unavailable');var list=Object.entries(d.survivor).map(function(pair){var name=pair[0],v=pair[1],weeks=v.weeks||[];return {name:name,wins:weeks.filter(function(w){return w.outcome==='Correct'}).length,revives:Number(v.revives_used),state:v.status,picks:weeks.filter(function(w){return w.pick}).map(function(w){return 'W'+w.week+': '+w.pick+' ('+w.outcome+')'}),notes:v.status==='Champion'?'2026 Weapon X Award · Commissioner confirmed':''}}).sort(function(a,b){return Number(b.state==='Champion')-Number(a.state==='Champion')||b.wins-a.wins});var box=el('div','surv-board');box.appendChild(el('h2','','2026 WEAPON X · MIKE'));list.forEach(function(v){var item=el('div','surv-entry'+(v.state.toLowerCase().indexOf('eliminat')>=0?' surv-out':'')),head=el('div','surv-head'),link=el('a','surv-name',v.name),state=el('span','surv-state',v.state==='Champion'?'CHAMPION':'ELIMINATED');link.href='#coach-'+v.name;if(v.state==='Champion'){var crown=el('span','leader-crown','👑');crown.setAttribute('aria-label','2026 Survivor Champion');head.appendChild(crown)}head.appendChild(link);head.appendChild(state);item.appendChild(head);var track=el('div','surv-track');track.setAttribute('role','img');track.setAttribute('aria-label',v.name+': '+v.wins+' winning picks, '+v.revives+' revives used');var win=el('div','surv-seg surv-win'),rev=el('div','surv-seg surv-revive');win.style.width=(Math.min(v.wins,18)/18*100)+'%';rev.style.width=(Math.min(v.revives,18)/18*100)+'%';track.appendChild(win);track.appendChild(rev);item.appendChild(track);item.appendChild(el('div','surv-stats',v.wins+' winning picks · '+v.revives+' revives used'));var det=el('details'),sum=el('summary','', 'Week-by-week picks');det.appendChild(sum);det.appendChild(el('p','muted',v.picks.join(' · ')));if(v.notes)det.appendChild(el('p','muted',v.notes));item.appendChild(det);box.appendChild(item)});status('survivor','FINAL SURVIVOR RESULTS · WEEK 12',true);replace('survivor',box)}).catch(function(e){status('survivor','Saved survivor standings shown · '+e.message,false)})}
+function survivor(){
+ fetch('./data/league-contests.json?ts='+Date.now(),{cache:'no-store'}).then(function(response){
+  if(!response.ok)throw Error('Survivor data unavailable');
+  return response.json();
+ }).then(function(data){
+  var champion=data.survivor_champion;
+  if(!data.survivor||!champion||!data.survivor[champion.manager])throw Error('Final champion data unavailable');
+  var entries=Object.entries(data.survivor).map(function(pair){
+   var record=pair[1],picks=(record.weeks||[]).filter(function(week){return week.pick}).sort(function(a,b){return a.week-b.week});
+   return {name:pair[0],state:record.status,wins:picks.filter(function(week){return week.outcome==='Correct'}).length,revives:Number(record.revives_used),picks:picks};
+  }).sort(function(a,b){return Number(b.name===champion.manager)-Number(a.name===champion.manager)||b.wins-a.wins});
+  var finalWeek=Math.max(...entries.flatMap(function(entry){return entry.picks.map(function(week){return Number(week.week)})}));
+  var scale=Math.max(finalWeek,...entries.map(function(entry){return entry.wins+entry.revives}));
+  var box=el('div','surv-board'),hero=el('div','records-hero'),title=el('div','records-leader');
+  title.append(el('h2','',champion.manager),el('p','','Survivor champion · '+champion.season));
+  hero.append(title,el('strong','records-value',champion.award));
+  var legend=el('div','surv-legend');
+  [['surv-win','Winning picks'],['surv-revive','Revives used']].forEach(function(pair){
+   var key=el('span');
+   key.append(el('i','surv-key '+pair[0]),document.createTextNode(pair[1]));
+   legend.append(key);
+  });
+  box.append(hero,legend);
+  entries.forEach(function(entry){
+   var isChampion=entry.name===champion.manager;
+   var label=entry.name==='Allysa'?'Alyssa':entry.name;
+   var item=el('article','surv-entry'+(isChampion?' surv-champion':''));
+   var head=el('div','surv-head'),link=el('a','surv-name',label);
+   link.href='#coach-'+entry.name;
+   head.append(link,el('span','surv-state',isChampion?'Champion':entry.state));
+   var track=el('div','surv-track');
+   track.setAttribute('aria-hidden','true');
+   [['surv-win',entry.wins],['surv-revive',entry.revives]].forEach(function(pair){
+    var segment=el('div','surv-seg '+pair[0]);
+    segment.style.width=(100*pair[1]/scale)+'%';
+    track.append(segment);
+   });
+   item.append(head,track,el('div','surv-stats',entry.wins+' winning '+(entry.wins===1?'pick':'picks')+' · '+entry.revives+' '+(entry.revives===1?'revive':'revives')+' used'));
+   if(entry.picks.length){
+    var details=el('details','surv-picks'),picks=el('ul','surv-pick-list');
+    entry.picks.forEach(function(week){
+     var row=el('li','surv-pick');
+     row.append(el('span','','Week '+week.week),el('strong','',week.pick),el('span',week.outcome==='Correct'?'surv-correct':'',week.outcome));
+     picks.append(row);
+    });
+    details.append(el('summary','','Week-by-week picks'),picks);
+    item.append(details);
+   }
+   box.append(item);
+  });
+  status('survivor','Final results · Week '+finalWeek,true);
+  replace('survivor',box);
+ }).catch(function(error){status('survivor',error.message,false)});
+}
 /* Record Book UI belongs exclusively to live-record-book-renderer in index.html. */
 function records(){
  var refresh=window.apRefreshRecordBook;
