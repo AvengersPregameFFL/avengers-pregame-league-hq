@@ -1211,10 +1211,27 @@ html body .wrap>header.header #ap-install-wrap{margin:0!important;padding:0!impo
 #home #hq-feature-stories .bugle-pickem-ranks > li { display:grid; grid-template-columns:1.6em 1fr auto; align-items:center; gap:6px; padding:7px 5px; border-bottom:1px solid #354861; font:700 15px/1.25 system-ui,sans-serif; }
 #home #hq-feature-stories .bugle-pickem-ranks > li[hidden] { display:none !important; }
 #home #hq-feature-stories .bugle-pickem-ranks > li > span { color:#aabdd7; }
+#home #hq-feature-stories .bugle-pickem-ranks > li > strong { color:#f1f5ff !important; -webkit-text-fill-color:#f1f5ff !important; -webkit-text-stroke:0 !important; text-shadow:none !important; min-width:0; overflow-wrap:anywhere; }
 #home #hq-feature-stories .bugle-pickem-ranks > li > b { color:#f4ce69; font-variant-numeric:tabular-nums; }
 #home #hq-feature-stories .bugle-pickem-actions { display:flex; flex-wrap:wrap; gap:6px; }
 #home #hq-feature-stories .bugle-survivor-brief > a { margin-top:10px; }
-@media(max-width:580px) { #home #hq-feature-stories .bugle-briefing { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:580px) {
+  #home #hq-feature-stories .bugle-edition-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  #home #hq-feature-stories .bugle-briefing { gap:7px; }
+  #home #hq-feature-stories .bugle-brief-card { padding:8px; }
+  #home #hq-feature-stories .bugle-brief-hero { padding:8px; overflow-wrap:anywhere; }
+  #home #hq-feature-stories .bugle-brief-hero > strong { font-size:18px; }
+  #home #hq-feature-stories .bugle-brief-hero > span { font-size:13px; }
+  #home #hq-feature-stories .bugle-pickem-ranks > li {
+    grid-template-columns:auto minmax(0,1fr) auto; gap:4px; padding:6px 0; font-size:14px;
+  }
+  #home #hq-feature-stories .bugle-pickem-actions { display:grid; }
+  #home #hq-feature-stories :is(.bugle-edition-actions,.bugle-pickem-actions) > :is(a,button),
+  #home #hq-feature-stories .bugle-survivor-brief > a {
+    min-width:0; max-width:100%; padding:5px !important; font-size:13px !important;
+    text-align:center; white-space:normal; overflow-wrap:anywhere;
+  }
+}
 </style></head><body><div class="wrap"><header class="header"><div><div class="brand brand-v66 brand-logo-image"><img src="./DD0CE6DF-7526-48EE-8F8E-1981A454414E.png" alt="Avengers Pregame FFL metallic red and silver league logo" width="2048" height="682" decoding="async" fetchpriority="high"></div><div class="sub header-league-caption">OFFICIAL LEAGUE HQ <span aria-hidden="true">★</span> 2026</div></div><div class="header-actions"><span class="pill" >NFL WEEK · LOADING</span><button type="button" id="share-league" aria-label="Share Avengers Pregame FFL"><span class="share-hq-word">Share</span><span class="share-hq-spark" aria-hidden="true">↗</span></button><div id="ap-install-wrap"><button id="ap-install-mini" type="button" aria-expanded="false" aria-controls="ap-install-guide">Install App <span aria-hidden="true">▼</span></button></div></div></header>
 <style id="ap-install-style">#ap-install-wrap{display:flex;justify-content:flex-end;margin:4px 0 6px}#ap-install-mini{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:36px;padding:6px 11px;margin:0;background:#142a49;color:#fff;border:1px solid #7599cb;border-radius:7px;font:700 12px/1.2 system-ui;cursor:pointer;box-shadow:none}#ap-install-mini span{font-size:11px;transition:transform .15s}#ap-install-mini[aria-expanded="true"] span{transform:rotate(180deg)}#ap-install-guide[hidden],#ap-install-native[hidden]{display:none!important}#ap-install-guide{margin:0 0 8px;padding:12px;border:1px solid #5276a3;border-radius:9px;background:#142a49;color:#fff;font:13px/1.5 system-ui}#ap-install-guide p{margin:6px 0;color:#e5efff}#ap-install-guide button{font:700 12px system-ui;cursor:pointer;border:1px solid #7599cb;border-radius:7px;padding:7px 10px;background:#244c83;color:#fff}</style>
 
