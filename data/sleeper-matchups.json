@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-12-01T01:58:43.618038+00:00",
+      "verified_at": "2026-12-01T09:58:08.838600+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -263,7 +263,7 @@
       ]
     },
     "12": {
-      "verified_at": "2026-12-01T01:58:43.782127+00:00",
+      "verified_at": "2026-12-01T09:58:08.974817+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -271,12 +271,12 @@
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
-              "points": 113.84
+              "points": 122.64
             },
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 184.2
+              "points": 195.7
             }
           ]
         },
@@ -301,12 +301,12 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 131.44
+              "points": 159.14
             },
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 118.64
+              "points": 148.04
             }
           ]
         },
@@ -321,14 +321,14 @@
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 101.26
+              "points": 116.82
             }
           ]
         }
       ]
     },
     "13": {
-      "verified_at": "2026-12-01T01:58:43.861797+00:00",
+      "verified_at": "2026-12-01T09:58:09.211548+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -381,6 +381,71 @@
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
+              "points": 0.0
+            },
+            {
+              "roster_id": 7,
+              "name": "Loki Down Bad",
+              "points": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "14": {
+      "verified_at": "2026-12-01T09:58:09.309019+00:00",
+      "matchups": [
+        {
+          "matchup_id": 1,
+          "teams": [
+            {
+              "roster_id": 4,
+              "name": "Jerry’s Justice League ",
+              "points": 0.0
+            },
+            {
+              "roster_id": 6,
+              "name": "Hurts Venom Inside Her",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 2,
+          "teams": [
+            {
+              "roster_id": 1,
+              "name": "Juggernauts Jumbo Package",
+              "points": 0.0
+            },
+            {
+              "roster_id": 8,
+              "name": "Flash 23 Blast",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 3,
+          "teams": [
+            {
+              "roster_id": 2,
+              "name": "InfinityBrocklet",
+              "points": 0.0
+            },
+            {
+              "roster_id": 5,
+              "name": "🔮✨Wanda WacksEmOff✨🔮",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 4,
+          "teams": [
+            {
+              "roster_id": 3,
+              "name": "Fantastic Four Skin",
               "points": 0.0
             },
             {
