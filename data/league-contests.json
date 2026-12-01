@@ -55,11 +55,16 @@
           "week": 11,
           "pick": "",
           "outcome": "Already eliminated"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     },
     "Hunter": {
-      "status": "Alive",
+      "status": "Eliminated",
       "revives_used": "2",
       "weeks": [
         {
@@ -116,11 +121,16 @@
           "week": 11,
           "pick": "Broncos",
           "outcome": "Correct"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     },
     "Mike": {
-      "status": "Alive",
+      "status": "Champion",
       "revives_used": "2",
       "weeks": [
         {
@@ -177,8 +187,16 @@
           "week": 11,
           "pick": "Chiefs",
           "outcome": "Correct"
+        },
+        {
+          "week": 12,
+          "pick": "Giants",
+          "outcome": "Correct",
+          "score": "34–30"
         }
-      ]
+      ],
+      "champion": true,
+      "award": "Weapon X Award"
     },
     "Jake": {
       "status": "Eliminated",
@@ -238,11 +256,16 @@
           "week": 11,
           "pick": "",
           "outcome": "Already eliminated"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     },
     "Travis": {
-      "status": "Alive",
+      "status": "Eliminated",
       "revives_used": "3",
       "weeks": [
         {
@@ -299,6 +322,12 @@
           "week": 11,
           "pick": "Texans",
           "outcome": "Correct"
+        },
+        {
+          "week": 12,
+          "pick": "Cowboys",
+          "outcome": "Wrong",
+          "score": "38–39"
         }
       ]
     },
@@ -360,6 +389,11 @@
           "week": 11,
           "pick": "",
           "outcome": "Already eliminated"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     },
@@ -421,6 +455,11 @@
           "week": 11,
           "pick": "Jaguars",
           "outcome": "Wrong"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     },
@@ -482,6 +521,11 @@
           "week": 11,
           "pick": "",
           "outcome": "Already eliminated"
+        },
+        {
+          "week": 12,
+          "pick": "",
+          "outcome": "No pick recorded"
         }
       ]
     }
@@ -943,5 +987,13 @@
         "games": 13
       }
     ]
+  },
+  "survivor_verified_through_week": 12,
+  "survivor_verified_date": "2026-12-01",
+  "survivor_champion": {
+    "season": 2026,
+    "manager": "Mike",
+    "award": "Weapon X Award",
+    "source": "Commissioner confirmation and Week 12 Sleeper pool screenshot"
   }
 }
