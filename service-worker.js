@@ -1,5 +1,5 @@
 /* League HQ: network-first pages, safe offline fallback, bounded same-origin cache. */
-const CACHE='avengers-pregame-hq-v189';
+const CACHE='avengers-pregame-hq-v190';
 const CORE=['./manifest.webmanifest','./icons/icon.svg'];
 const OFFLINE_LIMIT=90;
 self.addEventListener('install',event=>{
@@ -44,7 +44,7 @@ self.addEventListener('fetch',event=>{
       const hit=fresh?null:await cache.match(request);
       if(hit)return hit;
       if(request.mode==='navigate'){
-        return new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>League HQ Offline</title><body style="font:16px system-ui;padding:24px;background:#17132b;color:white"><h1>League HQ is offline</h1><p>This page has not been saved for offline use. Reconnect to see current scores and league updates.</p><a style="color:#ffd400" href="./index.html">Return to League HQ</a></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+        return new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>League HQ Offline</title><body style="font:16px system-ui;padding:24px;background:#18243a;color:white"><h1>League HQ is offline</h1><p>This page has not been saved for offline use. Reconnect to see current scores and league updates.</p><a style="color:#ffd400" href="./index.html">Return to League HQ</a></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
       }
       return Response.error();
     }
