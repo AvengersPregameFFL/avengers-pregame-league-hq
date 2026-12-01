@@ -1,14 +1,14 @@
 {
   "source": "Sleeper public API — finalized matchup results",
   "season": 2026,
-  "verifiedThroughWeek": 11,
-  "generated_at_utc": "2026-12-01T04:09:52.430125+00:00",
+  "verifiedThroughWeek": 12,
+  "generated_at_utc": "2026-12-01T06:54:14.414950+00:00",
   "rows": [
     [
       "RECORD BOOK"
     ],
     [
-      "2026 SEASON — THROUGH WEEK 11"
+      "2026 SEASON — THROUGH WEEK 12"
     ],
     [
       "Scope",
@@ -28,9 +28,9 @@
       "Most head-to-head wins",
       "DK",
       "Juggernauts Jumbo Package",
-      9,
+      10,
       "wins",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -38,11 +38,11 @@
       "Season to date",
       "Cumulative",
       "Longest winning streak",
-      "DK / Nick",
-      "Juggernauts Jumbo Package / Flash 23 Blast",
-      6,
+      "DK",
+      "Juggernauts Jumbo Package",
+      7,
       "games",
-      "W6–W11; W1–W6",
+      "W6–W12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -64,9 +64,9 @@
       "Most fantasy points scored",
       "DK",
       "Juggernauts Jumbo Package",
-      1888.5,
+      2069.34,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -74,11 +74,11 @@
       "Season to date",
       "Cumulative",
       "Fewest fantasy points scored",
-      "Hunter",
-      "Hurts Venom Inside Her",
-      1301.54,
+      "Jake",
+      "Loki Down Bad",
+      1467.96,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -88,9 +88,9 @@
       "Most points allowed",
       "Alyssa",
       "🔮✨Wanda WacksEmOff✨🔮",
-      1637.56,
+      1833.26,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -100,9 +100,9 @@
       "Fewest points allowed",
       "Nick",
       "Flash 23 Blast",
-      1459.4,
+      1564.96,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -112,9 +112,9 @@
       "Best point differential",
       "DK",
       "Juggernauts Jumbo Package",
-      323.44,
+      389.36,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -124,9 +124,9 @@
       "Worst point differential",
       "Hunter",
       "Hurts Venom Inside Her",
-      -316.92,
+      -243.86,
       "pts",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -136,9 +136,9 @@
       "Highest points per game",
       "DK",
       "Juggernauts Jumbo Package",
-      171.68,
+      172.45,
       "pts/game",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -148,9 +148,9 @@
       "Most all-play wins",
       "DK",
       "Juggernauts Jumbo Package",
-      65,
+      71,
       "wins",
-      "Weeks 1–11",
+      "Weeks 1–12",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
