@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "stories" / "bugle-share-cover.png"
 from sync_bugle_home import issue
 ISSUE = issue()
-ART = [(c["title"], ROOT / "stories" / c["image"]) for c in ISSUE["cards"]]
+ART = [(c["title"], c["image_path"]) for c in ISSUE["cards"][:4]]
 W, H = 1200, 630
 canvas = Image.new("RGB", (W, H), "#160f21")
 d = ImageDraw.Draw(canvas)
@@ -26,8 +26,8 @@ d.text((886,29),"ISSUE "+ISSUE["serial"],fill="#171011",font=subfont)
 panel_positions=[(14,88,590,341),(610,88,1186,341),(14,353,590,616),(610,353,1186,616)]
 if len(ART)==5:
     panel_positions=[(14,88,470,616),(490,88,831,341),(845,88,1186,341),(490,353,831,616),(845,353,1186,616)]
-elif len(ART)!=4:
-    raise ValueError("Unsupported share cover story count")
+elif len(ART)<4:
+    panel_positions=panel_positions[:len(ART)]
 for (label,path),rect in zip(ART,panel_positions):
     if not path.is_file():
         raise FileNotFoundError(path)
