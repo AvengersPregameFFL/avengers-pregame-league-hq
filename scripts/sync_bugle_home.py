@@ -3,6 +3,8 @@
 from pathlib import Path
 from html import escape, unescape
 import re
+from urllib.parse import unquote, quote, urlsplit
+from posixpath import normpath
 ROOT = Path(__file__).resolve().parents[1]
 def one(pattern, value):
     m = re.search(pattern, value, re.S)
@@ -15,16 +17,26 @@ def issue():
     cards = []
     for item in re.findall(r'<article\b.*?</article>', grid, re.S):
         card = dict(url=one(r'<a href="\./([^"]+)"', item),
-                    image=one(r'<img src="\./([^"]+)"', item),
+                    image=unescape(one(r'<img\s+src="([^"]+)"', item)),
                     number=one(r'STORY NO\. (\d+)', item),
                     title=unescape(one(r'<strong class="story-title">([^<]+)</strong>', item)),
                     sub=unescape(one(r'<span class="story-sub">([^<]+)</span>', item)))
         for field in ("url", "image"):
-            if not (ROOT / "stories" / card[field]).is_file():
-                raise FileNotFoundError(card[field])
+            raw = card[field]
+            parts = urlsplit(raw)
+            if parts.scheme or parts.netloc or parts.path.startswith("/"):
+                raise ValueError("Expected local Bugle asset: " + raw)
+            resolved = (ROOT / "stories" / unquote(parts.path)).resolve()
+            if not resolved.is_relative_to(ROOT) or not resolved.is_file():
+                raise FileNotFoundError(raw)
+            card[field + "_path"] = resolved
+            card[field + "_home"] = "./" + quote(resolved.relative_to(ROOT).as_posix(), safe="/")
         cards.append(card)
-    if len(cards) not in (4, 5) or len({c["number"] for c in cards}) != len(cards):
-        raise ValueError("Expected four or five unique stories")
+    if not cards or len({c["number"] for c in cards}) != len(cards):
+        raise ValueError("Expected unique published stories")
+    # Editorial pin, not numerical order, controls the headline.
+    pin = "032"
+    cards.sort(key=lambda c: c["number"] != pin)
     return dict(cards=cards, label=unescape(one(r'<div class="issue-bar">.*?<strong>(.*?)</strong>', src)), serial=one(r'<div class="mast-top">.*?<span>ISSUE ([^<]+)</span>',src), date=one(r'<div class="issue-bar">.*?<strong>.*?</strong><span>([^<]+)</span>',src))
 def sync():
     d=issue()
@@ -35,10 +47,10 @@ def sync():
     rows=[]
     for i,c in enumerate(cards):
         title,sub=escape(c["title"]),escape(c["sub"])
-        url,image,number=c["url"],c["image"],c["number"]
-        panel.append(f'<a class="bugle-newstand-card{" bugle-newstand-lead" if i==0 else ""}" href="./stories/{url}" aria-label="Read {title}"><div class="bugle-newstand-art"><img src="./stories/{image}" alt="{title} comic artwork" loading="{"eager" if i==0 else "lazy"}"><span>{"THE MAIN EVENT · " if i==0 else ""}NO. {number}</span></div><div class="bugle-newstand-caption"><h3>{title}</h3><p>{sub}</p><b>READ STORY →</b></div></a>')
+        url,image,number=c["url_home"],c["image_home"],c["number"]
+        panel.append(f'<a class="bugle-newstand-card{" bugle-newstand-lead" if i==0 else ""}" href="{url}" aria-label="Read {title}"><div class="bugle-newstand-art"><img src="{image}" alt="{title} comic artwork" loading="{"eager" if i==0 else "lazy"}"><span>{"THE MAIN EVENT · " if i==0 else ""}NO. {number}</span></div><div class="bugle-newstand-caption"><h3>{title}</h3><p>{sub}</p><b>READ STORY →</b></div></a>')
         top_label = '<span class="bugle-top-story-label">TOP STORY</span>' if i==0 else ""
-        rows.append(f'<div class="bugle-story-list-entry{" bugle-top-story-entry" if i==0 else ""}" data-story-number="{int(number)}"><a href="./stories/{url}"><span class="bugle-serial">NO. {number}</span>{top_label}<strong class="bugle-top-story-title">{title}</strong><img src="./stories/{image}" alt="{title} comic artwork" loading="lazy" style="display:block;width:100%;height:auto;max-height:350px;object-fit:contain;margin:8px 0;border:2px solid #171717"><small class="bugle-top-story-score">{sub}</small></a><button class="bugle-share-list-button" type="button" data-bugle-story-url="./stories/{url}" data-bugle-story-title="{title}">SHARE STORY ↗</button></div>')
+        rows.append(f'<div class="bugle-story-list-entry{" bugle-top-story-entry" if i==0 else ""}" data-story-number="{int(number)}"><a href="{url}"><span class="bugle-serial">NO. {number}</span>{top_label}<strong class="bugle-top-story-title">{title}</strong><img src="{image}" alt="{title} comic artwork" loading="lazy" style="display:block;width:100%;height:auto;max-height:350px;object-fit:contain;margin:8px 0;border:2px solid #171717"><small class="bugle-top-story-score">{sub}</small></a><button class="bugle-share-list-button" type="button" data-bugle-story-url="{url}" data-bugle-story-title="{title}">SHARE STORY ↗</button></div>')
     def replace(pattern, fn):
         nonlocal src
         src,n=re.subn(pattern,fn,src,count=1,flags=re.S)
