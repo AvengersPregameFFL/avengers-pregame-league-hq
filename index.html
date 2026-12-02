@@ -1,6 +1,51 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><style id="pregame-bracket-preview-style">
+<html lang="en"><head><style id="pregame-narrow-home">
+@layer scoreboard-cards {
+ @media (max-width:599px) {
+  #home .pregame-editorial-tools { gap:8px }
+  #home #hq-feature-stories .hp-story-shell { padding:8px!important; border-radius:12px!important }
+  #home #hq-feature-stories .bugle-newstand-head {
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;
+   gap:5px!important;margin:0 0 6px!important;padding:0!important
+  }
+  #home #hq-feature-stories .bugle-newstand-head h2 {
+   font-size:clamp(.875rem,4.4vw,1.1rem)!important;line-height:1.1!important;
+   margin:3px 0!important;padding-inline-start:5px!important
+  }
+  #home #hq-feature-stories .bugle-newstand-head :is(small,p) {
+   font-size:.6875rem!important;line-height:1.2!important;margin:0!important
+  }
+  #home #hq-feature-stories .bugle-newstand-head > a {
+   display:inline-flex!important;align-items:center;min-height:44px;
+   white-space:nowrap;padding:4px 7px!important;font-size:.75rem!important
+  }
+  #home #hq-feature-stories .bugle-newstand-lead .bugle-newstand-art {
+   height:auto!important;min-height:0!important;aspect-ratio:2.2!important
+  }
+  #home #hq-feature-stories .bugle-newstand-lead img {
+   width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 43%
+  }
+  #home #hq-feature-stories .bugle-newstand-lead h3 {
+   font-size:1rem!important;line-height:1.15!important;letter-spacing:normal!important
+  }
+  #home #hq-feature-stories .bugle-newstand-lead p { margin:4px 0 0!important;font-size:.8125rem!important }
+  #home #hq-feature-stories .bugle-edition-actions {
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:6px!important;margin:6px 0 0!important
+  }
+  #home #hq-feature-stories .bugle-edition-actions > :is(a,button) {
+   width:100%!important;min-height:44px!important;text-align:center
+  }
+  #home #pregame-tools {padding:8px;border-radius:12px}
+  #home #pregame-tools h2 {font-size:1rem!important;margin-bottom:7px!important}
+  #home .pregame-tools-grid {gap:8px}
+  #home .pregame-tools-grid nav {padding:0;border:0;background:none}
+  #home .pregame-tools-grid nav h3 {font-size:.75rem!important;margin-bottom:4px!important}
+  #home .pregame-tools-grid a {font-size:.8125rem;padding:5px 7px}
+ }
+}
+</style><style id="pregame-bracket-preview-style">
 @layer scoreboard-cards {
 #home #pregame-bracket-preview {
  width:min(28rem,calc(100% - 24px));max-height:calc(100dvh - 32px);box-sizing:border-box;
