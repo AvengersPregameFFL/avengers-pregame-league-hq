@@ -619,4 +619,29 @@ body.pregame-bugle a:focus-visible {
 @media (forced-colors: active) {
   .page :is(a, button, select, summary):focus-visible { outline-color: Highlight !important; }
 }
+
+/* Compact newsstand: size typography by the card, not the viewport. */
+#home #hq-feature-stories .bugle-newstand-grid { align-items:start !important; }
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card {
+  grid-template-rows:auto auto !important; align-self:start !important; height:auto !important; min-height:0 !important;
+  container-type:inline-size;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-art,
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-art img {
+  aspect-ratio:16/10 !important; height:auto !important; min-height:0 !important;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-caption {
+  padding:8px !important; min-height:0 !important; height:auto !important;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-caption h3 {
+  font:800 1rem/1.22 system-ui,sans-serif !important;
+  font-size:clamp(.875rem, 7cqi, 1.125rem) !important;
+  margin:0 !important; letter-spacing:0 !important; word-break:normal !important; overflow-wrap:normal !important; hyphens:none !important;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-caption p {
+  display:block !important; font:600 .8125rem/1.35 system-ui,sans-serif !important; margin:6px 0 0 !important; word-break:normal !important;
+}
+@container (max-width: 125px) {
+ #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-caption h3 { overflow-wrap:break-word !important; }
+}
 }
