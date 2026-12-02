@@ -105,8 +105,20 @@
   }
   @media (max-width:599px) {
     #home .pregame-nav a, #home #pregame-tools-jump { font-size:.75rem !important; }
-    #home #hq-feature-stories .bugle-newstand-grid { grid-template-columns:minmax(0,1fr) !important; }
-    #home #hq-feature-stories .bugle-newstand-card:not(.bugle-newstand-lead),
+    #home #hq-feature-stories .bugle-newstand-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px!important; }
+    #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-lead { grid-column:1 / -1!important; }
+    #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card:not(.bugle-newstand-lead) {
+      display:block!important; grid-column:auto!important; min-width:0;
+    }
+    #home #hq-feature-stories .bugle-newstand-card:not(.bugle-newstand-lead) .bugle-newstand-art {
+      height:auto!important; min-height:0!important; aspect-ratio:16/9!important;
+    }
+    #home #hq-feature-stories .bugle-newstand-card:not(.bugle-newstand-lead) .bugle-newstand-caption {
+      padding:6px!important;
+    }
+    #home #hq-feature-stories .bugle-newstand-card:not(.bugle-newstand-lead) h3 {
+      font-size:.8125rem!important; line-height:1.2!important; overflow-wrap:anywhere;
+    }
     #home #hq-feature-stories .bugle-briefing { display:none !important; }
   }
 }
