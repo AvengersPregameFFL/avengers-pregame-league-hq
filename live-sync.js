@@ -273,7 +273,7 @@ indicator.setAttribute('aria-live','polite');
 indicator.style.cssText='margin:10px 0;padding:9px 12px;background:#17132b;color:#fff;border:2px solid #ffd400;font:700 12px/1.4 Arial,sans-serif;border-radius:4px;cursor:pointer';
 indicator.title='Tap for individual source freshness';
 var home=document.getElementById('home');
-if(home){var heading=home.querySelector('.hp-heading')||home.firstElementChild;if(heading)heading.insertAdjacentElement('beforebegin',indicator);else home.prepend(indicator)}
+if(home)home.append(indicator);
 function clock(t){return t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'never'}
 function render(){
  var failed=ids.filter(function(id){return state[id]&&state[id].ok===false});
