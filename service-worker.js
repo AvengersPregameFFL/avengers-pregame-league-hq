@@ -1,5 +1,5 @@
 /* League HQ: network-first pages, safe offline fallback, bounded same-origin cache. */
-const CACHE='avengers-pregame-hq-v193';
+const CACHE='avengers-pregame-hq-v195';
 const CORE=['./manifest.webmanifest','./icons/icon.svg'];
 const OFFLINE_LIMIT=90;
 self.addEventListener('install',event=>{
@@ -35,7 +35,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const fresh=request.mode==='navigate'||/\.(html|json|js|css)$/i.test(url.pathname)||url.pathname.endsWith('/');
-      const response=await fetch(request,fresh?{cache:'no-store'}:undefined);
+      const response=await fetch(request,fresh?{cache:'reload'}:undefined);
       if(response.ok&&!fresh)event.waitUntil(store(request,response).catch(()=>{}));
       return response;
     }catch(error){
