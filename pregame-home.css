@@ -1,6 +1,6 @@
 @layer pregame-home {
-/* Homepage only. Existing league routes retain their own layouts. */
-#home {
+/* Shared color tokens for League HQ and its detail pages. */
+:root {
   --pregame-bg: #101c32;
   --pregame-panel: #172945;
   --pregame-edge: #39567b;
@@ -8,8 +8,8 @@
   --pregame-muted: #c0d1e9;
   --pregame-accent: #9dcaff;
   --pregame-gold: #ffdb72;
-  color: var(--pregame-text);
 }
+#home { color: var(--pregame-text); }
 #home a:focus-visible, #home button:focus-visible, #home summary:focus-visible {
   outline: 3px solid var(--pregame-gold) !important;
   outline-offset: 2px;
@@ -405,8 +405,6 @@
 #home .hp-stats > .hp-stat .hp-stat-note { grid-column: 1 !important; grid-row: 3 !important; justify-self: start !important; text-align: left !important; }
 @media (min-width: 760px) {
   #home #hq-feature-scores .home-score-strip #home-score-track { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
-  #home #hq-feature-stories .bugle-newstand-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
-  #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-lead { grid-column: span 2 !important; grid-row: span 2; }
   #home .hp-stats { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
 }
 #home #hq-feature-scores .home-score-strip { overflow: visible !important; }
@@ -423,4 +421,168 @@
 }
 #home #hq-feature-scores .home-score-loading { color: var(--pregame-text) !important; grid-column: 1 / -1; }
 #home #hq-feature-stories .bugle-edition-actions { display: flex; flex-wrap: wrap; }
+
+/* Keep the same shell, controls and panels when following a homepage link. */
+html body, html body:has(.page:target) {
+  background: #141f34 !important;
+  color: var(--pregame-text) !important;
+  color-scheme: dark;
+}
+header.header .header-actions .pill {
+  color: var(--pregame-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.wrap > .page:not(#home) {
+  min-width: 0;
+  box-sizing: border-box;
+  margin-block-start: 10px !important;
+  padding: clamp(10px, 2vw, 20px) !important;
+  background: var(--pregame-bg) !important;
+  border: 1px solid var(--pregame-edge) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--pregame-text) !important;
+}
+.wrap > .page:not(#home) > :is(h1, .roster-comic-header),
+.wrap > .page:not(#home) .roster-comic-header h1 {
+  margin: 8px 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  color: var(--pregame-text) !important;
+  font: 850 clamp(1.5rem, 4vw, 2.5rem)/1.15 system-ui, sans-serif !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  overflow-wrap: anywhere;
+}
+.wrap > .page:not(#home) > a.back,
+.wrap > .page .coach-hub-nav a,
+#standings #standings-hq-refresh,
+#league-schedule .gc-tools :is(select, button) {
+  min-height: 44px !important;
+  box-sizing: border-box;
+  padding: 8px 10px !important;
+  background: #203658 !important;
+  color: var(--pregame-text) !important;
+  border: 1px solid var(--pregame-edge) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-shadow: none !important;
+  font: 750 .875rem/1.25 system-ui, sans-serif !important;
+}
+.wrap > .page:not(#home) > a.back { display: inline-flex; align-items: center; margin: 0 0 4px !important; }
+.wrap > .page .coach-hub-nav a[aria-current="page"] {
+  color: #101c32 !important;
+  background: var(--pregame-gold) !important;
+}
+.wrap > .page :is(a, button, select, summary):focus-visible {
+  outline: 3px solid var(--pregame-gold) !important;
+  outline-offset: 2px;
+}
+#standings .pregame-standings-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+#standings #standings-hq-status,
+#league-schedule #fantasy-status {
+  margin: 0 !important;
+  color: var(--pregame-muted) !important;
+  font: 650 .875rem/1.35 system-ui, sans-serif !important;
+  overflow-wrap: anywhere;
+}
+#standings .ap-standings-hq {
+  background: var(--pregame-bg) !important;
+  border-color: var(--pregame-edge) !important;
+  box-shadow: none !important;
+}
+#standings .ap-standings-hq .ap-div-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start;
+}
+#standings .ap-standings-hq :is(.ap-div-col, .ap-mini, .ap-team, .ap-stat),
+#league-schedule #fantasy-results .fantasy-match,
+#teams .roster-comic-card {
+  background: var(--pregame-panel) !important;
+  border-color: var(--pregame-edge) !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+#standings .ap-standings-hq .ap-div-col { min-width: 0; }
+#standings .ap-standings-hq .ap-div-col h2 { overflow-wrap: anywhere; }
+#league-schedule .fantasy-match.gc-featured { border-color: #f07889 !important; }
+#league-schedule .fantasy-match .fantasy-match-toggle {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+}
+#league-schedule .fantasy-match-toggle > :not(.fantasy-side) { grid-column: 1 / -1; }
+#league-schedule .fantasy-match-toggle .fantasy-side {
+  display: grid !important;
+  grid-template-rows: 1fr auto;
+  align-items: start !important;
+  justify-content: stretch !important;
+  min-width: 0 !important;
+  padding: 6px !important;
+}
+#league-schedule .fantasy-side > div {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+#league-schedule .fantasy-side b {
+  color: var(--pregame-text) !important;
+  font: 800 .875rem/1.25 system-ui, sans-serif !important;
+  overflow-wrap: anywhere;
+}
+#league-schedule .fantasy-side strong { font-size: clamp(1.125rem, 4vw, 1.625rem) !important; }
+#league-schedule .fantasy-match-toggle > .fantasy-side + .fantasy-side { border-inline-start: 1px solid var(--pregame-edge) !important; }
+#league-schedule #fantasy-results:not(:has(> .fantasy-match[open])) > .fantasy-match:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+#teams .roster-comic-card :is(.roster-comic-content strong, .roster-comic-team-name) {
+  color: var(--pregame-text) !important;
+  overflow-wrap: anywhere;
+}
+#home #hq-feature-stories .bugle-newstand-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card {
+  grid-column: auto !important;
+}
+#home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+#home #hq-feature-stories .bugle-briefing { align-items: stretch; }
+@media (max-width: 620px) {
+  #league-schedule #fantasy-results { grid-template-columns: minmax(0, 1fr) !important; }
+}
+body.pregame-bugle .shell {
+  background: var(--pregame-bg) !important;
+  border: 1px solid var(--pregame-edge) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--pregame-text) !important;
+}
+body.pregame-bugle :is(.masthead, .issue-bar, .footer-nav) {
+  border-color: var(--pregame-edge) !important;
+}
+body.pregame-bugle .comic-grid > .panel {
+  border: 1px solid var(--pregame-edge) !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+body.pregame-bugle a:focus-visible {
+  outline: 3px solid var(--pregame-gold) !important;
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  .page :is(a, button, select, summary):focus-visible { outline-color: Highlight !important; }
+}
 }
