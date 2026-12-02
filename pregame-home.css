@@ -8,6 +8,8 @@
   --pregame-muted: #c0d1e9;
   --pregame-accent: #9dcaff;
   --pregame-gold: #ffdb72;
+  --pregame-red: #e3697d;
+  --pregame-red-text: #ffb8c4;
 }
 #home { color: var(--pregame-text); }
 #home a:focus-visible, #home button:focus-visible, #home summary:focus-visible {
@@ -261,7 +263,8 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#home .pregame-division:last-child h3 a { color: #e0bcff !important; }
+#home .pregame-division:last-child { border-top: 2px solid var(--pregame-red); }
+#home .pregame-division:last-child h3 a { color: var(--pregame-red-text) !important; }
 #home .pregame-division ol { margin: 0; padding: 0; list-style: none; }
 #home .pregame-division li {
   display: grid;
@@ -274,9 +277,9 @@
   font: 750 .875rem/1.2 system-ui, sans-serif;
 }
 #home .pregame-division strong { color: var(--pregame-text) !important; overflow-wrap: anywhere; }
-#home .pregame-division small { grid-column: 1 / -1; color: var(--pregame-muted); font: 650 .75rem/1.3 system-ui, sans-serif; }
-#home .pregame-division [data-status="Clinched"] { color: #94edbe; }
-#home .pregame-division [data-status="Eliminated"] { color: #ffb8c0; }
+#home .pregame-division small { grid-column: 1 / -1; color: var(--pregame-muted) !important; -webkit-text-fill-color: currentColor !important; font: 650 .8125rem/1.3 system-ui, sans-serif !important; }
+#home .pregame-division [data-status="Clinched"] { color: #94edbe !important; }
+#home .pregame-division [data-status="Eliminated"] { color: var(--pregame-red-text) !important; }
 #home #pregame-division-source { margin: 6px 0 0; color: var(--pregame-muted); font: 650 .75rem/1.35 system-ui,sans-serif; }
 #home #pregame-division-source:empty { display: none; }
 #home #hq-feature-stories .hp-story-top,
@@ -559,7 +562,38 @@ header.header .header-actions .pill {
 #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card:last-child:nth-child(odd) {
   grid-column: 1 / -1 !important;
 }
-#home #hq-feature-stories .bugle-briefing { align-items: stretch; }
+#home #hq-feature-stories .bugle-briefing {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+}
+#home #hq-feature-stories .bugle-briefing > .bugle-brief-card {
+  display: flex !important;
+  flex-direction: column;
+  align-self: stretch !important;
+  min-width: 0;
+}
+#home #hq-feature-stories .bugle-survivor-brief > a {
+  align-self: flex-start;
+  margin-top: auto !important;
+}
+#home #hq-feature-stories .bugle-survivor-brief > .bugle-brief-hero {
+  margin-bottom: 10px;
+}
+#home #hq-feature-stories .bugle-brief-card > .bugle-pickem-actions {
+  margin-top: auto;
+}
+#home #pregame-standings-title {
+  background: none !important;
+  border: 0 !important;
+  border-inline-start: 3px solid var(--pregame-red) !important;
+  box-shadow: none !important;
+  padding: 3px 0 3px 9px !important;
+  transform: none !important;
+}
+#home #hq-feature-stories .bugle-newstand-head h2 {
+  border-inline-start: 3px solid var(--pregame-red) !important;
+  padding-inline-start: 9px !important;
+}
 @media (max-width: 620px) {
   #league-schedule #fantasy-results { grid-template-columns: minmax(0, 1fr) !important; }
 }
