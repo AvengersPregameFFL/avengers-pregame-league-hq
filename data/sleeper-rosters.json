@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 13,
-  "generated_at_utc": "2026-12-01T06:54:12.376813+00:00",
+  "generated_at_utc": "2026-12-02T04:31:18.444699+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -827,7 +827,7 @@
         "8112",
         "9482",
         "6790",
-        "8155",
+        "2449",
         "11792",
         "SF"
       ],
@@ -940,16 +940,16 @@
       ],
       "roster_id": 5,
       "starters": [
-        "1166",
+        "11563",
         "8150",
         "13345",
         "7547",
         "7564",
         "10859",
         "12526",
-        "8146",
-        "5119",
-        "NYG"
+        "8228",
+        "7042",
+        "KC"
       ],
       "taxi": [],
       "team_name": "🔮✨Wanda WacksEmOff✨🔮"
@@ -1526,7 +1526,7 @@
           "8112",
           "9482",
           "6790",
-          "8155",
+          "2449",
           "11792",
           "SF"
         ],
@@ -1660,16 +1660,16 @@
         "points": 0.0,
         "roster_id": 5,
         "starters": [
-          "1166",
+          "11563",
           "8150",
           "13345",
           "7547",
           "7564",
           "10859",
           "12526",
-          "8146",
-          "5119",
-          "NYG"
+          "8228",
+          "7042",
+          "KC"
         ],
         "starters_points": [
           0.0,
@@ -1899,7 +1899,7 @@
           "8112",
           "9482",
           "6790",
-          "8155",
+          "2449",
           "11792",
           "SF"
         ],
@@ -2033,16 +2033,16 @@
         "points": 0.0,
         "roster_id": 5,
         "starters": [
-          "1166",
+          "11563",
           "8150",
           "13345",
           "7547",
           "7564",
           "10859",
           "12526",
-          "8146",
-          "5119",
-          "NYG"
+          "8228",
+          "7042",
+          "KC"
         ],
         "starters_points": [
           0.0,
