@@ -4,7 +4,7 @@ import csv, io, json, os, urllib.request
 from datetime import datetime, timezone
 from functools import lru_cache
 
-LEAGUE = "1395849826633019392"
+from season_config import LEAGUE_ID as LEAGUE, verify_league
 BASE = "https://api.sleeper.app/v1"
 def get(path):
     req = urllib.request.Request(BASE + path, headers={"User-Agent":"AvengersPregameLeagueHQ/1.0"})
@@ -15,6 +15,7 @@ league = get("/league/" + LEAGUE)
 slots = [p for p in league["roster_positions"] if p not in ("BN", "IR", "TAXI")]
 players = get("/players/nfl")
 rosters = get("/league/" + LEAGUE + "/rosters")
+verify_league(league, rosters)
 users = get("/league/" + LEAGUE + "/users")
 names = {str(u["user_id"]): u.get("display_name", "") for u in users}
 owners = {r["roster_id"]: names.get(str(r.get("owner_id")), "") for r in rosters}

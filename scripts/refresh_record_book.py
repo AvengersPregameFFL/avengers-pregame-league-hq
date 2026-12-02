@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-LEAGUE = os.getenv("SLEEPER_LEAGUE_ID", "1395849826633019392")
+from season_config import LEAGUE_ID as LEAGUE, verify_league
 API = "https://api.sleeper.app/v1"
 OUT = Path("data/record-book.json")
 
@@ -25,6 +25,7 @@ def get(path):
 def main():
     league = get("/league/" + LEAGUE)
     rosters = get("/league/" + LEAGUE + "/rosters")
+    verify_league(league, rosters)
     users = {str(u["user_id"]):u for u in get("/league/" + LEAGUE + "/users")}
     if str(league.get("league_id")) != LEAGUE or len(rosters) != 8:
         raise RuntimeError("Unexpected Sleeper league or roster count")

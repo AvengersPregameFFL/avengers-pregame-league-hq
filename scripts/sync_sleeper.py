@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-LEAGUE = os.environ.get("SLEEPER_LEAGUE_ID", "1395849826633019392")
+from season_config import LEAGUE_ID as LEAGUE, verify_league
 API = "https://api.sleeper.app/v1"
 OUT = Path("data/sleeper-rosters.json")
 TIMEOUT = 30
@@ -22,6 +22,7 @@ def main():
         raise RuntimeError("Sleeper league ID mismatch")
     users = get("/league/" + LEAGUE + "/users")
     rosters = get("/league/" + LEAGUE + "/rosters")
+    verify_league(league, rosters)
     players = get("/players/nfl")
     state = get("/state/nfl")
     if not isinstance(users, list) or not isinstance(rosters, list) or not isinstance(players, dict):

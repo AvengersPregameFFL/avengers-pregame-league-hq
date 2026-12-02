@@ -6,7 +6,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-LEAGUE = "1395849826633019392"
+from season_config import LEAGUE_ID as LEAGUE, verify_league
 OUT = Path("data/sleeper-matchups.json")
 BASE = "https://api.sleeper.app/v1"
 
@@ -19,8 +19,9 @@ def main():
     existing = {}
     if OUT.exists():
         existing = json.loads(OUT.read_text())
-    weeks = dict(existing.get("weeks", {}))
+    weeks = dict(existing.get("weeks", {})) if existing.get("league_id") == LEAGUE else {}
     rosters = get(f"/league/{LEAGUE}/rosters")
+    verify_league(get(f"/league/{LEAGUE}"), rosters)
     users = get(f"/league/{LEAGUE}/users")
     state = get("/state/nfl")
     names = {u["user_id"]: (u.get("metadata") or {}).get("team_name") or u.get("display_name") or "Unknown" for u in users}
