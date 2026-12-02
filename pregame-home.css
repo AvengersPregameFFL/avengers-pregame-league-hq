@@ -164,7 +164,7 @@
   letter-spacing: .05em;
 }
 #home #hq-feature-scores .home-score-strip #home-score-track .game-of-week .gotw-marquee { color: #ffb7c0 !important; }
-#home #hq-feature-scores .home-score-strip #home-score-track .home-score-match .home-score-teams {
+#home #hq-feature-scores .home-score-strip #home-score-track .home-score-match .pregame-matchup-teams {
   display: grid !important;
   grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   gap: 10px !important;
