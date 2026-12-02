@@ -1,3 +1,4 @@
+@layer pregame-home {
 /* Homepage only. Existing league routes retain their own layouts. */
 #home {
   --pregame-bg: #101c32;
@@ -37,7 +38,7 @@
 #home .pregame-nav a:hover { background: #34527e; }
 #home #hq-feature-carousel {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
   gap: 14px;
   height: auto !important;
   overflow: visible !important;
@@ -118,7 +119,7 @@
 #home #hp-alerts-slot select { color: var(--pregame-text) !important; background: var(--pregame-bg) !important; }
 #home #hq-feature-scores .home-score-strip #home-score-track {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
   gap: 8px !important;
   overflow: visible !important;
   background: transparent !important;
@@ -137,6 +138,7 @@
   border-radius: 11px !important;
   background: var(--pregame-panel) !important;
   box-shadow: none !important;
+  outline: none;
   text-decoration: none;
 }
 #home #hq-feature-scores .home-score-strip #home-score-track > .home-score-match.game-of-week {
@@ -166,6 +168,8 @@
   display: grid !important;
   grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   gap: 10px !important;
+  box-sizing: border-box;
+  width: 100% !important;
   padding: 0 !important;
   background: none !important;
   border: 0 !important;
@@ -173,7 +177,9 @@
 #home #hq-feature-scores .home-score-strip #home-score-track .home-score-match .home-score-side {
   display: grid !important;
   grid-template-columns: minmax(0,1fr) !important;
-  grid-template-rows: auto auto auto auto auto;
+  grid-template-rows: auto auto auto auto auto !important;
+  grid-column: auto !important;
+  width: auto !important;
   align-content: start;
   min-width: 0 !important;
   gap: 4px !important;
@@ -398,7 +404,7 @@
 #home .hp-stats > .hp-stat.hp-stat-link::after, #home .hp-stats .hq-snapshot-logo { display: none !important; }
 #home .hp-stats > .hp-stat .hp-stat-note { grid-column: 1 !important; grid-row: 3 !important; justify-self: start !important; text-align: left !important; }
 @media (min-width: 760px) {
-  #home #hq-feature-scores .home-score-strip #home-score-track { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #home #hq-feature-scores .home-score-strip #home-score-track { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
   #home #hq-feature-stories .bugle-newstand-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
   #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-lead { grid-column: span 2 !important; grid-row: span 2; }
   #home .hp-stats { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
@@ -417,3 +423,4 @@
 }
 #home #hq-feature-scores .home-score-loading { color: var(--pregame-text) !important; grid-column: 1 / -1; }
 #home #hq-feature-stories .bugle-edition-actions { display: flex; flex-wrap: wrap; }
+}
