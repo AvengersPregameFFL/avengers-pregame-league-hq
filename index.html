@@ -1232,6 +1232,22 @@ html body .wrap>header.header #ap-install-wrap{margin:0!important;padding:0!impo
     text-align:center; white-space:normal; overflow-wrap:anywhere;
   }
 }
+</style><style id="scoreboard-complete-rows">
+@layer pregame-scoreboard-layout, pregame-home;
+@layer pregame-scoreboard-layout {
+  #home #hq-feature-scores #home-score-track {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  @media (min-width: 900px) {
+    #home #hq-feature-scores #home-score-track:has(> .game-of-week):has(> .home-score-match:nth-child(4):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+  #home #hq-feature-scores #home-score-track > .game-of-week {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+}
 </style><link rel="stylesheet" href="./pregame-home.css?v=194"></head><body><div class="wrap"><header class="header"><div><div class="brand brand-v66 brand-logo-image"><img src="./DD0CE6DF-7526-48EE-8F8E-1981A454414E.png" alt="Avengers Pregame FFL metallic red and silver league logo" width="2048" height="682" decoding="async" fetchpriority="high"></div><div class="sub header-league-caption">OFFICIAL LEAGUE HQ <span aria-hidden="true">★</span> 2026</div></div><div class="header-actions"><span class="pill" >NFL WEEK · LOADING</span><button type="button" id="share-league" aria-label="Share Avengers Pregame FFL"><span class="share-hq-word">Share</span><span class="share-hq-spark" aria-hidden="true">↗</span></button><div id="ap-install-wrap"><button id="ap-install-mini" type="button" aria-expanded="false" aria-controls="ap-install-guide">Install App <span aria-hidden="true">▼</span></button></div></div></header>
 <style id="ap-install-style">#ap-install-wrap{display:flex;justify-content:flex-end;margin:4px 0 6px}#ap-install-mini{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:36px;padding:6px 11px;margin:0;background:#142a49;color:#fff;border:1px solid #7599cb;border-radius:7px;font:700 12px/1.2 system-ui;cursor:pointer;box-shadow:none}#ap-install-mini span{font-size:11px;transition:transform .15s}#ap-install-mini[aria-expanded="true"] span{transform:rotate(180deg)}#ap-install-guide[hidden],#ap-install-native[hidden]{display:none!important}#ap-install-guide{margin:0 0 8px;padding:12px;border:1px solid #5276a3;border-radius:9px;background:#142a49;color:#fff;font:13px/1.5 system-ui}#ap-install-guide p{margin:6px 0;color:#e5efff}#ap-install-guide button{font:700 12px system-ui;cursor:pointer;border:1px solid #7599cb;border-radius:7px;padding:7px 10px;background:#244c83;color:#fff}</style>
 
