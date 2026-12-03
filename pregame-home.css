@@ -655,3 +655,18 @@ body.pregame-bugle a:focus-visible {
     hyphens:none !important;
   }
 }
+
+/* Fill the wide card with the poster's colors and retain its full portrait. */
+@layer scoreboard-cards {
+#home #hq-feature-stories .bugle-newstand-grid > a[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art {
+  isolation:isolate;overflow:hidden;
+}
+#home #hq-feature-stories .bugle-newstand-grid > a[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art::before {
+  content:"";position:absolute;inset:-12%;z-index:0;
+  background:center 40% / cover no-repeat url("./stories/flash-23-blast-heroes-champion-2026.jpeg");
+  filter:blur(11px) brightness(.78);
+}
+#home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art img[src] {
+  background:transparent!important;z-index:1;
+}
+}
