@@ -621,9 +621,9 @@ body.pregame-bugle a:focus-visible {
 }
 
 /* Fit headlines to the caption width inside each story card. */
-#home #hq-feature-stories .bugle-newstand-grid { align-items:start !important; }
+#home #hq-feature-stories .bugle-newstand-grid { align-items:stretch !important; }
 #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card {
-  grid-template-rows:auto auto !important; align-self:start !important; height:auto !important; min-height:0 !important;
+  grid-template-rows:auto auto !important; align-self:stretch !important; height:auto !important; min-height:0 !important;
 }
 #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-art,
 #home #hq-feature-stories .bugle-newstand-grid > .bugle-newstand-card .bugle-newstand-art img {
@@ -669,4 +669,11 @@ body.pregame-bugle a:focus-visible {
 #home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art img[src] {
   background:transparent!important;z-index:1;
 }
+}
+
+@layer scoreboard-cards {
+#home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] { display:flex !important; flex-direction:column !important; align-self:stretch !important; }
+#home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art { position:relative; flex:1 0 auto !important; width:100% !important; aspect-ratio:16/10 !important; }
+#home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-art img[src] { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; }
+#home #hq-feature-stories .bugle-newstand-grid > a.bugle-newstand-card[href$="flash-23-blast-heroes-champion-2026.html"] .bugle-newstand-caption { flex:none !important; }
 }
