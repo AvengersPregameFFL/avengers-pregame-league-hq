@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 13,
-  "generated_at_utc": "2026-12-04T05:58:43.959931+00:00",
+  "generated_at_utc": "2026-12-04T14:54:01.925451+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -112,6 +112,12 @@
       "position": "K",
       "status": "Active",
       "team": "MIN"
+    },
+    "12185": {
+      "name": "Spencer Shrader",
+      "position": "K",
+      "status": "Active",
+      "team": "IND"
     },
     "12481": {
       "name": "Cam Skattebo",
@@ -853,6 +859,7 @@
         "11604",
         "11646",
         "11792",
+        "12185",
         "2216",
         "2449",
         "3163",
@@ -865,7 +872,9 @@
         "MIN",
         "SF"
       ],
-      "reserve": [],
+      "reserve": [
+        "11604"
+      ],
       "roster_id": 2,
       "starters": [
         "4984",
@@ -1554,6 +1563,7 @@
           "11604",
           "11646",
           "11792",
+          "12185",
           "2216",
           "2449",
           "3163",
@@ -1927,6 +1937,7 @@
           "11604",
           "11646",
           "11792",
+          "12185",
           "2216",
           "2449",
           "3163",
