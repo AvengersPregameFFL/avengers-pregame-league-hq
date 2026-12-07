@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-12-06T20:28:58.027304+00:00",
+      "verified_at": "2026-12-07T02:35:44.676977+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -263,7 +263,7 @@
       ]
     },
     "12": {
-      "verified_at": "2026-12-06T20:28:58.169303+00:00",
+      "verified_at": "2026-12-07T02:35:44.758566+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -328,7 +328,7 @@
       ]
     },
     "13": {
-      "verified_at": "2026-12-06T20:28:58.307626+00:00",
+      "verified_at": "2026-12-07T02:35:45.058279+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -336,12 +336,12 @@
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 81.7
+              "points": 162.8
             },
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 83.66
+              "points": 132.52
             }
           ]
         },
@@ -351,12 +351,12 @@
             {
               "roster_id": 1,
               "name": "Juggernauts Jumbo Package",
-              "points": 66.12
+              "points": 100.76
             },
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 59.2
+              "points": 105.54
             }
           ]
         },
@@ -366,12 +366,12 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 43.3
+              "points": 137.18
             },
             {
               "roster_id": 3,
               "name": "Fantastic Four Skin",
-              "points": 66.3
+              "points": 85.66
             }
           ]
         },
@@ -381,19 +381,19 @@
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
-              "points": 50.7
+              "points": 135.72
             },
             {
               "roster_id": 7,
               "name": "Loki Down Bad",
-              "points": 23.8
+              "points": 43.3
             }
           ]
         }
       ]
     },
     "14": {
-      "verified_at": "2026-12-06T20:28:58.477179+00:00",
+      "verified_at": "2026-12-07T02:35:45.134244+00:00",
       "matchups": [
         {
           "matchup_id": 1,
