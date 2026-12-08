@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-12-08T01:58:22.185364+00:00",
+      "verified_at": "2026-12-08T07:08:04.163272+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -328,7 +328,7 @@
       ]
     },
     "13": {
-      "verified_at": "2026-12-08T01:58:22.440075+00:00",
+      "verified_at": "2026-12-08T07:08:04.250590+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -336,7 +336,7 @@
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 164.2
+              "points": 169.08
             },
             {
               "roster_id": 8,
@@ -351,7 +351,7 @@
             {
               "roster_id": 1,
               "name": "Juggernauts Jumbo Package",
-              "points": 123.76
+              "points": 134.46
             },
             {
               "roster_id": 4,
@@ -371,7 +371,7 @@
             {
               "roster_id": 3,
               "name": "Fantastic Four Skin",
-              "points": 90.96
+              "points": 112.46
             }
           ]
         },
@@ -393,7 +393,7 @@
       ]
     },
     "14": {
-      "verified_at": "2026-12-08T01:58:22.581305+00:00",
+      "verified_at": "2026-12-08T07:08:04.318595+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -451,6 +451,71 @@
             {
               "roster_id": 7,
               "name": "Loki Down Bad",
+              "points": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "15": {
+      "verified_at": "2026-12-08T07:08:04.389213+00:00",
+      "matchups": [
+        {
+          "matchup_id": 1,
+          "teams": [
+            {
+              "roster_id": 1,
+              "name": "Juggernauts Jumbo Package",
+              "points": 0.0
+            },
+            {
+              "roster_id": 6,
+              "name": "Hurts Venom Inside Her",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 2,
+          "teams": [
+            {
+              "roster_id": 2,
+              "name": "InfinityBrocklet",
+              "points": 0.0
+            },
+            {
+              "roster_id": 7,
+              "name": "Loki Down Bad",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 3,
+          "teams": [
+            {
+              "roster_id": 3,
+              "name": "Fantastic Four Skin",
+              "points": 0.0
+            },
+            {
+              "roster_id": 5,
+              "name": "🔮✨Wanda WacksEmOff✨🔮",
+              "points": 0.0
+            }
+          ]
+        },
+        {
+          "matchup_id": 4,
+          "teams": [
+            {
+              "roster_id": 4,
+              "name": "Jerry’s Justice League ",
+              "points": 0.0
+            },
+            {
+              "roster_id": 8,
+              "name": "Flash 23 Blast",
               "points": 0.0
             }
           ]
