@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 14,
-  "generated_at_utc": "2026-12-09T02:38:37.710752+00:00",
+  "generated_at_utc": "2026-12-09T12:51:58.226634+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -185,6 +185,12 @@
       "status": "Active",
       "team": "CHI"
     },
+    "12522": {
+      "name": "Cam Ward",
+      "position": "QB",
+      "status": "Active",
+      "team": "TEN"
+    },
     "12526": {
       "name": "Tetairoa McMillan",
       "position": "WR",
@@ -209,12 +215,6 @@
       "status": "Active",
       "team": "LAR"
     },
-    "13269": {
-      "name": "Fernando Mendoza",
-      "position": "QB",
-      "status": "Active",
-      "team": "LV"
-    },
     "13279": {
       "name": "Carnell Tate",
       "position": "WR",
@@ -226,6 +226,12 @@
       "position": "WR",
       "status": "Active",
       "team": "NO"
+    },
+    "13298": {
+      "name": "KC Concepcion Jr.",
+      "position": "WR",
+      "status": "Active",
+      "team": "CLE"
     },
     "13337": {
       "name": "Emmett Johnson",
@@ -677,6 +683,18 @@
       "status": null,
       "team": "BUF"
     },
+    "CHI": {
+      "name": "Chicago Bears",
+      "position": "DEF",
+      "status": null,
+      "team": "CHI"
+    },
+    "CLE": {
+      "name": "Cleveland Browns",
+      "position": "DEF",
+      "status": null,
+      "team": "CLE"
+    },
     "DEN": {
       "name": "Denver Broncos",
       "position": "DEF",
@@ -758,8 +776,8 @@
         "11786",
         "12481",
         "12501",
+        "12522",
         "12527",
-        "13269",
         "13337",
         "2133",
         "3294",
@@ -769,7 +787,7 @@
         "7588",
         "8130",
         "9488",
-        "GB",
+        "CHI",
         "PIT"
       ],
       "reserve": [
@@ -777,7 +795,7 @@
       ],
       "roster_id": 1,
       "starters": [
-        "6804",
+        "12522",
         "5850",
         "12527",
         "9488",
@@ -786,7 +804,7 @@
         "13337",
         "6786",
         "11786",
-        "PIT"
+        "CHI"
       ],
       "taxi": [],
       "team_name": "Juggernauts Jumbo Package"
@@ -915,13 +933,12 @@
       "manager": "dentalhygenius",
       "owner_id": "1263695176933576704",
       "players": [
-        "10219",
         "10859",
         "11563",
         "1166",
         "12526",
         "13279",
-        "13281",
+        "13298",
         "13345",
         "4881",
         "7042",
@@ -930,6 +947,7 @@
         "8146",
         "8150",
         "8228",
+        "CLE",
         "KC"
       ],
       "reserve": [
@@ -938,15 +956,15 @@
       "roster_id": 5,
       "starters": [
         "11563",
-        "8150",
+        "8228",
         "13345",
         "7547",
         "7564",
         "10859",
         "12526",
-        "8228",
+        "13279",
         "7042",
-        "KC"
+        "CLE"
       ],
       "taxi": [],
       "team_name": "🔮✨Wanda WacksEmOff✨🔮"
@@ -1081,7 +1099,6 @@
           "12481",
           "12501",
           "12527",
-          "13269",
           "13337",
           "2133",
           "3294",
@@ -1454,8 +1471,8 @@
           "11786",
           "12481",
           "12501",
+          "12522",
           "12527",
-          "13269",
           "13337",
           "2133",
           "3294",
@@ -1465,13 +1482,13 @@
           "7588",
           "8130",
           "9488",
-          "GB",
+          "CHI",
           "PIT"
         ],
         "points": 0.0,
         "roster_id": 1,
         "starters": [
-          "6804",
+          "12522",
           "5850",
           "12527",
           "9488",
@@ -1480,7 +1497,7 @@
           "13337",
           "6786",
           "11786",
-          "PIT"
+          "CHI"
         ],
         "starters_points": [
           0.0,
@@ -1639,13 +1656,12 @@
       {
         "matchup_id": 3,
         "players": [
-          "10219",
           "10859",
           "11563",
           "1166",
           "12526",
           "13279",
-          "13281",
+          "13298",
           "13345",
           "4881",
           "7042",
@@ -1654,13 +1670,14 @@
           "8146",
           "8150",
           "8228",
+          "CLE",
           "KC"
         ],
         "points": 0.0,
         "roster_id": 5,
         "starters": [
           "11563",
-          "8150",
+          "8228",
           "13345",
           "7547",
           "7564",
@@ -1668,7 +1685,7 @@
           "12526",
           "13279",
           "7042",
-          "KC"
+          "CLE"
         ],
         "starters_points": [
           0.0,
@@ -1828,8 +1845,8 @@
           "11786",
           "12481",
           "12501",
+          "12522",
           "12527",
-          "13269",
           "13337",
           "2133",
           "3294",
@@ -1839,13 +1856,13 @@
           "7588",
           "8130",
           "9488",
-          "GB",
+          "CHI",
           "PIT"
         ],
         "points": 0.0,
         "roster_id": 1,
         "starters": [
-          "6804",
+          "12522",
           "5850",
           "12527",
           "9488",
@@ -1854,7 +1871,7 @@
           "13337",
           "6786",
           "11786",
-          "PIT"
+          "CHI"
         ],
         "starters_points": [
           0.0,
@@ -2013,13 +2030,12 @@
       {
         "matchup_id": 3,
         "players": [
-          "10219",
           "10859",
           "11563",
           "1166",
           "12526",
           "13279",
-          "13281",
+          "13298",
           "13345",
           "4881",
           "7042",
@@ -2028,21 +2044,22 @@
           "8146",
           "8150",
           "8228",
+          "CLE",
           "KC"
         ],
         "points": 0.0,
         "roster_id": 5,
         "starters": [
           "11563",
-          "8150",
+          "8228",
           "13345",
           "7547",
           "7564",
           "10859",
           "12526",
-          "8228",
+          "13279",
           "7042",
-          "KC"
+          "CLE"
         ],
         "starters_points": [
           0.0,
