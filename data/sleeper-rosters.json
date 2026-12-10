@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 14,
-  "generated_at_utc": "2026-12-09T16:48:14.825585+00:00",
+  "generated_at_utc": "2026-12-10T06:53:36.492389+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -112,6 +112,12 @@
       "position": "K",
       "status": "Active",
       "team": "IND"
+    },
+    "12474": {
+      "name": "Woody Marks",
+      "position": "RB",
+      "status": "Active",
+      "team": "HOU"
     },
     "12481": {
       "name": "Cam Skattebo",
@@ -392,7 +398,7 @@
     "5892": {
       "name": "David Montgomery",
       "position": "RB",
-      "status": "Active",
+      "status": "Inactive",
       "team": "HOU"
     },
     "5967": {
@@ -854,12 +860,12 @@
       "owner_id": "1395432850219630592",
       "players": [
         "10229",
+        "12474",
         "12489",
         "12506",
         "12533",
         "3198",
         "3451",
-        "5892",
         "7523",
         "8131",
         "8137",
@@ -1560,12 +1566,12 @@
         "matchup_id": 4,
         "players": [
           "10229",
+          "12474",
           "12489",
           "12506",
           "12533",
           "3198",
           "3451",
-          "5892",
           "7523",
           "8131",
           "8137",
@@ -1933,12 +1939,12 @@
         "matchup_id": 3,
         "players": [
           "10229",
+          "12474",
           "12489",
           "12506",
           "12533",
           "3198",
           "3451",
-          "5892",
           "7523",
           "8131",
           "8137",
