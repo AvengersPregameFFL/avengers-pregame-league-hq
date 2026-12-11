@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-12-10T02:58:40.022912+00:00",
+      "verified_at": "2026-12-11T05:51:25.724868+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -328,7 +328,7 @@
       ]
     },
     "13": {
-      "verified_at": "2026-12-10T02:58:40.165337+00:00",
+      "verified_at": "2026-12-11T05:51:25.818131+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -393,7 +393,7 @@
       ]
     },
     "14": {
-      "verified_at": "2026-12-10T02:58:40.299090+00:00",
+      "verified_at": "2026-12-11T05:51:25.926598+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -401,12 +401,12 @@
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 0.0
+              "points": 7.5
             },
             {
               "roster_id": 6,
               "name": "Hurts Venom Inside Her",
-              "points": 0.0
+              "points": 15.3
             }
           ]
         },
@@ -421,7 +421,7 @@
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 0.0
+              "points": 9.8
             }
           ]
         },
@@ -431,7 +431,7 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 0.0
+              "points": 11.0
             },
             {
               "roster_id": 5,
@@ -458,7 +458,7 @@
       ]
     },
     "15": {
-      "verified_at": "2026-12-10T02:58:40.424620+00:00",
+      "verified_at": "2026-12-11T05:51:26.015662+00:00",
       "matchups": [
         {
           "matchup_id": 1,
