@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 14,
-  "generated_at_utc": "2026-12-11T15:14:09.714834+00:00",
+  "generated_at_utc": "2026-12-12T07:44:07.192986+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -826,7 +826,7 @@
         "12501",
         "8130",
         "13337",
-        "6786",
+        "12481",
         "11786",
         "CHI"
       ],
@@ -1513,7 +1513,7 @@
           "12501",
           "8130",
           "13337",
-          "6786",
+          "12481",
           "11786",
           "CHI"
         ],
@@ -1885,7 +1885,7 @@
           "12501",
           "8130",
           "13337",
-          "6786",
+          "12481",
           "11786",
           "CHI"
         ],
