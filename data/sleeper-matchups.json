@@ -68,7 +68,7 @@
       ]
     },
     "9": {
-      "verified_at": "2026-12-14T03:45:54.051482+00:00",
+      "verified_at": "2026-12-14T09:32:01.198388+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -328,7 +328,7 @@
       ]
     },
     "13": {
-      "verified_at": "2026-12-14T03:45:54.126578+00:00",
+      "verified_at": "2026-12-14T09:32:01.341918+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -393,7 +393,7 @@
       ]
     },
     "14": {
-      "verified_at": "2026-12-14T03:45:54.219296+00:00",
+      "verified_at": "2026-12-14T09:32:01.460663+00:00",
       "matchups": [
         {
           "matchup_id": 1,
@@ -401,7 +401,7 @@
             {
               "roster_id": 4,
               "name": "Jerry’s Justice League ",
-              "points": 91.08
+              "points": 97.58
             },
             {
               "roster_id": 6,
@@ -416,12 +416,12 @@
             {
               "roster_id": 1,
               "name": "Juggernauts Jumbo Package",
-              "points": 120.34
+              "points": 133.24
             },
             {
               "roster_id": 8,
               "name": "Flash 23 Blast",
-              "points": 137.78
+              "points": 152.28
             }
           ]
         },
@@ -431,12 +431,12 @@
             {
               "roster_id": 2,
               "name": "InfinityBrocklet",
-              "points": 136.36
+              "points": 154.54
             },
             {
               "roster_id": 5,
               "name": "🔮✨Wanda WacksEmOff✨🔮",
-              "points": 126.36
+              "points": 127.36
             }
           ]
         },
@@ -451,14 +451,14 @@
             {
               "roster_id": 7,
               "name": "Loki Down Bad",
-              "points": 126.62
+              "points": 131.02
             }
           ]
         }
       ]
     },
     "15": {
-      "verified_at": "2026-12-14T03:45:54.306284+00:00",
+      "verified_at": "2026-12-14T09:32:01.605961+00:00",
       "matchups": [
         {
           "matchup_id": 1,
