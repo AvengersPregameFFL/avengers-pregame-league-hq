@@ -122,5 +122,58 @@
       "Aaron": 8,
       "Nick": 0
     }
+  },
+  "noncontiguous_week_results": {
+    "14": {
+      "source": "Commissioner-provided finalized Sleeper Pick’em screenshots",
+      "games": 15,
+      "tiebreak_actual": 36,
+      "tiebreak_game": "Pittsburgh at Jacksonville",
+      "tiebreak_final": "9–27",
+      "nfl_schedule": "https://www.nfl.com/schedules/2026/by-week/week-14",
+      "results": [
+        {
+          "manager": "DK",
+          "correct": 11,
+          "podium": 1,
+          "tiebreak_guess": 38,
+          "tiebreak_miss": 2
+        },
+        {
+          "manager": "Mike",
+          "correct": 11,
+          "podium": 2,
+          "tiebreak_guess": 52,
+          "tiebreak_miss": 16
+        },
+        {
+          "manager": "Travis",
+          "correct": 11,
+          "podium": 3,
+          "tiebreak_guess": null,
+          "tiebreak_miss": null
+        },
+        {
+          "manager": "Alyssa",
+          "correct": 10
+        },
+        {
+          "manager": "Jake",
+          "correct": 1
+        },
+        {
+          "manager": "Hunter",
+          "correct": 0
+        },
+        {
+          "manager": "Aaron",
+          "correct": 0
+        },
+        {
+          "manager": "Nick",
+          "correct": 0
+        }
+      ]
+    }
   }
 }
