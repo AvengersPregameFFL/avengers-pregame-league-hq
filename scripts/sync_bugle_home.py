@@ -55,7 +55,8 @@ def sync():
         nonlocal src
         src,n=re.subn(pattern,fn,src,count=1,flags=re.S)
         if n!=1: raise ValueError("Missing HQ target: "+pattern)
-    replace(r'(<div class="bugle-newstand-grid">).*?(</div></div><div class="bugle-notify-signup")',lambda m:m[1]+"\n"+"\n".join(panel)+"\n"+m[2])
+    layout = ' data-story-layout="single"' if len(cards) == 1 else ''
+    replace(r'(<div class="bugle-newstand-grid"(?: data-story-layout="single")?>).*?(</div></div><div class="bugle-notify-signup")',lambda m:'<div class="bugle-newstand-grid"'+layout+'>'+"\n"+"\n".join(panel)+"\n"+m[2])
     replace(r'(<nav class="hp-top-stories-list"[^>]*>).*?</nav>',lambda m:m[1]+"".join(rows)+"</nav>")
     replace(r'(<header class="bugle-newstand-head"><div><small>).*?(</small>.*?<p>).*?(</p>)',lambda m:m[1]+"AVENGERS PREGAME FFL · ISSUE "+escape(d["serial"])+m[2]+escape(d["label"])+m[3])
     replace(r'(<div class="hp-story-top"><span>LEAGUE HEADLINES</span><span>).*?(</span>)',lambda m:m[1]+f"{len(cards):02d} {'STORY' if len(cards)==1 else 'STORIES'} · "+escape(d["label"])+m[2])
