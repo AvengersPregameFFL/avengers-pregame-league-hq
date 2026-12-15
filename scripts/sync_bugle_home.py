@@ -35,7 +35,7 @@ def issue():
     if not cards or len({c["number"] for c in cards}) != len(cards):
         raise ValueError("Expected unique published stories")
     # Editorial pin, not numerical order, controls the headline.
-    pin = "032"
+    pin = "036" if any(c["number"] == "036" for c in cards) else "032"
     cards.sort(key=lambda c: c["number"] != pin)
     return dict(cards=cards, label=unescape(one(r'<div class="issue-bar">.*?<strong>(.*?)</strong>', src)), serial=one(r'<div class="mast-top">.*?<span>ISSUE ([^<]+)</span>',src), date=one(r'<div class="issue-bar">.*?<strong>.*?</strong><span>([^<]+)</span>',src))
 def sync():
