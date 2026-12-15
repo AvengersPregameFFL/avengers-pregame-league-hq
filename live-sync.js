@@ -108,15 +108,12 @@ function standingsHQ(entries,rosters,users,info){
 function pickem(){
  function showVerified(data){
   if(!data||!data.baseline_week1_to_5||!data.weekly)throw Error('Invalid verified Pickem ledger');
-  var w=Number(data.verified_through_week),names={DK:'Dakota',Hunter:'Hunter',Mike:'Mike',Jake:'Jake',Travis:'Travis',Alyssa:'Allysa',Aaron:'Aaron',Nick:'Nick'};
-  if(w<10)throw Error('Verified Pickem ledger ends before Week 10');
-  var rows=Object.keys(names).map(function(k){var weeks=[];for(var week=1;week<=w;week++){var val=week<=5?(data.baseline_week1_to_5[k]||[])[week-1]:(data.weekly[String(week)]||{})[k];if(val==null||!Number.isFinite(Number(val)))throw Error('Missing '+k+' W'+week);weeks.push(Number(val))}
-   return{name:names[k],weeks:weeks,total:weeks.reduce(function(a,b){return a+b},0)}
-  }).sort(function(a,b){return b.total-a.total||a.name.localeCompare(b.name)});
-  var box=el('div'),leader=panel('SEASON PICK’EM · VERIFIED THROUGH WEEK '+w);
+  var names={DK:'Dakota',Hunter:'Hunter',Mike:'Mike',Jake:'Jake',Travis:'Travis',Alyssa:'Allysa',Aaron:'Aaron',Nick:'Nick'};
+  var rows=Object.keys(names).map(function(k){var weeks=APPicks.rows(data,k);return {name:names[k],weeks:weeks,total:weeks.reduce((a,b)=>a+b.correct,0)}}).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  var coverage=rows[0].weeks,box=el('div'),leader=panel('SEASON PICK’EM · '+APPicks.label(coverage));
   rows.forEach(function(r,i){leader.appendChild(row((i+1)+'. '+r.name,r.total+' correct'))});box.appendChild(leader);
-  for(var week=w;week>=1;week--){var p=panel('WEEK '+week+' · VERIFIED RESULTS');rows.slice().sort(function(a,b){return b.weeks[week-1]-a.weeks[week-1]}).forEach(function(r){p.appendChild(row(r.name,r.weeks[week-1]+' correct'))});box.appendChild(p)}
-  status('pickem','VERIFIED · Complete Week 1–'+w+' Pickem ledger · all 8 managers',true,true);replace('pickem',box);
+  coverage.slice().reverse().forEach(function(w){if(w.week===14&&document.getElementById('pickem-week14'))return;var p=panel('WEEK '+w.week+' · VERIFIED RESULTS');rows.map(r=>({name:r.name,result:r.weeks.find(x=>x.week===w.week)})).filter(r=>r.result).sort((a,b)=>b.result.correct-a.result.correct||(a.result.podium||99)-(b.result.podium||99)).forEach(r=>p.appendChild(row(r.name,r.result.correct+' correct')));box.appendChild(p)});
+  status('pickem','VERIFIED · '+APPicks.label(coverage)+' · all 8 managers',true,true);replace('pickem',box);
  }
  function showPartial(rows){
   if(rows[0]&&/^week$/i.test(safe(rows[0][0]).trim()))rows.shift();
