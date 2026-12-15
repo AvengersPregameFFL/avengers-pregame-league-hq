@@ -1,5 +1,5 @@
 {
-  "source": "Avengers Pregame Bible — Pickem and Survivor through Week 11",
+  "source": "Avengers Pregame Bible — Pickem through Week 14; Survivor tracked separately",
   "verified_utc": "2026-11-25",
   "survivor": {
     "Dakota": {
@@ -586,6 +586,21 @@
         "week": 11,
         "correct": 8,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 14,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 9,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 11,
+        "games": 15
       }
     ],
     "Jake": [
@@ -643,6 +658,21 @@
         "week": 11,
         "correct": 8,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 11,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 8,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 1,
+        "games": 15
       }
     ],
     "Allysa": [
@@ -700,6 +730,21 @@
         "week": 11,
         "correct": 8,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 11,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 4,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 10,
+        "games": 15
       }
     ],
     "Hunter": [
@@ -757,6 +802,21 @@
         "week": 11,
         "correct": 9,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 0,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 8,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 0,
+        "games": 15
       }
     ],
     "Travis": [
@@ -814,6 +874,21 @@
         "week": 11,
         "correct": 10,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 9,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 0,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 11,
+        "games": 15
       }
     ],
     "Dakota": [
@@ -871,6 +946,21 @@
         "week": 11,
         "correct": 9,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 9,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 9,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 11,
+        "games": 15
       }
     ],
     "Aaron": [
@@ -928,6 +1018,21 @@
         "week": 11,
         "correct": 8,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 12,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 9,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 0,
+        "games": 15
       }
     ],
     "Nick": [
@@ -985,6 +1090,21 @@
         "week": 11,
         "correct": 0,
         "games": 13
+      },
+      {
+        "week": 12,
+        "correct": 0,
+        "games": 16
+      },
+      {
+        "week": 13,
+        "correct": 0,
+        "games": 14
+      },
+      {
+        "week": 14,
+        "correct": 0,
+        "games": 15
       }
     ]
   },

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "season": 2026,
-  "verified_through_week": 11,
-  "source": "Avengers Pregame Bible Pickem totals W1–W11, reconciled 2026-11-25",
+  "verified_through_week": 14,
+  "source": "Avengers Pregame Bible and commissioner-provided finalized Sleeper Pick’em results, Weeks 1–14",
   "baseline_week1_to_5": {
     "DK": [
       9,
@@ -121,6 +121,26 @@
       "DK": 9,
       "Aaron": 8,
       "Nick": 0
+    },
+    "12": {
+      "DK": 9,
+      "Alyssa": 11,
+      "Jake": 11,
+      "Mike": 14,
+      "Aaron": 12,
+      "Travis": 9,
+      "Hunter": 0,
+      "Nick": 0
+    },
+    "13": {
+      "DK": 9,
+      "Alyssa": 4,
+      "Jake": 8,
+      "Mike": 9,
+      "Aaron": 9,
+      "Travis": 0,
+      "Hunter": 8,
+      "Nick": 0
     }
   },
   "noncontiguous_week_results": {
@@ -175,5 +195,10 @@
         }
       ]
     }
+  },
+  "games_by_week": {
+    "12": 16,
+    "13": 14,
+    "14": 15
   }
 }
