@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the social sharing cover for The Pregame Bugle from the four published images."""
+"""Generate the social sharing cover for The Pregame Bugle from the published images."""
 from pathlib import Path
 import json
 import re
@@ -38,7 +38,18 @@ for (label,path),rect in zip(ART,panel_positions):
     x0,y0,x1,y1=rect
     d.rectangle((x0-5,y0-5,x1+5,y1+5),fill="#040308")
     art=Image.open(path).convert("RGB")
-    # Cover the panel to provide four legible comic previews; published story itself stays uncropped.
+    if len(ART) == 1:
+        art = ImageOps.contain(art, (692, y1-y0-18), method=Image.Resampling.LANCZOS)
+        canvas.paste(art, (x0+12+(692-art.width)//2, y0+9+(y1-y0-18-art.height)//2))
+        d.line((725, y0+26, 725, y1-26), fill="#f4ce69", width=3)
+        d.text((755, y0+56), "WEEK 15 MATCHUP", fill="#f4ce69", font=subfont)
+        d.text((755, y0+116), "ROUND ONE:", fill="#fff1d5", font=titlefont)
+        d.text((755, y0+172), "WILD CARD", fill="#fff1d5", font=titlefont)
+        d.text((755, y0+262), "Fantastic Four Skin", fill="#fff1d5", font=labelfont)
+        d.text((755, y0+307), "VS.", fill="#f4ce69", font=subfont)
+        d.text((755, y0+351), "Wanda WacksEmOff", fill="#fff1d5", font=labelfont)
+        continue
+    # Cover the panel to provide legible comic previews; published story itself stays uncropped.
     crop=ImageOps.fit(art,(x1-x0,y1-y0),method=Image.Resampling.LANCZOS,centering=(0.5,0.38))
     canvas.paste(crop,(x0,y0))
     d.rectangle((x0,y1-42,x1,y1),fill="#110d13")
