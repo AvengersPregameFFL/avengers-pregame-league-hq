@@ -45,10 +45,13 @@ def sync():
     src=path.read_text()
     panel=[]
     rows=[]
+    solo_card = ' style="grid-column:1/-1!important;width:100%!important;max-width:none!important"' if len(cards) == 1 else ''
+    solo_art = ' style="display:block!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important"' if len(cards) == 1 else ''
+    solo_image = ' style="position:static!important;display:block!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important"' if len(cards) == 1 else ''
     for i,c in enumerate(cards):
         title,sub=escape(c["title"]),escape(c["sub"])
         url,image,number=c["url_home"],c["image_home"],c["number"]
-        panel.append(f'<a class="bugle-newstand-card{" bugle-newstand-lead" if i==0 else ""}" href="{url}" aria-label="Read {title}"><div class="bugle-newstand-art"><img src="{image}" alt="{title} comic artwork" loading="{"eager" if i==0 else "lazy"}"><span>{"THE MAIN EVENT · " if i==0 else ""}NO. {number}</span></div><div class="bugle-newstand-caption"><h3>{title}</h3><p>{sub}</p><b>READ STORY →</b></div></a>')
+        panel.append(f'<a class="bugle-newstand-card{" bugle-newstand-lead" if i==0 else ""}" href="{url}" aria-label="Read {title}"{solo_card}><div class="bugle-newstand-art"{solo_art}><img src="{image}"{solo_image} alt="{title} comic artwork" loading="{"eager" if i==0 else "lazy"}"><span>{"THE MAIN EVENT · " if i==0 else ""}NO. {number}</span></div><div class="bugle-newstand-caption"><h3>{title}</h3><p>{sub}</p><b>READ STORY →</b></div></a>')
         top_label = '<span class="bugle-top-story-label">TOP STORY</span>' if i==0 else ""
         rows.append(f'<div class="bugle-story-list-entry{" bugle-top-story-entry" if i==0 else ""}" data-story-number="{int(number)}"><a href="{url}"><span class="bugle-serial">NO. {number}</span>{top_label}<strong class="bugle-top-story-title">{title}</strong><img src="{image}" alt="{title} comic artwork" loading="lazy" style="display:block;width:100%;height:auto;max-height:350px;object-fit:contain;margin:8px 0;border:2px solid #171717"><small class="bugle-top-story-score">{sub}</small></a><button class="bugle-share-list-button" type="button" data-bugle-story-url="{url}" data-bugle-story-title="{title}">SHARE STORY ↗</button></div>')
     def replace(pattern, fn):
