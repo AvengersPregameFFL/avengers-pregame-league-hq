@@ -1,14 +1,14 @@
 {
   "source": "Sleeper public API — finalized matchup results",
   "season": 2026,
-  "verifiedThroughWeek": 13,
-  "generated_at_utc": "2026-12-14T23:22:04.469816+00:00",
+  "verifiedThroughWeek": 14,
+  "generated_at_utc": "2026-12-15T16:49:52.934080+00:00",
   "rows": [
     [
       "RECORD BOOK"
     ],
     [
-      "2026 SEASON — THROUGH WEEK 13"
+      "2026 SEASON — THROUGH WEEK 14"
     ],
     [
       "Scope",
@@ -30,7 +30,7 @@
       "Juggernauts Jumbo Package",
       11,
       "wins",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -64,9 +64,9 @@
       "Most fantasy points scored",
       "DK",
       "Juggernauts Jumbo Package",
-      2203.8,
+      2346.04,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -76,9 +76,9 @@
       "Fewest fantasy points scored",
       "Jake",
       "Loki Down Bad",
-      1511.26,
+      1656.18,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -88,9 +88,9 @@
       "Most points allowed",
       "Alyssa",
       "🔮✨Wanda WacksEmOff✨🔮",
-      1876.56,
+      2031.1,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -100,9 +100,9 @@
       "Fewest points allowed",
       "Nick",
       "Flash 23 Blast",
-      1734.04,
+      1876.28,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -112,9 +112,9 @@
       "Best point differential",
       "DK",
       "Juggernauts Jumbo Package",
-      414.28,
+      404.24,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -124,9 +124,9 @@
       "Worst point differential",
       "Jake",
       "Loki Down Bad",
-      -295.26,
+      -299.74,
       "pts",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -136,9 +136,9 @@
       "Highest points per game",
       "DK",
       "Juggernauts Jumbo Package",
-      169.52,
+      167.57,
       "pts/game",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
@@ -148,9 +148,9 @@
       "Most all-play wins",
       "DK",
       "Juggernauts Jumbo Package",
-      75,
+      78,
       "wins",
-      "Weeks 1–13",
+      "Weeks 1–14",
       "",
       "Calculated from finalized Sleeper matchups"
     ],
