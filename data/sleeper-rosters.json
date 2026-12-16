@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-15T16:49:50.403858+00:00",
+  "generated_at_utc": "2026-12-16T08:04:20.113382+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -836,7 +836,9 @@
         "9753",
         "SEA"
       ],
-      "reserve": [],
+      "reserve": [
+        "9487"
+      ],
       "roster_id": 3,
       "starters": [
         "7523",
@@ -846,7 +848,7 @@
         "8148",
         "8131",
         "3198",
-        "12474",
+        "8137",
         "3451",
         "SEA"
       ],
@@ -1429,7 +1431,7 @@
     ],
     "15": [
       {
-        "matchup_id": 1,
+        "matchup_id": null,
         "players": [
           "11786",
           "12481",
@@ -1476,7 +1478,7 @@
         ]
       },
       {
-        "matchup_id": 2,
+        "matchup_id": null,
         "players": [
           "10236",
           "11604",
@@ -1522,7 +1524,7 @@
         ]
       },
       {
-        "matchup_id": 3,
+        "matchup_id": 1,
         "players": [
           "10229",
           "12474",
@@ -1550,7 +1552,7 @@
           "8148",
           "8131",
           "3198",
-          "12474",
+          "8137",
           "3451",
           "SEA"
         ],
@@ -1568,7 +1570,7 @@
         ]
       },
       {
-        "matchup_id": 4,
+        "matchup_id": null,
         "players": [
           "11533",
           "11539",
@@ -1615,7 +1617,7 @@
         ]
       },
       {
-        "matchup_id": 3,
+        "matchup_id": 1,
         "players": [
           "10859",
           "11563",
@@ -1662,7 +1664,7 @@
         ]
       },
       {
-        "matchup_id": 1,
+        "matchup_id": 4,
         "players": [
           "11586",
           "11620",
@@ -1707,7 +1709,7 @@
         ]
       },
       {
-        "matchup_id": 2,
+        "matchup_id": 4,
         "players": [
           "12490",
           "12495",
@@ -1753,7 +1755,7 @@
         ]
       },
       {
-        "matchup_id": 4,
+        "matchup_id": null,
         "players": [
           "10226",
           "11560",
@@ -1801,7 +1803,7 @@
     ],
     "16": [
       {
-        "matchup_id": 2,
+        "matchup_id": null,
         "players": [
           "11786",
           "12481",
@@ -1848,7 +1850,7 @@
         ]
       },
       {
-        "matchup_id": 1,
+        "matchup_id": null,
         "players": [
           "10236",
           "11604",
@@ -1894,7 +1896,7 @@
         ]
       },
       {
-        "matchup_id": 3,
+        "matchup_id": null,
         "players": [
           "10229",
           "12474",
@@ -1922,7 +1924,7 @@
           "8148",
           "8131",
           "3198",
-          "12474",
+          "8137",
           "3451",
           "SEA"
         ],
@@ -1940,7 +1942,7 @@
         ]
       },
       {
-        "matchup_id": 4,
+        "matchup_id": null,
         "players": [
           "11533",
           "11539",
@@ -1987,7 +1989,7 @@
         ]
       },
       {
-        "matchup_id": 4,
+        "matchup_id": null,
         "players": [
           "10859",
           "11563",
@@ -2034,7 +2036,7 @@
         ]
       },
       {
-        "matchup_id": 1,
+        "matchup_id": null,
         "players": [
           "11586",
           "11620",
@@ -2079,7 +2081,7 @@
         ]
       },
       {
-        "matchup_id": 2,
+        "matchup_id": null,
         "players": [
           "12490",
           "12495",
@@ -2125,7 +2127,7 @@
         ]
       },
       {
-        "matchup_id": 3,
+        "matchup_id": null,
         "players": [
           "10226",
           "11560",
