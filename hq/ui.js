@@ -1,10 +1,11 @@
-import {coaches,name,ids,pts,rec} from './league.js';
+import {titleWinner,coaches,name,ids,pts,rec} from './league.js';
 import {base,privateDesk,published} from './data.js';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const pc=p=>(100*p).toFixed(1)+'%',plus=n=>n>0?'+'+n:String(n),team=id=>coaches[id][1],color=id=>coaches[id][3],div=id=>coaches[id][2];
 export const date=v=>new Date(v).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
 export const short=id=>({1:'Juggernauts',2:'InfinityBrocklet',3:'Fantastic Four Skin',4:'Justice League',5:'Wanda WacksEmOff',6:'Venom',7:'Loki Down Bad',8:'Flash 23 Blast'})[id];
 const art={
+ season:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
  coaches:'M8 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M1 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2 M16 4a4 4 0 0 1 0 7 M18 14q5 1 5 7',
  home:'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',
  live:'M3 12h4l3-8 4 16 3-8h4',
@@ -24,7 +25,7 @@ export const icon=key=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"
 export const crest=(id,size='')=>`<span class="crest ${size}" style="--team:${color(id)}" aria-hidden="true">${name(id).slice(0,2).toUpperCase()}<img alt="" src="https://sleepercdn.com/${coaches[id][4]}"></span>`;
 export const path=p=>location.pathname+location.search+'#hq/'+p;
 export const link=(p,label,cls='')=>`<a class="${cls}" href="${esc(path(p))}">${label}</a>`;
-export const legacy=(hash,label,cls='btn')=>`<a class="${cls}" href="${base}${privateDesk?'index':'classic'}.html#${hash}">${label}</a>`;
+export const legacy=(hash,label,cls='btn')=>`<a class="${cls}" href="${base}classic.html#${hash}">${label}</a>`;
 export const button=(action,label,cls='')=>`<button type="button" data-do="${esc(action)}" class="${cls}">${label}</button>`;
 export const tile=(route,key,title,sub)=>link(route,icon(key)+`<strong>${title}</strong><span>${sub}</span>`,'tile');
 export const panel=(title,html,cls='')=>`<section class="panel ${cls}">${title?'<h2>'+title+'</h2>':''}${html}</section>`;
@@ -45,18 +46,17 @@ export const game=(g)=>`<span>${name(g.id)} <b>${pts(g.score)}</b> · ${name(g.o
 export const badge=(s)=>'<span class="tag">'+s+'</span>';
 export const trophies=(d)=>[
  ...d.weeks.length===14?[1,2].map(i=>{const t=d.teams.find(t=>div(t.id)===(i===1?'Heroes':'Villains'));return [t.id,div(t.id)+' division',rec(t.record)+' · '+pts(t.pf)+' points for'] }):[],
- ...d.contests.survivor_champion?.manager?[ [ids.find(i=>name(i)===d.contests.survivor_champion.manager),'Weapon X','Survivor champion'] ]:[],
- ...d.official.filter(g=>g.r===3&&g.w&&g.p===1).map(g=>[g.w,'League champion','Championship final'])
+ ...d.contests.survivor_champion?.season===d.year&&d.contests.survivor_champion?.manager?[ [ids.find(i=>name(i)===d.contests.survivor_champion.manager),'Weapon X','Survivor champion'] ]:[],
+ ...titleWinner(d.official)?[[titleWinner(d.official),'League champion','Championship final']]:[]
 ].filter(x=>ids.includes(x[0]));
 export const award=(t)=>button('award/'+t[0]+'/'+encodeURIComponent(t[1]),icon('cup')+`<strong>${t[1]}</strong><span>${name(t[0])} · ${dYear()}</span>`,'tile cup');
 export const awardDetail=(t,year)=>`<div class="stack">${crest(t[0],'lg')}<h2>${t[1]} · ${year}</h2><h3>${team(t[0])}</h3><p>${t[2]}</p>${link('coach/'+t[0],'Open '+name(t[0])+'’s franchise','btn primary')}</div>`;
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
- const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['lab','Analytics'],['news','Bugle'],['more','More']];
- const section=({rack:'news',playoffs:'live',simulator:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
+ const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['season','Season'],['news','Bugle'],['more','More']];
+ const section=({lab:'more',rack:'news',season:'season',playoffs:'live',simulator:'live',power:'more',coach:'coaches',compare:'coaches',leaders:'coaches',court:'more',swap:'more',dynasty:'more',rivals:'more',draft:'more',trades:'more',shame:'more',film:'season',predictions:'news',desk:'more',awards:'more'})[route]||route;
  const nav=items.map(([key,label])=>link(key,icon(key)+label,'nav-'+key).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
  for(const id of ['desktop','dock'])document.getElementById(id).innerHTML=nav;
  document.querySelector('.brand').href=path('home');
 }
-export function foot(d){return `<footer class="foot">${legacy('home','Original HQ','')}${legacy('league-schedule','Game Center','')}${legacy('standings','Standings','')}${link('rack','Bugle covers')}${link('more','All tools')} ${privateDesk?link('desk','J.A.R.V.I.S.'):''}<span>${d.year} · Sleeper · W1–${d.weeks.length} · ${date(d.updated)}</span></footer>`}
-
+export function foot(d){return `<footer class="foot">${legacy('home','Classic HQ','')}${link('season','Season history')}${link('more','League menu')} ${privateDesk?link('desk','Commissioner desk'):''}<span>${d.year} · Regular season through Week ${d.weeks.length} · ${date(d.updated)}</span></footer>`}

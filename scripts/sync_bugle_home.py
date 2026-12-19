@@ -67,7 +67,7 @@ def sync():
     replace(r'(<header class="bugle-newstand-head"><div><small>).*?(</small>.*?<p>).*?(</p>)',lambda m:m[1]+"AVENGERS PREGAME FFL · ISSUE "+escape(d["serial"])+m[2]+escape(d["label"])+m[3])
     replace(r'(<div class="hp-story-top"><span>LEAGUE HEADLINES</span><span>).*?(</span>)',lambda m:m[1]+f"{len(cards):02d} {'STORY' if len(cards)==1 else 'STORIES'} · "+escape(d["label"])+m[2])
     replace(r'(<div class="bugle-notify-signup"[^>]*>.*?<p>).*?(</p>)',lambda m:m[1]+f"{len(cards)} featured {'story' if len(cards)==1 else 'stories'}: "+" · ".join(escape(c["title"]) for c in cards)+m[2])
-    replace(r'(<div class="bugle-full-issue-action"[^>]*><strong[^>]*>).*?(</strong><p[^>]*>).*?(</p><button[^>]*>).*?(</button>)',lambda m:m[1]+"ISSUE "+escape(d["serial"])+" · "+escape(d["label"])+m[2]+("Read the featured Wild Card story." if len(cards)==1 else f"Read all {len(cards)} featured stories, with verified results and upcoming matchups.")+m[3]+("SHARE THIS STORY ↗" if len(cards)==1 else "SHARE ALL STORIES ↗")+m[4])
+    replace(r'(<div class="bugle-full-issue-action"[^>]*><strong[^>]*>).*?(</strong><p[^>]*>).*?(</p><button[^>]*>).*?(</button>)',lambda m:m[1]+"ISSUE "+escape(d["serial"])+" · "+escape(d["label"])+m[2]+("Read the featured story." if len(cards)==1 else f"Read all {len(cards)} featured stories, with verified results and upcoming matchups.")+m[3]+("SHARE THIS STORY ↗" if len(cards)==1 else "SHARE ALL STORIES ↗")+m[4])
     replace(r'(<div class="bugle-dateline"><span>[^<]*</span><span>).*?(</span>)',lambda m:m[1]+escape(d["label"])+" · ISSUE "+escape(d["serial"])+(" · STORY NO. "+cards[0]["number"] if len(cards)==1 else " · STORIES NO. "+min(c["number"] for c in cards)+"–"+max(c["number"] for c in cards))+" · UPDATED "+escape(d["date"])+m[2])
     replace(r'SHARE THE FULL WEEK \d+ BUGLE',lambda m:"SHARE THE FULL BUGLE") if re.search(r'SHARE THE FULL WEEK \d+ BUGLE',src) else None
     replace(r'const BUGLE_SHARE_TEXT="[^"]*";',lambda m:'const BUGLE_SHARE_TEXT="Alright, fuckers. Another week, another Pregame Bugle. Issue '+d["serial"]+'. '+d["label"]+'.";')
@@ -77,6 +77,18 @@ def sync():
     meta_path=ROOT/"data/hq-issue.json"
     if meta_path.exists():
         metadata=json.loads(meta_path.read_text())
+        year = re.search(r"\b20\d\d\b",d["date"])
+        week = re.search(r"week\s+(\d+)",d["label"],re.I)
+        if year and week:
+            if int(year[0]) != metadata.get("year",2026):
+                metadata["archive"] = []
+            metadata["year"] = int(year[0])
+            for c in cards:
+                n = int(c["number"])
+                url = c["url_home"].removeprefix("./")
+                if not any(row["n"] == n or row["url"] == url for row in metadata.get("archive",[])):
+                    metadata.setdefault("archive",[]).append(dict(n=n,w=int(week[1]),title=c["title"],
+                        byline=c["sub"],url=url,image=c["image_home"].removeprefix("./")))
         metadata.update(label=d["label"], serial=d["serial"], date=d["date"], cards=[{
             "n":int(c["number"]), "title":c["title"], "sub":c["sub"],
             "url":c["url_home"].removeprefix("./"), "image":c["image_home"].removeprefix("./")

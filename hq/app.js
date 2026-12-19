@@ -1,10 +1,11 @@
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
-import {init,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js';
-import {path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
+import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js';
+import {date,path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
-import {rack,bindReader,bindHomeComic,fitStrip} from './comic.js';
+import {issues,rack,bindReader,bindHomeComic,fitStrip} from './comic.js';
+import {seasonPage} from './season.js';
 import {simulatorPage,bindSimulator} from './simulator.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
@@ -22,11 +23,12 @@ async function copy(text){
  catch{dialog('<label>Copy text<textarea readonly>'+esc(text)+'</textarea></label>');body.querySelector('textarea').select()}
 }
 async function shareLink(){
- const title=document.title,url=location.href;
+ const title=document.title,book=root.querySelector('[data-book]')?.dataset;
+ const url=book?location.origin+path(['season',book.book,book.week,root.querySelector('[data-field=bookcoach]').value,book.mode].join('/')):location.href;
  if(privateDesk){
    const box=root.cloneNode(true);
    box.querySelectorAll('nav,button,select,footer,.crest,.tools,details:not([open])').forEach(el=>el.remove());
-   await copy([...box.querySelectorAll('h1,h2,h3,p,.comparison,.rank,.coach-meta,.sep,.line,table,.score')].filter(e=>!e.parentElement.closest('.comparison,.rank,.sep,.line,table')).map(e=>[...e.childNodes].map(n=>n.textContent.trim()).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').slice(0,3500)||document.title);return
+   await copy([...box.querySelectorAll('h1,h2,h3,p,.comparison,.rank,.coach-meta,.sep,.line,table,.score,.sb-side,.sb-result,.sb-row,.sb-moment')].filter(e=>!e.parentElement.closest('.comparison,.rank,.sep,.line,table')).map(e=>[...e.childNodes].map(n=>n.textContent.trim()).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').slice(0,3500)||document.title);return
  }
  if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e.name==='AbortError')return}}
  await copy(url);
@@ -38,13 +40,15 @@ async function makeCard(params){
  dialog(`<h2>Group chat card</h2><img style="width:100%;margin:12px 0" src="${photo.url}" alt="${esc(lines.join('. '))}"><div class="actions"><a class="btn" href="${photo.url}" download="${photo.file.name}">Save PNG</a>${navigator.canShare?.({files:[photo.file]})?button('sendcard','Share image','primary'):''}</div>`)
 }
 function more(){
- return intro('Avengers Pregame','League directory')+'<div class="stack">'+(privateDesk?link('desk',icon('bot')+' Private commissioner desk','btn primary'):'')+
+ const tool=(key,label)=>link(key,label,'btn');
+ const group=(title,items)=>panel(title,'<div class="menu-list">'+items.join('')+'</div>');
+ return intro('Avengers Pregame','League menu')+'<div class="stack">'+(privateDesk?link('desk',icon('bot')+' Commissioner desk','btn primary'):'')+
  cards([
- panel('Game day',tools(link('live','RedZone','btn'),link('playoffs','Bracket','btn'),link('simulator','What If? Simulator','btn'),legacy('league-schedule','Game Center'),legacy('nfl','NFL'),legacy('player-watch','Player Watch'),legacy('home','Install & alerts'))),
- panel('Competitions',tools(legacy('standings','Standings'),legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),link('predictions','Pick archive','btn'))),
- panel('Franchises',tools(link('coaches','Coaches','btn'),link('compare','Coach vs. Coach','btn'),link('lab','All analytics','btn'),legacy('teams','Original coach files'),legacy('accuracy','Efficiency'),legacy('coach-comparison','Head to head'),legacy('draft-boards','Draft board'),link('awards','Trophies','btn'))),
- panel('League history',tools(legacy('rivalries','Rivalry stories'),legacy('records','Records'),link('film','Season rewind','btn'),'<a class="btn" href="'+path('rack')+'">Bugle covers</a><a class="btn" href="'+base+'commissioner-dues.html">Dues</a>'))
- ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Open Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Original HQ'),share())+'</div>';
+   group('Game day',[tool('playoffs','Playoff bracket'),...(d.weeks.length>=12?[tool('simulator','What If? Simulator')]:[]),legacy('league-schedule','Game Center'),legacy('player-watch','Player Watch'),legacy('nfl','NFL scores'),tool('predictions','My playoff picks')]),
+   group('Coaches & stats',[tool('compare','Coach vs. Coach'),tool('court','The Courtroom'),tool('swap','Schedule Swap'),tool('power','Power rankings'),tool('leaders','Coach rankings'),legacy('accuracy','Lineup efficiency')]),
+   group('Competitions',[legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),legacy('standings','Division standings'),legacy('draft-boards','Draft boards'),'<a class="btn" href="'+base+'commissioner-dues.html">League dues</a>']),
+   group('League history',[tool('awards','Trophy room'),legacy('records','Record book'),tool('film','Season rewind'),tool('rack','Bugle covers'),legacy('rivalries','Rivalry stories'),tool('lab','More analytics')])
+ ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Classic HQ & alerts'))+'</div>';
 }
 function parse(){
  const [prefix,key,...parts]=location.hash.slice(1).split('/');
@@ -52,9 +56,13 @@ function parse(){
  args=route==='simulator'?[Number(parts[0])||0,parts[1]||null]:parts.map(v=>/^\d{1,5}$/.test(v)?Number(v):v==='perfect'?'perfect':0);
 }
 function display(){
- const [a,b,c]=args,week=w=>Number.isInteger(w)&&w>=1&&w<=d.weeks.length?w:d.weeks.length;
+ const [a,b,c,f]=args,week=w=>Number.isInteger(w)&&w>=1&&w<=d.weeks.length?w:d.weeks.length;
  const x=valid(a,route==='rivals'?d.me||3:5),y=valid(b,route==='rivals'?5:1),z=x===y?x===1?5:1:y;
  const all=n=>valid(n,0);
+ if(d.opening){
+   if(route==='season')return seasonPage(d,a||d.books[0].year,b,all(c),f);
+   return intro('Avengers Pregame',cfg.year+' season')+panel('League history','<p>Current results are awaiting verification. The previous seasons are available below.</p>'+tools(...d.books.map(b=>link('season/'+b.year,b.year+' season book','btn primary')),legacy('home','Classic HQ'),'<a class="btn" href="">Refresh</a>'));
+ }
  switch(route){
   case 'home':return home(d);
   case 'lab':return hub(d);
@@ -74,7 +82,10 @@ function display(){
   case 'dynasty':return dynasty(d);
   case 'draft':return draft(d,all(a),b,c);
   case 'trades':return trades(d);
-  case 'news':return news(d,a,all(b),c);
+  case 'season':return seasonPage(d,a,b,c===undefined?d.me:all(c),f);
+  case 'news':
+    if(a&&d.weeks[a-1]&&!issues(d).some(x=>x.w===a))return seasonPage(d,d.year,a,all(b),0);
+    return news(d,a,all(b),c);
   case 'rack':return rack(d,a,all(b),c);
   case 'film':return film(d,Number.isInteger(a)&&a>0?a:1);
   case 'predictions':return predictions(d);
@@ -96,10 +107,12 @@ function draw(focus=false){
  const previously=document.activeElement?.dataset?.field;
  const expanded=focus?[]:[...root.querySelectorAll('details[open] summary')].map(el=>el.innerText);
  try{
-   root.innerHTML=display()+foot(d);navigation(route);if(route==='news')fitStrip();
+   root.innerHTML=display()+(d.opening?'':foot(d));navigation(route);if(route==='news')fitStrip();
    root.querySelectorAll('details summary').forEach(n=>{if(expanded.includes(n.innerText))n.parentElement.open=true});
    document.title=(root.querySelector('h1')?.textContent||'League HQ')+' · Avengers Pregame';
-   if(route==='news')document.title='Week '+root.querySelector('.ink').dataset.w+' · '+root.querySelector('.ink-copy h2').textContent+' · The Pregame Bugle';
+   if(route==='news'&&root.querySelector('.ink-copy h2'))document.title='Week '+root.querySelector('.ink').dataset.w+' · '+root.querySelector('.ink-copy h2').textContent+' · The Pregame Bugle';
+   const book=root.querySelector('[data-book]');
+   if(book)document.title=book.dataset.book+' · Week '+book.dataset.week+' · Season book · Avengers Pregame';
    if(focus){
     root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');
     window.scrollTo(0,0);root.focus({preventScroll:true});
@@ -130,7 +143,7 @@ function changeRoute(focus=true){
  if(modal.open)modal.close();parse();
  if(route!=='film'){d.playing=false;clearTimeout(playTimer)}
  if(spoken){window.speechSynthesis.cancel();spoken=false}
- draw(focus);loadSection();
+ draw(focus);if(!d.opening)loadSection();
  if(route==='film'&&d.playing)play();
 }
 function play(){
@@ -143,14 +156,14 @@ function play(){
  },9500)
 }
 async function tick(manual=false){
- if(loading||document.hidden)return;
+ if(loading||document.hidden||!d||d.opening)return;
  loading=true;
  try{
   const before=d.online,week=d.week,old=JSON.stringify([d.live,d.official]),events=await poll(d);
   refreshModel();
   const changed=old!==JSON.stringify([d.live,d.official])||before!==d.online||week!==d.week;
-  if(changed&&['home','live','playoffs','awards','predictions'].includes(route)&&!modal.open&&!root.contains(document.activeElement?.closest('select')||null))draw();
-  else document.querySelectorAll('.status').forEach(el=>{el.classList.toggle('fresh',d.online);el.textContent=(d.online?'Sleeper':'Saved scores')+' · '+new Date(d.last).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'});
+  if(changed&&['home','live','playoffs','awards','predictions','season','coach','dynasty','simulator'].includes(route)&&!modal.open&&!root.contains(document.activeElement?.closest('select,input,textarea')||null))draw();
+  else document.querySelectorAll('.status').forEach(el=>{el.classList.toggle('fresh',d.online);el.textContent=(d.online?'Sleeper':'Saved scores')+' · '+date(d.last)});
   if(manual)toast(d.online?'Scores refreshed':'Sleeper unavailable. Showing saved scores.');
   else if(events.length)toast(update(d));
  }finally{loading=false}
@@ -162,6 +175,10 @@ document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault(
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
  if(!k)return;
+ if(k==='bookyear'||k==='bookcoach'){
+   const book=root.querySelector('[data-book]').dataset;
+   move(['season',k==='bookyear'?n:book.book,k==='bookyear'?0:book.week,get('bookcoach'),book.mode].join('/'));return;
+ }
  if(k==='me'){d.me=valid(n,0);if(!save('mine',d.me))toast('Preference only available in this tab');profile();move('home',true)}
  else if(k==='left'||k==='right'){
   let a=get('left'),b=get('right');
@@ -180,7 +197,7 @@ document.addEventListener('click',async ev=>{
  const [op,...params]=command.split('/'),[a,b]=params;
  try{
  if(op==='share')await shareLink();
- else if(op==='sharesim'){const url=location.origin+location.pathname+'#hq/simulator';try{if(navigator.share){await navigator.share({title:'What If? · Avengers Pregame',text:'Pick winners and rewrite the playoff bracket.',url});return}}catch(err){if(err.name==='AbortError')return}await copy(url);}
+ else if(op==='sharesim'){const url=(privateDesk?published:location.origin+location.pathname)+'#hq/simulator';try{if(navigator.share){await navigator.share({title:'What If? · Avengers Pregame',text:'Pick winners and rewrite the playoff bracket.',url});return}}catch(err){if(err.name==='AbortError')return}await copy(url);}
  else if(op==='pin'){d.me=d.me===+a?0:+a;save('mine',d.me);profile();draw();toast(d.me?'Home personalized for '+name(d.me):'Personalization removed')}
  else if(op==='graphic')await makeCard(params);
  else if(op==='sendcard')await navigator.share({files:[photo.file]});
@@ -207,6 +224,22 @@ document.addEventListener('click',async ev=>{
  else if(privateDesk&&desk)await desk.handle(op,d,{copy,toast,draw});
  }catch(error){if(error.name!=='AbortError'){console.error(error);toast('Could not finish that action. Try again.')}}
 });
+document.addEventListener('click',ev=>{
+ const anchor=ev.target.closest('a[href]');
+ if(!anchor||ev.defaultPrevented||ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey||ev.button!==0)return;
+ const url=new URL(anchor.href);
+ if(url.origin!==location.origin||url.pathname!==location.pathname||!url.hash.startsWith('#hq/'))return;
+ if(root.querySelector('.sb')&&url.hash.startsWith('#hq/season/')){
+   ev.preventDefault();
+   const inTable=anchor.classList.contains('sb-row');
+   const idx=inTable?[...root.querySelectorAll('a.sb-row')].indexOf(anchor):-1;
+   move(url.hash.slice(4),anchor.classList.contains('sb-moment')||!!anchor.closest('footer,#dock,#desktop'));
+   const equivalent=idx>=0?root.querySelectorAll('a.sb-row')[idx]:root.querySelector('a[href="'+CSS.escape(anchor.getAttribute('href'))+'"]');
+   if(equivalent&&!anchor.classList.contains('sb-moment'))equivalent.focus({preventScroll:true});
+ }else if(url.hash===location.hash){
+   ev.preventDefault();if(modal.open)modal.close();window.scrollTo(0,0);root.focus({preventScroll:true});
+ }
+});
 window.addEventListener('hashchange',()=>changeRoute());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)tick()});
 async function boot(){
@@ -215,9 +248,12 @@ async function boot(){
   d=await init();d.me=valid(read('mine',0),0);d.busy={};d.problem={};
   d.logos=coaches.map(c=>c?.[4]);d.teams=standings(d.weeks);d.seeds=seed(d.teams);refreshModel();
   profile();changeRoute();tick();timer=setInterval(()=>tick(),45000);
-  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=202',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
+  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=203',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
  }catch(error){
-  console.error(error);root.innerHTML=panel('League update pending','<p>Cannot verify this snapshot. '+esc(error.message)+'</p><div class="actions">'+legacy('home','Open original HQ')+'<a class="btn" href="">Reload</a></div>');
+  console.error(error);
+  const historyOnly=await archiveOnly().catch(()=>null);
+  if(historyOnly){d=historyOnly;changeRoute();return}
+  root.innerHTML=panel('League update pending','<p>Cannot verify this snapshot. '+esc(error.message)+'</p><div class="actions">'+legacy('home','Open original HQ')+'<a class="btn" href="">Reload</a></div>');
  }
 }
 boot();

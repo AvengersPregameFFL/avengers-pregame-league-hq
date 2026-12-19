@@ -7,10 +7,16 @@ export const grade=t=>t.eff===null?'—':t.eff>=.94?'A':t.eff>=.9?'B':t.eff>=.86
 const byId=(teams,id)=>teams.find(t=>t.id===id);
 const tape=games=>'<div class="tape">'+games.map(g=>`<span class="${g.changed?'changed':''}"><small>W${g.w}</small>${g.diff>0?'W':g.diff<0?'L':'T'}</span>`).join('')+'</div>';
 export function hub(d){
- return intro('The multiverse','League analytics','Eight franchises · '+d.weeks.length+' completed weeks',share())+`<div class="stack">
- ${cards([tile('simulator','cup','What If? Simulator','Pick winners or enter scores and recalculate playoff seeds.'),tile('swap','swap','The TVA · Schedule Swap','Change opponents and replay the standings.'),tile('court','court','The Courtroom','Settle disputes with head-to-head and all-play records.'),tile('power','lab','Power rankings','Track all-play, momentum and schedule luck.'),tile('dynasty','cup','Dynasty Index','Compare franchise results across archived seasons.'),tile('rivals','rivals','Rivalry Central','Look up any two coaches and settle the series.'),tile('draft','draft','Draft Autopsy','Grade each pick against its position group.'),tile('trades','swap','Trade Autopsy','Check returns and replay the other side.'),tile('shame','court','Hall of Shame','Lowest scores, worst losses and missed wins.'),tile('awards','cup','Trophy room','Open each official championship record.')],'three')}
- ${sec('Franchises',link('compare','Coach vs. Coach','text-link'))}
- ${cards(d.teams.map(t=>link('coach/'+t.id,`<div class="row">${crest(t.id,'md')}<div><h3>${name(t.id)}</h3><small>${short(t.id)} · ${rec(t.record)}</small></div></div>`,'panel')))}</div>`;
+ const items=[
+  tile('leaders','coaches','Coach rankings','Rank all eight coaches across ten stats.'),
+  tile('power','lab','Power rankings','Track form and schedule luck.'),
+  tile('swap','swap','Schedule Swap','Swap opponents or play perfect lineups.'),
+  tile('draft','draft','Draft Autopsy','Compare each pick with the players still available.'),
+  tile('trades','swap','Trade Autopsy','Check the points each side started.'),
+  tile('shame','court','Hall of Shame','Blowouts, bench mistakes and brutal losses.')
+ ];
+ if(d.archives.length)items.push(tile('dynasty','cup','Dynasty Index','Compare seasons and championships.'));
+ return intro('Regular season · '+d.year,'League analytics')+cards(items,'three');
 }
 export function power(d,w){
  const weeks=d.weeks.slice(0,w),list=order(standings(weeks)),prior=w>1?order(standings(weeks.slice(0,-1))):[];

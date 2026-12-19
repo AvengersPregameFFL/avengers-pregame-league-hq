@@ -7,7 +7,7 @@ const record=t=>t.all.join('–');
 const coachNav=route=>`<nav class="shortcut coach-nav" aria-label="Coach pages">${[['coaches','Franchises'],['leaders','Coach analytics'],['compare','Coach vs. Coach']].map(([p,label])=>link(p,label,route===p?'on':'')).join('')}</nav>`;
 const original=(id,label='Original coach file',cls='btn')=>legacy('coach-'+anchor(id),label,cls);
 export function portrait(d,id,priority=false){
- const src=d.issue.portraits[id];
+ const src=d.issue.portraits?.[id]||"";
  const url=src.startsWith('./')?base+src.slice(2):src;
  return `<div class="face face-${id}" style="--team:${color(id)}">${crest(id,'lg')}<img src="${esc(url)}" alt="${name(id)}’s custom coach portrait" decoding="async" ${priority?'fetchpriority="high"':'loading="lazy"'}></div>`;
 }
@@ -22,7 +22,7 @@ function photoCard(d,id,priority=false){
 export function directory(d){
  return intro('Official league files','Coaches &amp; franchises','Heroes and Villains · '+d.year,share())+`<div class="stack">${coachNav('coaches')}
  <div class="faces">${[1,3,6,5,2,4,7,8].map((id,i)=>photoCard(d,id,i<4)).join('')}</div>
- ${tools(legacy('teams','Original Coaches page'),legacy('coach-comparison','Original Coach vs. Coach'),legacy('accuracy','Optimal lineup tracker'),link('lab','League analytics','btn'))}</div>`;
+ ${tools(legacy('accuracy','Optimal lineup tracker'),link('season','Season history','btn'))}</div>`;
 }
 const metrics=[
  ['All-play win %',1,t=>t.q,pc],
@@ -61,7 +61,7 @@ export function compare(d,a,b){
  <div class="shelf duel">${[x,y].map(t=>link('coach/'+t.id,portrait(d,t.id,true)+`<div class="coach-caption"><h2>${name(t.id)} · ${rec(t.record)}</h2><span>${record(t)} all-play</span></div>`,'photo-card')).join('')}</div>
  ${panel('By the numbers',matchupLine('Coach',name(a),name(b),0)+statRows+'<small>Gold leads the category. Opponent average and schedule luck are descriptive.</small>')}
  ${panel('Head-to-head history',matches.length?matchupLine('Series',rec(tally(matches.map(g=>Math.sign(g.diff)))),rec(tally(matches.map(g=>-Math.sign(g.diff)))),sum(matches.map(g=>Math.sign(g.diff))))+matches.map(g=>matchupLine('Week '+g.w,pts(g.score),pts(g.against),g.diff)).join(''):'<p>No meetings so far.</p>')}
- ${panel('Every week against each other',matchupLine('All-play',wins.join('–'),losses.join('–'),wins[0]-wins[1])+tools(link('rivals/'+a+'/'+b,'Series history','btn'),link('swap/'+a+'/'+b,'Swap schedules','btn')))}
+ ${panel('Every week against each other',matchupLine('All-play',wins.join('–'),losses.join('–'),wins[0]-wins[1])+tools(link('court/'+a+'/'+b,'The Courtroom','btn'),link('swap/'+a+'/'+b,'Swap schedules','btn')))}
  </div><aside class="stack">${panel('Weekly scoring comparison',bars(d,a,b))}${legacy('coach-comparison','Open original Coach vs. Coach')}
  <a class="btn" href="${base}all-play-records.html">Full all-play record book</a></aside></div></div>`;
 }
@@ -79,7 +79,7 @@ export function coachProfile(d,id){
  const t=lookup(d,id),key=anchor(id),p=d.contests.pickem[key]||d.contests.pickem[name(id)]||[],s=d.contests.survivor[key]||d.contests.survivor[name(id)];
  const cups=trophies(d).filter(c=>c[0]===id),peer=id===1?8:1;
  const avg=t.pf/t.series.length,highest=Math.max(...t.series.map(g=>g.score));
- const total=sum(p.map(x=>x.correct)),complete=p.every(x=>Number.isFinite(x.games)&&x.games>0);
+ const total=sum(p.map(x=>x.correct)),complete=p.length>0&&p.every(x=>Number.isFinite(x.games)&&x.games>0);
  const archives=[...d.archives,d.history].sort((a,b)=>b.season-a.season);
  const highlights=`<section class="profile-hero" style="--team:${color(id)}">${portrait(d,id,true)}
  <div class="stack"><div class="eyebrow">${div(id)} division · Head coach</div>
@@ -88,14 +88,14 @@ export function coachProfile(d,id){
  ${tools(button('pin/'+id,d.me===id?'My franchise ✓':'Make this my HQ'),button('graphic/coach/'+id,'Share card'))}</div></section>`;
  return `<div class="stack">${coachNav('coaches')}${highlights}
  <div class="grid"><div class="stack">${cards([heroStat('Record',rec(t.record),t.streak+' streak'),heroStat('All-play',rec(t.all),pc(t.q))])}
- ${panel('Coach dashboard',row('Fantasy points',pts(t.pf))+row('Lineup efficiency',value(pc,t.eff))+row('Pick’em',total+' correct'+(complete?' · '+pc(total/sum(p.map(x=>x.games))):''))+row('Lost with a winning lineup available',cases(d.weeks).filter(g=>g.id===id).length)+tools(link('court/'+id,'Courtroom verdict','btn'),link('news/'+d.weeks.length+'/'+id,'Franchise Bugle','btn')))}
+ ${panel('Coach dashboard',row('Fantasy points',pts(t.pf))+row('Lineup efficiency',value(pc,t.eff))+row('Pick’em',total+' correct'+(complete?' · '+pc(total/sum(p.map(x=>x.games))):''))+row('Lost with a winning lineup available',cases(d.weeks).filter(g=>g.id===id).length)+tools(link('court/'+id+'/'+peer,'Head-to-head','btn'),link('season/'+d.year+'/'+d.weeks.length+'/'+id,'Season highlights','btn')))}
  ${panel('Career file',details('Season & career records',table(['Year','Record','All-play','Points'],archives.map(y=>{const a=y.coaches[name(id)];return [y.season,rec([a.wins,a.losses,a.ties]),rec([a.all_play.wins,a.all_play.losses,a.all_play.ties]),a.points.toFixed(2)]}))+original(id,'Open full career view','text-link'))+
- details('Trophy cabinet',cups.length?cards(cups):'<p>No confirmed titles yet.</p>',true)+
+ details('Trophy cabinet',cups.length?cards(cups.map(award)):'<p>No confirmed titles yet.</p>',true)+
  details('Pick’em · '+total+' correct',table(['Week','Correct','Games'],p.map(g=>[g.week,g.correct,g.games??'—']))+legacy('pickem','League standings','text-link'))+
  details('Scoring by week','<p>Average · '+pts(avg)+'</p>'+t.series.map(g=>`<div class="duelbars"><b>W${g.w}</b><div class="barline"><i style="width:${g.score/highest*100}%;background:${color(id)}"></i><b>${pts(g.score)}</b></div></div>`).join(''))+
  details('Matchup results',table(['Week','Opponent','Score'],t.series.map(g=>[g.w,link('compare/'+id+'/'+g.opp,name(g.opp),'text-link'),pts(g.score)+' – '+pts(g.against)])))+
- details('Survivor · '+esc(s?.status),s?'<p>Revives used · '+esc(s.revives_used)+'</p>'+table(['Week','Pick','Outcome'],s.weeks.map(r=>[r.week,esc(r.pick)||'—',esc(r.outcome)])):'No verified results')+
+ details('Survivor · '+esc(s?.status||'No result'),s?'<p>Revives used · '+esc(s.revives_used)+'</p>'+table(['Week','Pick','Outcome'],s.weeks.map(r=>[r.week,esc(r.pick)||'—',esc(r.outcome)])):'No verified results')+
  details('Draft history',tools(link('draft/'+id,'Draft picks & grades','btn'),legacy('draft-boards','Full draft board'))))}
- </div><aside class="stack">${panel('Franchise tools',tools(link('rivals/'+id+'/'+peer,'Rivalries','btn'),link('swap/'+id+'/'+peer,'Schedule Swap','btn'),link('leaders','Coach analytics','btn'),original(id),legacy('teams','Original Coaches page')))}
+ </div><aside class="stack">${panel('Franchise tools',tools(link('swap/'+id+'/'+peer,'Schedule Swap','btn'),link('leaders','Coach analytics','btn'),link('rack','Bugle covers','btn')))}
  ${panel('League files',d.teams.filter(x=>x.id!==id).map(x=>link('coach/'+x.id,`<span class="row">${crest(x.id)} ${name(x.id)}</span><b>${rec(x.record)}</b>`,'line sep')).join(''))}</aside></div></div>`;
 }

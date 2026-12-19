@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from season_book import refresh_book
 from season_config import LEAGUE_ID as LEAGUE, verify_league
 API = "https://api.sleeper.app/v1"
 OUT = Path("data/record-book.json")
@@ -46,10 +47,13 @@ def main():
     current = int(state.get("week") or 0)
     previous = int(state.get("previous_week") or 0)
     max_week = min(18, int((league.get("settings") or {}).get("playoff_week_start") or 15) - 1)
-    # Never treat an in-progress week as final; use the prior week only.
-    if current > 1:
+    # The NFL week resets during the playoffs. Keep the completed league's full history.
+    regular = str(state.get('season')) == str(league.get('season')) and state.get('season_type') == 'regular'
+    completed = min(sum(r['settings'].get(k,0) for k in ('wins','losses','ties')) for r in rosters)
+    max_week = min(max_week,completed)
+    if regular and current > 1:
         max_week = min(max_week, current - 1)
-    elif previous > 0:
+    elif regular and previous > 0:
         max_week = min(max_week, previous)
     last = 0
     for candidate in range(1, max_week + 1):
@@ -65,6 +69,10 @@ def main():
         last = candidate
     if last < 1:
         raise RuntimeError("No completed matchup weeks found in Sleeper league data")
+    if len({m[0] for m in managers.values()}) != 8 or any(m[0]=='Unknown' for m in managers.values()):
+        raise ValueError("Verify the eight coach mappings before refreshing")
+    if last < max_week:
+        raise ValueError("Some finalized games are missing. Preserving the last verified snapshot.")
     scores = defaultdict(list)
     wins = defaultdict(int)
     losses = defaultdict(int)
@@ -191,7 +199,7 @@ def main():
             history.append({"week": i+1, "points": score, "opponent_points": opponent_points,
                             "result": "W" if score > opponent_points else "L" if score < opponent_points else "T",
                             "all_play": {"wins": w, "losses": l, "ties": t}})
-        coach_records[name] = {"team": managers[rid][1], "wins": wins[rid], "losses": losses[rid],
+        coach_records[name] = {"team": managers[rid][1], "wins": wins[rid], "losses": losses[rid], "ties": last-wins[rid]-losses[rid],
                                "points": round(points_for[rid], 2),
                                "all_play": {"wins": career_wins, "losses": career_losses, "ties": career_ties},
                                "weeks": history}
@@ -202,8 +210,16 @@ def main():
     # Preserve each verified season separately. A new league ID must never overwrite 2026.
     archive_dir = Path("data/seasons") / str(history_result["season"])
     archive_dir.mkdir(parents=True, exist_ok=True)
-    (archive_dir / "coach-history.json").write_text(
-        json.dumps(history_result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    saved = archive_dir / "coach-history.json"
+    sealed = archive_dir / "yearbook.json"
+    locked = sealed.exists() and json.loads(sealed.read_text()).get("champion")
+    if not locked:
+        if saved.exists() and json.loads(saved.read_text())["through_week"] > last:
+            raise ValueError("Refusing to shorten a verified archive")
+        saved.write_text(json.dumps(history_result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if last == int(league["settings"]["playoff_week_start"]) - 1:
+            refresh_book(league)
+
     # Manifest is derived exclusively from existing verified archive files.
     archive_years = []
     for item in Path("data/seasons").glob("*/coach-history.json"):

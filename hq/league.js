@@ -140,7 +140,7 @@ export function bracket(weeks,seeds,official=[],live=[]){
    const out={};
    for(const x of Object.keys(left).map(Number))for(const y of Object.keys(right).map(Number)){
     let p=chance(weeks,x,y);
-    const result=official.find(g=>g.r===r&&[g.t1,g.t2].includes(x)&&[g.t1,g.t2].includes(y));
+    const result=official.find(g=>g.r===r&&(r!==3||g.p===1)&&[g.t1,g.t2].includes(x)&&[g.t1,g.t2].includes(y));
     if(result?.w===x||result?.w===y){p=Number(result.w===x);finals[r+'-'+x+'-'+y]=result.w}
     else {
       const l=live.find(g=>g.roster_id===x),m=live.find(g=>g.roster_id===y);
@@ -150,7 +150,7 @@ export function bracket(weeks,seeds,official=[],live=[]){
     }
     out[x]=(out[x]||0)+p*left[x]*right[y];out[y]=(out[y]||0)+(1-p)*left[x]*right[y];
     const decided=i=>official.some(g=>g.r===r-1&&g.w===i);
-    if(r===1||(r===2&&(x===b||decided(y)))||(r===3&&decided(x)&&decided(y)))matches.push({x,y,r,p,winner:result?.w||null});
+    if(r===1||(r===2&&(x===b||decided(y)))||(r===3&&decided(x)&&decided(y)))matches.push({x,y,r,p,winner:finals[r+'-'+x+'-'+y]||null});
    }
    return out;
  }
@@ -241,3 +241,26 @@ export function replayMove(weeks,id,remove,add,players,from=0){
  return rows;
 }
 
+
+// Only paired, resolved Sleeper results can advance a team. Placement games
+// are kept out of title calculations, even if the same coaches meet again.
+export function titleWinner(games){
+ const finals=games.filter(g=>g.r===3&&g.p===1&&ids.includes(g.w)&&[g.t1,g.t2].includes(g.w)&&g.t1!==g.t2&&ids.includes(g.t1)&&ids.includes(g.t2));
+ return finals.length===1?finals[0].w:0;
+}
+export function archivedWeeks(book,history){
+ if(book?.year!==history.season||book.games?.length!==history.through_week)throw Error('Season book does not match');
+ return book.games.map((matches,i)=>{
+   const week=[null];
+   const put=(coach,opponent,score,against)=>{
+     const id=ids.find(x=>name(x)===coach),opp=ids.find(x=>name(x)===opponent);
+     const result=history.coaches[coach]?.weeks?.[i];
+     if(!id||!opp||id===opp||week[id]||!Number.isInteger(score)||!Number.isInteger(against)||
+       cents(result?.points)!==score||cents(result?.opponent_points)!==against)throw Error('Unverified season game');
+     week[id]={id,opp,score,against,diff:score-against,w:i+1,best:null};
+   };
+   for(const [a,b,x,y] of matches){put(a,b,x,y);put(b,a,y,x)}
+   if(!ids.every(id=>week[id]))throw Error('Missing matchup');
+   return week;
+ });
+}

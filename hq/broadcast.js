@@ -1,4 +1,4 @@
-import {name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
+import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
 import {portrait} from './coaches.js';
 import {homeComic} from './comic.js';
 import {simulatorBanner} from './simulator.js';
@@ -15,7 +15,7 @@ export function pairings(d){
   const r=d.teams.map(t=>t.id);
   const [a,b]=[g,m].sort((x,y)=>r.indexOf(x.roster_id)-r.indexOf(y.roster_id));
   const p=champ?.w?Number(champ.w===a.roster_id):remainingChance(d.weeks,a,b);
-  pair.push({a,b,key:g.matchup_id,p,title,label:title?['Wild Card','Semifinal','Championship'][d.week-15]:d.week>14?(champ?.p===3?'Third place':'Consolation'):'Regular season',winner:champ?.w});
+  pair.push({a,b,key:g.matchup_id,p,title,label:title?['Wild Card','Semifinal','Championship'][d.week-15]:d.week>14?(champ?.p===3?'Third place':d.week>=16&&!champ&&!d.official.some(q=>q.r===d.week-14&&q.t1&&q.t2)?'Matchup':'Consolation'):'Regular season',winner:champ?.w});
  }
  return pair.sort((a,b)=>Number(b.title)-Number(a.title)||Number([b.a.roster_id,b.b.roster_id].includes(d.me))-Number([a.a.roster_id,a.b.roster_id].includes(d.me)));
 }
@@ -27,7 +27,7 @@ function scoreCard(d,pair){
    return link('coach/'+id,`${crest(id,'lg')}<h2>${team(id)}</h2><small>${d.weeks.length===14&&d.seeds.includes(id)?'#'+(1+d.seeds.indexOf(id))+' · ':''}${name(id)} · ${rec(t.record)}</small><div class="score" data-score="${id}">${pts(cents(g.points))}</div>`);
  };
  const series=d.weeks.filter(w=>w[x].opp===y),won=series.filter(w=>w[x].diff>0).length,lost=series.filter(w=>w[x].diff<0).length;
- const line=winner?name(winner)+(label==='Championship'?' wins the title.':' wins.'):label==='Wild Card'?`${won===lost?'Season series tied':'Regular season'} ${won}–${lost}. Winner faces #1 ${name(d.seeds[0])}.`:label==='Semifinal'?'Winner plays for the league title.':label==='Championship'?'One game for the title.':a.points===b.points?'Tied on points.':name(a.points>b.points?x:y)+' leads by '+pts(Math.abs(cents(a.points)-cents(b.points)))+'.';
+ const line=winner?name(winner)+(label==='Championship'?' wins the title.':' wins.'):label==='Wild Card'?`${won===lost?'Season series tied':name(won>lost?x:y)+' leads the series'} ${Math.max(won,lost)}–${Math.min(won,lost)}. Winner faces #1 ${name(d.seeds[0])}.`:label==='Semifinal'?'Winner plays for the league title.':label==='Championship'?'One game for the title.':a.points===b.points?'Tied on points.':name(a.points>b.points?x:y)+' leads by '+pts(Math.abs(cents(a.points)-cents(b.points)))+'.';
  return `<section class="hero" style="--a:${color(x)};--b:${color(y)}"><div class="ribbon"><b>${d.year} ${pair.title?'Playoffs':'Season'} · Week ${d.week}</b></div>
  <h1>${label}</h1><div class="match">${side(a)}<div class="vs">VS</div>${side(b)}</div>
  <div class="herofoot"><div class="line"><span>${name(x)} ${pc(p)}</span><span class="tiny">${winner?'Final':'Win estimate'}</span><span>${pc(1-p)} ${name(y)}</span></div>
@@ -49,41 +49,90 @@ function strip(d,item){
  const side=g=>`<div class="line"><span class="row">${crest(g.roster_id)}${name(g.roster_id)}</span><strong class="value">${pts(cents(g.points))}</strong></div>`;
  return link('live/'+item.key,`<div class="tiny">${item.label} · W${d.week}</div>${side(item.a)}${side(item.b)}`,'game')
 }
+function marquee(d,pair){
+ const {a,b,p,label,winner}=pair,x=a.roster_id,y=b.roster_id;
+ const side=(g,i)=>{
+  const id=g.roster_id,t=d.teams.find(t=>t.id===id),num=d.seeds.indexOf(id)+1;
+  const seed=d.weeks.length===14&&num?'#'+num+' · ':'';
+  return link('coach/'+id,`<div class="arena-photo">${portrait(d,id,true)}</div>
+   <div class="arena-caption"><small>${seed}${name(id)} · ${rec(t.record)}</small><h2>${short(id)}</h2>
+   <strong data-score="${id}">${pts(cents(g.points))}</strong></div>`,'arena-side side-'+i);
+ };
+ const meetings=d.weeks.filter(w=>w[x].opp===y),wins=meetings.filter(w=>w[x].diff>0).length,loss=meetings.filter(w=>w[x].diff<0).length;
+ const note=winner?name(winner)+' wins'+(label==='Championship'?' the title':'')+'.':
+ label==='Wild Card'?'Winner faces #1 '+name(d.seeds[0])+' in the semifinals.':label==='Semifinal'?'Winner advances to the championship.':
+ label==='Championship'?'Winner takes the league title.':a.points===b.points?'Tied on points.':name(a.points>b.points?x:y)+' leads by '+pts(Math.abs(cents(a.points)-cents(b.points)))+'.';
+ const series=meetings.length?('Season series · '+(wins===loss?'Tied ':name(wins>loss?x:y)+' ')+Math.max(wins,loss)+'–'+Math.min(wins,loss)):'First meeting';
+ return `<section class="arena" style="--a:${color(x)};--b:${color(y)}">
+ <header><span class="arena-week">Week ${d.week}</span><h1>${label}</h1>${link('playoffs',icon('cup')+' Bracket','arena-bracket')}</header>
+ <div class="arena-match">${side(a,0)}<span class="arena-vs">VS</span>${side(b,1)}</div>
+ <div class="arena-info">
+ ${winner?'':`<div class="line"><strong>${name(x)} ${pc(p)}</strong><span>Win estimate</span><strong>${pc(1-p)} ${name(y)}</strong></div><div class="meter"><i style="width:${100*p}%"></i><b></b></div>`}
+ <p>${note}</p><div class="actions">${link('live/'+pair.key,icon('live')+' View matchup','btn primary')}${link('court/'+x+'/'+y,series,'btn soft')}</div></div></section>`;
+}
+function titleCard(d,id){
+ return `<section class="champion"><div>${portrait(d,id,true)}</div><div><div class="eyebrow">${icon('cup')} ${d.year} champion</div><h1>${name(id)}</h1><h2>${team(id)}</h2>
+ <div class="actions">${link('playoffs','Final bracket','btn primary')}${link('coach/'+id,'Trophy cabinet','btn')}</div></div></section>`;
+}
+function standingsCard(d){
+ const rows=d.teams.map((t,i)=>rank(t.id,i+1,short(t.id),rec(t.record),d.me)).join('');
+ return panel('',sec('Standings',link('season','By week','text-link'))+'<div class="tiny">Regular season · W1–'+d.weeks.length+'</div>'+rows,'hq-standings');
+}
+function postseason(d){
+ if(d.weeks.length!==14)return '';
+ const odds=d.seeds.slice().sort((a,b)=>d.forecast.odds[b]-d.forecast.odds[a]);
+ const winner=titleWinner(d.official);
+ const line=id=>{
+   const pct=d.forecast.odds[id],out=d.official.some(g=>g.l===id&&(g.r<3||g.p===1));
+   return link('coach/'+id,`<span>#${d.seeds.indexOf(id)+1}</span><b>${name(id)}</b><i><i style="width:${100*pct}%;background:${color(id)}"></i></i><strong>${out?'Out':pc(pct)}</strong>`,'title-odds');
+ };
+ return panel('',sec(winner?'Trophy room':'Title chances',link(winner?'awards':'playoffs',winner?'All honors':'Full bracket','text-link'))+(winner?cards(trophies(d).map(award)):odds.map(line).join('')+details('How estimates work','<p>Past weekly scores are matched against every possible opponent score. Confirmed results lock each round. Open the bracket for the full method.</p>')));
+}
+function contestCard(d){
+ const picks=pickRows(d),champ=d.contests.survivor_champion;
+ return panel('',sec('League contests',legacy('primetime','Prime time','text-link'))+
+   (picks.length?legacy('pickem',`<span>Pick’em · W${picks[0].week}</span><b>${picks.filter(p=>p.total===picks[0].total).map(p=>esc(p.coach)).join(' / ')} · ${picks[0].total}</b>`,'line sep'):'')+
+   legacy('survivor','<span>Survivor</span><b>'+esc(champ?.season===d.year?champ.manager:'In progress')+'</b>','line sep'));
+}
+function quickLinks(d){
+ const tools=[
+   ...(d.weeks.length>=12?[['simulator','cup','What If?']]:[]),
+   ['compare','coaches','Coach vs. Coach'],['swap','swap','Schedule Swap'],['season','season','Season book']
+ ];
+ return '<nav class="action-row" aria-label="League shortcuts">'+tools.map(([route,key,title])=>link(route,icon(key)+'<span>'+title+'</span>')).join('')+'</nav>';
+}
 export function home(d){
- const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d);
- const form=d.teams.slice().sort((a,b)=>b.power-a.power),picks=pickRows(d);
- const tableRows=d.teams.map((t,i)=>rank(t.id,i+1,d.weeks.length===14?d.seeds.includes(t.id)?'#'+(1+d.seeds.indexOf(t.id))+' · '+(d.seeds.indexOf(t.id)<3?'Round 1 bye':'Wild Card'):'Outside title bracket':div(t.id),rec(t.record),d.me)).join('');
- const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,'Power #'+(form.indexOf(mine)+1))}<div class="gold">Open my report</div>`,'panel accent'):'';
- const desktop=privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):'';
- return `<div class="line sectionhead" style="margin-bottom:14px"><div class="eyebrow">${icon('live')} League HQ</div>${status(d)}</div>
- <div class="grid"><div class="stack">${simulatorBanner(d)}${news?'<div class="flash">'+news+'</div>':''}
- ${lead?scoreCard(d,lead):panel('Scoreboard','No confirmed pairings for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'))}
- ${cover(d)}
- ${games.length>1?cards(games.slice(1).map(g=>strip(d,g)).concat([link('live',`<div class="eyebrow">${icon('live')} RedZone</div><h3 style="margin:10px 0">All games &amp; lineups</h3><small>Scores, lead changes and the title race</small>`,'game')]),'screen'):''}
- <nav class="shortcut" aria-label="Coach tools">${link('coaches',icon('coaches')+' Coaches')}${link('compare','Coach vs. Coach')}${link('lab','Analytics')}</nav>
- ${sec('Inside the league',link('lab','All analytics','text-link'))}
- ${cards([tile('swap','swap','Schedule Swap','Trade schedules. Keep the scores.'),tile('court','court','The Courtroom','Settle the argument: head-to-head and all-play.'),tile('rivals','rivals','Rivalries','Every meeting, margin and grudge.'),tile('film','film','Season rewind','Replay the season, week by week.')])}</div>
- <aside class="stack">${card}${panel('',sec(d.weeks.length===14?'Final standings':'Standings',legacy('standings','Full table','text-link'))+tableRows)}
- ${panel('',sec('Power rankings',link('power','All eight','text-link'))+form.slice(0,3).map((t,i)=>rank(t.id,i+1,rec(t.all)+' all-play',t.power.toFixed(1),d.me)).join(''))}
- ${records(d)}
- ${panel('League contests',row('Pick’em · W'+picks[0].week,esc(picks[0].coach)+' · '+picks[0].total)+details('Show all eight coaches',table(['Coach','Correct picks'],picks.map(p=>[esc(p.coach),p.total])))+row('Survivor',esc(d.contests.survivor_champion?.manager||'In progress'))+'<div class="actions">'+legacy('pickem','Pick’em')+legacy('survivor','Survivor')+'</div>')}
- ${desktop}${legacy('home','Original HQ · Install & alerts')}
- <div class="actions"><a class="btn" href="https://sleeper.com/leagues/${window.APSeason.leagueId}">Sleeper</a><a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a></div></aside></div>`;
+ const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d),winner=titleWinner(d.official);
+ const feature=winner?titleCard(d,winner):lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
+ const comic=cover(d);
+ const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,rec(mine.all)+' all-play')}`,'panel accent'):'';
+ const byes=d.week===15&&d.weeks.length===14&&!winner;
+ const phase=winner?'Season complete':d.week>=15?'Playoffs':'Regular season';
+ const additional=(winner?[]:games.slice(1)).map(g=>strip(d,g));
+ if(byes)additional.push(link('playoffs','<span class="tiny">First-round byes</span><strong>'+d.seeds.slice(0,3).map(name).join(' · ')+'</strong>','game bye-card'));
+ return `<div class="new-home">
+ <div class="hq-meta"><div class="eyebrow">${d.year} ${phase}</div>${status(d)}</div>
+ ${d.weeks.length>=12&&d.weeks.length<14?simulatorBanner(d):''}
+ ${news&&!winner?'<div class="flash">'+news+'</div>':''}
+ <div class="hq-feature"><div class="stack">${feature}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
+ <div class="hq-below"><div class="stack">${card}${comic?standingsCard(d):records(d)}</div>
+ <div class="stack">${postseason(d)}${contestCard(d)}${comic?records(d):''}</div></div>
+ ${privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):''}</div>`;
 }
 export function model(d){
  const v=validate(d.weeks);
  return details('How these estimates work',`<p>We compare every regular-season score for each team with every score for its opponent. Each week has equal weight. Ties split evenly. The bracket combines each possible path, with official winners locked in.</p><p>For games underway, we keep points already scored and estimate each zero-point starter from that slot’s past scores. A player who finishes on zero can skew this estimate. These are scenarios, not betting lines.</p><p>${v.n?'Walk-forward check · '+v.n+' games from Week 5 onward, each using only earlier results. Mean squared probability error (Brier score) '+v.brier.toFixed(3)+' vs 0.250 for 50/50. Lower is better. Small sample.':'Too few prior weeks to back-test.'}</p>`);
 }
 export function playoffs(d){
- if(d.weeks.length!==14)return intro('Postseason','Playoff race')+simulatorBanner(d)+link('simulator','Open the What If simulator','btn primary')+legacy('standings','Classic standings');
+ if(d.weeks.length!==14)return intro('Postseason','Playoff race')+simulatorBanner(d)+link('season','Current standings','btn primary');
  const [a,b,c,x,y]=d.seeds,r=d.forecast;
  const pair=(a,b,p,w)=>`<div class="sep">${[a,b].map((id,i)=>id?link('coach/'+id,`<span class="row">${crest(id)} #${d.seeds.indexOf(id)+1} ${name(id)}</span><strong class="gold">${w?(w===id?'Won':''):p!=null?pc(i?1-p:p):''}</strong>`,'line'):'<div class="muted">Awaiting winner</div>').join('')}</div>`;
  const wild=r.matches.find(g=>g.r===1),s1=r.matches.find(g=>g.r===2&&g.x===a),s2=r.matches.find(g=>g.r===2&&g.x===b),fin=r.matches.find(g=>g.r===3);
- const match=g=>pair(g.x,g.y,g.p,g.winner);
- return intro('Road to the championship','Endgame HQ','Five franchises · Three rounds · One champion',share())+`<div class="stack">${simulatorBanner(d)}${d.bracketDelayed||(!d.online&&d.week>15)?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
+ const match=g=>g?pair(g.x,g.y,g.p,g.winner):pair(null,null);
+ return intro(d.year+' postseason','Playoff bracket','',share())+`<div class="stack">${!titleWinner(d.official)&&(d.bracketDelayed||(!d.online&&d.week>15&&!d.official.length))?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
  ${cards([panel('W15 · Wild Card',match(wild)+'<p class="muted">Byes · '+[a,b,c].map(name).join(', ')+'</p>','accent'),panel('W16 · Semifinals',(s1?match(s1):pair(a,null))+match(s2),'accent'),panel('W17 · Final',fin?match(fin)+(fin.winner?'<h3 class="gold">'+name(fin.winner)+' wins the championship</h3>':''):pair(s1?.winner,s2?.winner) ,'accent')],'three')}
  ${panel('Championship estimates',d.seeds.slice().sort((a,b)=>r.odds[b]-r.odds[a]).map(i=>`<div class="sep"><div class="line"><span class="row">${crest(i)} ${name(i)}</span><strong class="metric">${pc(r.odds[i])}</strong></div><div class="meter"><i style="width:${r.odds[i]*100}%;background:${color(i)}"></i></div></div>`).join('')+model(d))}
- <div class="actions">${link('live','RedZone','btn primary')}${link('simulator','What If? Simulator','btn primary')}${legacy('road-to-championship','Classic bracket')}</div></div>`;
+ <div class="actions">${link('live','RedZone','btn primary')}${link('simulator','What If? Simulator','btn')}${link('predictions','My picks','btn')}</div></div>`;
 }
 export function redzone(d,key){
  const pairs=pairings(d),cur=pairs.find(g=>g.key===Number(key))||pairs[0];
@@ -95,7 +144,7 @@ export function redzone(d,key){
 
 
 function records(d){
- if(d.book.verifiedThroughWeek!==d.weeks.length)return legacy('records','League record book');
+ if(d.book.verifiedThroughWeek!==d.weeks.length||d.book.season!==d.year)return legacy('records','League record book');
  const list=[['Longest winning streak','Win streak','snapshot-record'],['Most fantasy points scored','Points for','snapshot-points'],['Highest score','Weekly high','snapshot-weekhigh']];
  const body=list.map(([field,label,target])=>{
   const r=d.book.rows.find(x=>x[2]===field);

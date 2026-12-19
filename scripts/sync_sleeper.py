@@ -30,9 +30,27 @@ def main():
     owners = {str(u["user_id"]): u for u in users if u.get("user_id")}
     weeks = set()
     current = int(state.get("week") or 1)
+    # The fantasy championship ends in week 17. NFL playoff weeks restart at one.
+    if league.get("status") == "complete" or (state.get("season_type") == "post" and str(state.get("season")) == str(league.get("season"))):
+        current = 17
+    current = max(1,min(17,current))
     start = max(1, current - 1)
     end = min(18, current + 1)
     weeks.update(range(start, end + 1))
+    bracket = []
+    if current >= 15:
+        weeks.update(range(15, current + 1))
+        try:
+            raw = get("/league/" + LEAGUE + "/winners_bracket")
+            if not isinstance(raw,list) or not raw:
+                raise ValueError("Bracket unavailable")
+            bracket = [{k:row.get(k) for k in ("r","t1","t2","w","l","p","m")} for row in raw]
+        except Exception as error:
+            print("Bracket unavailable, retaining same-season results", type(error).__name__)
+            if OUT.exists():
+                old = json.loads(OUT.read_text())
+                if str(old.get("league_id")) == LEAGUE and str(old.get("season")) == str(league.get("season")):
+                    bracket = old.get("winners_bracket",[])
     matchup_by_week = {}
     for week in sorted(weeks):
         entries = get("/league/" + LEAGUE + "/matchups/" + str(week))
@@ -95,6 +113,7 @@ def main():
         "rosters": roster_map,
         "players": player_map,
         "weekly_matchups": weekly,
+        "winners_bracket": bracket,
         "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ."
     }
     if not roster_map or not player_map:

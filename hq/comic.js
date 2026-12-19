@@ -2,17 +2,16 @@ import {name,pts} from './league.js';
 import {base,published,privateDesk,save,read} from './data.js';
 import {esc,link,path,button,icon,color,select,short} from './ui.js';
 
-// Archive numbers are permanent. Specials based on final scores have no story number.
+// The Bugle is editorial. Only numbered, linked articles belong in this collection.
 const leads={7:10,9:22,10:25,11:27,13:35,15:36};
-const labels={1:'Opening weekend',2:'Week two',3:'Photo finish',4:'First defeat',5:'The 200 club',6:'From the vault',7:'Breaking news',8:'The fallout',9:'Rivalry week',10:'The main event',11:'Record breakers',12:'Thanksgiving special',13:'Playoff race',14:'Season finale',15:'Wild Card',16:'Semifinals',17:'Championship'};
+const labels={6:'From the vault',7:'Breaking news',8:'The fallout',9:'Rivalry week',10:'The main event',11:'Record breakers',12:'Thanksgiving special',13:'Playoff race',15:'Wild Card',16:'Semifinals',17:'Championship'};
 const artWide=new Set([14,15,18,20,21,23,25,28,29,30,34,36]);
 const coverLines={1:'Prime time!',2:'Jugs are back!',3:'Lucky Nick!',4:'She did it!',5:'Luck runs out?',6:'Prime time!',7:'Moon shot!',8:'The favorite?',9:'HQ gets smarter',11:'Missing!',12:'Benched!',13:'Free facelift!'};
-const retroLines={1:'182.26!',2:'Double trouble',3:'By 2.44!',4:'Wanda wins!',5:'201.00!',14:'Streak over!'};
 const pad=n=>String(n).padStart(3,'0');
-const num=s=>s.n?'No. '+pad(s.n):'Retro edition';
+const num=s=>'No. '+pad(s.n);
 const routeFor=(s,id=0)=>'news/'+s.w+'/'+id+'/'+s.n;
 const urlFor=s=>published+s.url;
-const issueTitle=s=>s.w>=15?'Playoffs '+s.year:labels[s.w]||'Regular season';
+const issueTitle=s=>s.w>=15?'Playoffs '+s.year:s.year===2026&&labels[s.w]||'Week '+s.w;
 const gridIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>';
 const lens='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>';
 const badge='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>';
@@ -26,64 +25,57 @@ const mast=`<svg viewBox="0 0 530 97" aria-hidden="true" class="ink-logo">
  <text x="271" y="70" fill="#fff5da" font-size="88" stroke="#090b11" stroke-width="5" textLength="233" lengthAdjust="spacingAndGlyphs">BUGLE</text>
  <path d="M22 81h468L21 88z" fill="#ffcd34"/>
  </g></svg>`;
-function retro(d,w){
- const round=d.weeks[w-1],high=round.slice(1).sort((a,b)=>b.score-a.score)[0];
- const hooks=d.year===2026?{
-  1:[1,'Opening statement','DK opened with '+pts(round[1].score)+' points. Hunter got the first look at the damage.'],
-  2:[8,'Double trouble','Nick scored '+pts(round[8].score)+'. Travis managed '+pts(round[3].score)+'. Almost twice the points, exactly one win.'],
-  3:[8,'A 2.44-point escape','Alyssa put up 160.04 and still needed another 2.45 to beat Nick.'],
-  4:[5,'Wanda stops the Jugs','DK led the league in scoring three weeks in a row. Then Alyssa hung '+pts(round[5].score)+' on him.'],
-  5:[4,'Two hundred or bust','Aaron and Alyssa both broke 200. The weekly scoring crown came down to 0.26 points.'],
-  14:[8,'Flash ends the streak','Eight straight wins for DK. Then Nick got his Week 7 revenge and closed the regular season with a 10.04-point win.']
- }: {};
- const [coach,title,byline]=hooks[w]||[high.id,name(high.id)+' takes Week '+w,pts(high.score)+' points led the league.'];
- return {w,coach,title,byline,n:0,image:'',year:d.year};
-}
 export function issues(d){
- const map=new Map();
- const add=s=>{if(!map.has(s.w))map.set(s.w,[]);map.get(s.w).push({...s,year:d.year})};
- const saved=d.year===2026?(d.issue.archive||[]):[];
- saved.forEach(add);
- const latest=Number(d.issue.label?.match(/week\s+(\d+)/i)?.[1])||d.week||d.weeks.length;
- for(const c of d.issue.cards||[]){
-   if(!c.n||saved.some(s=>s.url===c.url||s.n===c.n))continue;
-   add({...c,w:latest,byline:c.sub});
- }
- for(let w=1;w<=d.weeks.length;w++)if(!map.has(w))add(retro(d,w));
+ const map=new Map(), numbers=new Set(), urls=new Set();
+ const latest=Number(d.issue.label?.match(/week\s+(\d+)/i)?.[1]);
+ const year=Number(d.issue.year||d.issue.date?.match(/\b20\d\d\b/)?.[0]||2026);
+ if(year!==d.year)return [];
+ const add=s=>{
+   if(!Number.isInteger(s.w)||s.w<1||s.w>18||!Number.isInteger(s.n)||s.n<=0||
+      !s.title||!/^stories\/(?!.*\.\.\/).+\.html$/i.test(s.url)||numbers.has(s.n)||urls.has(s.url))return;
+   numbers.add(s.n);urls.add(s.url);
+   if(!map.has(s.w))map.set(s.w,[]);
+   map.get(s.w).push({...s,year});
+ };
+ (d.issue.archive||[]).forEach(add);
+ for(const c of d.issue.cards||[])add({...c,w:c.w||latest,byline:c.byline||c.sub});
  return [...map].sort(([a],[b])=>b-a).map(([w,pages])=>{
-   const pinned=pages.find(s=>s.n===leads[w])||pages[0];
+   const pinned=(year===2026&&pages.find(s=>s.n===leads[w]))||pages[0];
    return {w,pages:[pinned,...pages.filter(s=>s!==pinned)]};
  });
 }
+const emptyIssue=()=>'<section class="panel"><h1>The Pregame Bugle</h1><p>No stories published this season.</p>'+link('season','Season results','text-link')+'</section>';
 export function resolvePage(d,w,n){
  const books=issues(d),slot=books.findIndex(b=>b.w===w);
+ if(!books.length)return {books,pages:[],page:null,all:[],number:-1};
  const index=slot<0?0:slot,{pages}=books[index];
  const page=pages.find(s=>s.n===n)||pages[0];
  const all=books.flatMap(b=>b.pages);
  return {books,index,pages,page,all,number:all.indexOf(page)};
 }
 function face(d,id){
- const src=d.issue.portraits[id];
+ const src=d.issue.portraits?.[id]||"";
  return src.startsWith('./')?base+src.slice(2):src;
 }
 function art(d,s,size='main'){
  const tiny=size==='mini',loading=tiny?'loading="lazy"':'fetchpriority="high"';
  const src=s.image?(tiny?s.mini:s.large)||base+s.image:face(d,s.coach);
+ if(!src)return '<span class="ink-special"><b>'+esc(s.title)+'</b></span>';
  const alt=esc(s.image?s.title+' cover art':name(s.coach)+'’s coach portrait');
  const img=`<img alt="${tiny?'':alt}" draggable="false" decoding="async" ${loading} src="${esc(src)}" ${s.image?'data-full="'+esc(base+s.image)+'"':''}>`;
  if(s.image)return `<span class="ink-original">${img}<span class="ink-fallback">${esc(s.title)}</span></span>`;
- const caption=(s.n?coverLines[s.n]:retroLines[s.w])||name(s.coach);
+ const caption=(s.year===2026&&coverLines[s.n])||name(s.coach);
  return `<span class="ink-special" style="--hero:${color(s.coach)};--tilt:${(s.n||s.w)*13}deg"><span class="ink-cameo">${img}</span>
- <b class="${!tiny&&caption.length>8?'ink-phrase':''}">${esc(tiny?name(s.coach):caption)}</b><span>${name(s.coach)} · ${s.n?'Story '+pad(s.n):'Week '+s.w}</span></span>`;
+ <b class="${!tiny&&caption.length>8?'ink-phrase':''}">${esc(tiny?name(s.coach):caption)}</b><span>${name(s.coach)} · ${'Story '+pad(s.n)}</span></span>`;
 }
 function matchup(d,s){
- if(s.n===36)return [3,5];
+ if(s.year===2026&&s.n===36)return [3,5];
  const games=d.weeks[s.w-1];
  if(!games||!s.coach)return null;
  return [s.coach,games[s.coach].opp];
 }
 function versus(d,s){
- if(s.n===34)return '<span class="ink-vs ink-four">'+[3,5,4,6].map(i=>`<span style="--hero:${color(i)}"><img alt="" draggable="false" src="${esc(face(d,i))}"><b>${name(i)}</b></span>`).join('')+'</span>';
+ if(s.year===2026&&s.n===34)return '<span class="ink-vs ink-four">'+[3,5,4,6].map(i=>`<span style="--hero:${color(i)}"><img alt="" draggable="false" src="${esc(face(d,i))}"><b>${name(i)}</b></span>`).join('')+'</span>';
  const pair=matchup(d,s);
  if(!pair)return '';
  return `<span class="ink-vs">${pair.map(i=>`<span style="--hero:${color(i)}"><img alt="" draggable="false" src="${esc(face(d,i))}"><b>${esc(name(i))}</b></span>`).join('<em>VS</em>')}</span>`;
@@ -95,7 +87,7 @@ function miniRow(d,items,active,cls){
  return `<div class="ink-row">${items.map(t=>thumbnail(d,t,cls,cls==='ink-week'?t.w===active.w:t.n===active.n)).join('')}</div>`;
 }
 function turnButton(page,dir){
- return `<button type="button" data-turn="${dir}" ${page?'aria-label="'+(dir<0?'Previous':'Next')+' cover, Week '+page.w+'"':'disabled'}>${dir<0?'‹ Previous':'Next ›'}${page?' · W'+page.w:''}</button>`;
+ return `<button type="button" data-turn="${dir}" ${page?'aria-label="'+(dir<0?'Previous':'Next')+' cover, Week '+page.w+'"':'disabled'}>${dir<0?'Newer':'Older'}${page?' · W'+page.w:''}</button>`;
 }
 function readLink(s){
  return s.url?`<a class="ink-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read story ${icon('news')}</a>`:button('scores','Read recap','ink-read');
@@ -125,10 +117,11 @@ function front(d,s){
  return `<button type="button" class="ink-front ${artWide.has(s.n)?'ink-wide':''}" data-do="enlarge" aria-label="View full cover for ${esc(s.title)}">
  <span class="ink-key"><strong>Avengers Pregame</strong><b>Week ${s.w}</b></span>
  ${art(d,s)}${artWide.has(s.n)?versus(d,s):''}
- <span class="ink-imprint"><i></i><b class="ink-swipe">Swipe to flip</b><strong>${s.image?'Original cover':s.n?'New archive cover':'Scorebook special'}</strong><span>${lens} Enlarge</span></span></button>`;
+ <span class="ink-imprint"><i></i><b class="ink-swipe">Swipe to flip</b><strong>${s.image?'Original cover':'Story card'}</strong><span>${lens} Enlarge</span></span></button>`;
 }
 export function reader(d,w,id,n){
  const v=resolvePage(d,w,n),{page:s,books,index,all}=v;
+ if(!s)return emptyIssue();
  const saved=read('bugle-bookmark',null);
  const marked=saved?.w===s.w&&saved?.n===s.n;
  return `<div class="ink" data-w="${s.w}" data-n="${s.n}" data-franchise="${id}">
@@ -146,19 +139,19 @@ export function reader(d,w,id,n){
 // Compact, independent comic browser for the homepage. The selected cover survives live-score refreshes.
 export function homeComic(d){
  const v=resolvePage(d,d.homeComic?.w,d.homeComic?.n),{page:s,books,all,number:i}=v;
+ if(!s)return '';
  const near=all.slice(Math.max(0,Math.min(i-2,all.length-5)),Math.max(5,Math.min(i-2,all.length-5)+5));
- const spotlight=all.find(p=>p.featureLabel&&p.n===35);
- const pick=s=>`<button type="button" class="home-comic-thumb" data-home-page="${s.w}/${s.n}" ${s.w===v.page.w&&s.n===v.page.n?'aria-current="true"':''} aria-label="Week ${s.w}: ${esc(s.title)}"><span class="ink-mini">${art(d,s,'mini')}</span><b>W${s.w} · ${s.n?'#'+pad(s.n):'Special'}</b></button>`;
+
+ const pick=s=>`<button type="button" class="home-comic-thumb" data-home-page="${s.w}/${s.n}" ${s.w===v.page.w&&s.n===v.page.n?'aria-current="true"':''} aria-label="Week ${s.w}: ${esc(s.title)}"><span class="ink-mini">${art(d,s,'mini')}</span><b>W${s.w} · ${'#'+pad(s.n)}</b></button>`;
  return `<section class="home-comic ink" data-home-comic data-w="${s.w}" data-n="${s.n}" aria-label="Pregame Bugle cover browser">
- <div class="home-comic-mast"><div class="home-comic-logo">${mast}<span class="ink-sr">The Pregame Bugle</span></div>${link('rack/'+s.w+'/0/'+s.n,'All covers','home-comic-rack')}</div>
- ${spotlight?`${s.n===spotlight.n?'<a class="home-comic-spotlight" aria-current="true" href="'+esc(base+spotlight.url)+'">':'<button type="button" class="home-comic-spotlight" data-home-page="'+spotlight.w+'/'+spotlight.n+'">'}<span class="ink-mini">${art(d,spotlight,'mini')}</span><span><small>Heroes Division Champion</small><strong>${esc(spotlight.featureLabel)}</strong><span>Nick’s title story · Week ${spotlight.w}</span></span><b>${s.n===spotlight.n?'Read':'Open'}</b>${s.n===spotlight.n?'</a>':'</button>'}`:''}
+ <div class="home-comic-mast"><div class="home-comic-logo">${mast}<span class="ink-sr">The Pregame Bugle</span></div>${link('rack/'+s.w+'/0/'+s.n,all.length+' covers','home-comic-rack')}</div>
  <div class="home-comic-nav">
- <button type="button" data-home-turn="-1" aria-label="Previous cover, newer story" ${i===0?'disabled':''}>‹ Previous</button>
+ <button type="button" data-home-turn="-1" aria-label="Previous cover, newer story" ${i===0?'disabled':''}>Newer</button>
  <label><span class="ink-sr">Jump to week</span><select data-home-week>${books.map(b=>`<option value="${b.w}" ${b.w===s.w?'selected':''}>Week ${b.w}</option>`).join('')}</select></label>
- <button type="button" data-home-turn="1" aria-label="Next cover, older story" ${i===all.length-1?'disabled':''}>Next ›</button>
+ <button type="button" data-home-turn="1" aria-label="Next cover, older story" ${i===all.length-1?'disabled':''}>Older</button>
  </div>
  <div class="home-comic-book" data-home-swipe tabindex="0" aria-label="Swipe or press arrow keys to flip covers">
- <button class="home-comic-cover" type="button" data-home-open aria-label="Open full comic cover: ${esc(s.title)}"><span class="home-comic-cover-meta"><b>AVENGERS PREGAME</b><b>W${s.w} · ${num(s)}</b></span>${art(d,s)}<span class="home-comic-cover-footer"><span>${s.image?'Original cover':'Archive special'}</span><span>Tap to open</span></span></button>
+ <button class="home-comic-cover ${artWide.has(s.n)?'landscape':''}" type="button" data-home-open aria-label="Open full comic cover: ${esc(s.title)}"><span class="home-comic-cover-meta"><b>AVENGERS PREGAME</b><b>W${s.w} · ${num(s)}</b></span>${art(d,s)}<span class="home-comic-cover-footer"><span>${s.image?'Original cover':'Story card'}</span><span>Tap to open</span></span></button>
  <div class="home-comic-copy"><span class="home-comic-edition">${esc(issueTitle(s))}</span><h2>${esc(s.title)}</h2>${s.featureLabel?'<div class="ink-feature-label">'+esc(s.featureLabel)+' · Heroes Division Champion</div>':''}<p>${esc(s.byline)}</p><div class="home-comic-actions">${s.url?`<a class="home-comic-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read full story</a>`:link(routeFor(s),'Read weekly recap','home-comic-read')}${link(routeFor(s),'Open comic reader','home-comic-secondary')}</div></div>
  </div>
  <div class="home-comic-progress"><span>Cover ${i+1} of ${all.length}</span><span>Swipe to flip</span></div>
@@ -202,14 +195,15 @@ export function bindHomeComic({state,root,move}){
 }
 export function rack(d,w,id,n){
  const {books,page,all}=resolvePage(d,w,n),saved=read('bugle-bookmark',null);
+ if(!page)return emptyIssue();
  const marked=all.find(s=>s.w===saved?.w&&s.n===saved?.n);
  return `<div class="ink ink-library"><div class="ink-top">${link(routeFor(page,id),'Back to issue','btn')}<h1>${mast}<span class="ink-sr">The Pregame Bugle</span></h1>${marked?link(routeFor(marked,id),badge+' Week '+marked.w,'btn'):'<span></span>'}</div>
  <div class="ink-browse"><h2>Cover collection</h2><strong>${all.length} covers · ${d.year}</strong></div>
  <label class="ink-search"><span class="ink-sr">Search covers</span><input type="search" placeholder="Find a coach, week or headline" autocomplete="off" data-covers-search></label>
  <p hidden role="status" class="ink-empty">No matching covers. Try a week number or another name.</p>
- ${books.map(b=>`<section class="ink-group"><h2>Week ${b.w} <span>${labels[b.w]||''}</span></h2><div class="ink-collection">${b.pages.map(s=>{
- const keywords=[s.title,s.byline,s.featureLabel,...(s.searchTerms||[]),'Week '+s.w,s.w,num(s),labels[s.w],...(s.n===34?[3,5,4,6]:matchup(d,s)||[]).map(i=>name(i)+' '+short(i))].join(' ');
- return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${s.image?'Original':s.n?'New cover':'Scorebook'}</span><b>${esc(s.title)}</b>${s.featureLabel?'<span class="ink-feature-label">'+esc(s.featureLabel)+'</span>':''}</a>`;
+ ${books.map(b=>`<section class="ink-group"><h2>Week ${b.w} <span>${d.year===2026&&labels[b.w]||''}</span></h2><div class="ink-collection">${b.pages.map(s=>{
+ const keywords=[s.title,s.byline,s.featureLabel,...(s.searchTerms||[]),'Week '+s.w,s.w,num(s),labels[s.w],...(s.year===2026&&s.n===34?[3,5,4,6]:matchup(d,s)||[s.coach].filter(Boolean)).map(i=>name(i)+' '+short(i))].join(' ');
+ return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${s.image?'Original':'Story card'}</span><b>${esc(s.title)}</b>${s.featureLabel?'<span class="ink-feature-label">'+esc(s.featureLabel)+'</span>':''}</a>`;
  }).join('')}</div></section>`).join('')}</div>`;
 }
 
@@ -240,7 +234,7 @@ export function fitStrip(){
  }
 }
 export function bindReader({state,root,modal,body,dialog,toast,move,copy}){
- const book=()=>document.querySelector('.ink[data-w]');
+ const book=()=>document.querySelector('.ink[data-franchise]');
  const current=()=>{const el=book();return el&&resolvePage(state(),+el.dataset.w,+el.dataset.n)};
  let zoomed=false;
  const status=document.createElement('span');

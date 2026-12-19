@@ -1,6 +1,6 @@
 import {ids,name,coaches,pts,cents,rec,seed,standings} from './league.js';
 import {esc,crest,color,div,link,legacy,icon,button} from './ui.js';
-import {base,read,save} from './data.js';
+import {base,read,save,published,privateDesk} from './data.js';
 
 const END=14;
 const gameKey=(w,a,b)=>w+':'+Math.min(a,b)+':'+Math.max(a,b);
@@ -68,11 +68,14 @@ function getState(d,requested,token){
  const choices=replayWeeks(d),last=d.weeks.length;
  const w=choices.includes(requested)?requested:d.sim&&choices.includes(d.sim.start)?d.sim.start:(last>=14?Math.min(12,last):last);
  if(token&&d.sim?.sharedToken!==token){const restored=cleanState(d,w,token);if(restored){d.sim=restored;return restored}}
+ if(!d.sim&&last===END&&!requested){
+   d.sim=queryState(d,w);d.sim.mode='bracket';
+ }
  return d.sim=queryState(d,w);
 }
 const choiceKey=(round,a,b)=>'r'+round+'-'+Math.min(a,b)+'-'+Math.max(a,b);
-export function playoffModel(q,picks={}){
- const match=(round,a,b)=>{const key=a&&b?choiceKey(round,a,b):'',winner=key&&[a,b].includes(picks[key])?picks[key]:0;return {round,a,b,key,winner}};
+export function playoffModel(q,picks={},official=[]){
+ const match=(round,a,b)=>{const key=a&&b?choiceKey(round,a,b):'',result=key&&official.find(g=>g.r===(round===1?1:round===4?3:2)&&(round!==4||g.p===1)&&[a,b].includes(g.w)&&[g.t1,g.t2].includes(a)&&[g.t1,g.t2].includes(b)),winner=result?result.w:key&&[a,b].includes(picks[key])?picks[key]:0;return {round,a,b,key,winner,locked:!!result}};
  if(q.length!==5)return null;
  const wild=match(1,q[3],q[4]),semiA=match(2,q[0],wild.winner),semiB=match(3,q[1],q[2]),final=match(4,semiA.winner,semiB.winner);
  return {wild,semiA,semiB,final,champion:final.winner};
@@ -87,22 +90,22 @@ function gameCard(g,m,s){
 }
 const teamSeed=(id,q,sub='')=>id?`<div class="sim-seed" style="--coach-color:${color(id)}">${crest(id)}<span><b>#${q.indexOf(id)+1} ${name(id)}</b><small>${div(id)}${sub?' · '+sub:''}</small></span></div>`:'<div class="sim-seed sim-tbd">TBD</div>';
 function matchup(m,q,label,interactive){
- return `<div class="sim-play-match"><h3>${label}</h3>${[m.a,m.b].map(id=>id?interactive&&m.key?`<button type="button" class="sim-bracket-pick ${m.winner===id?'sim-advances':''}" data-sim-playoff="${m.key}/${id}" aria-pressed="${m.winner===id}">${teamSeed(id,q)}<span>${m.winner===id?'Advances':'Pick'}</span></button>`:teamSeed(id,q):'<div class="sim-seed sim-tbd">Winner TBD</div>').join('')}</div>`;
+ return `<div class="sim-play-match"><h3>${label}</h3>${[m.a,m.b].map(id=>id?interactive&&m.key?`<button type="button" class="sim-bracket-pick ${m.winner===id?'sim-advances':''}" data-sim-playoff="${m.key}/${id}" ${m.locked?'disabled':''} aria-pressed="${m.winner===id}">${teamSeed(id,q)}<span>${m.locked?m.winner===id?'Won':'Final':m.winner===id?'Advances':'Pick'}</span></button>`:teamSeed(id,q):'<div class="sim-seed sim-tbd">Winner TBD</div>').join('')}</div>`;
 }
 function bracketHtml(q,state,interactive=false){
- const p=playoffModel(q,interactive?state.playoff:{});if(!p)return '';
+ const p=playoffModel(q,interactive?state.playoff:{},interactive&&state.bracketSource==='actual'?state.official:[]);if(!p)return '';
  return `<div class="sim-bracket">
  <div class="sim-round"><h3>W15 · Wild Card</h3>${matchup(p.wild,q,'#4 vs. #5',interactive)}<div class="sim-byes"><h3>First-round byes</h3>${q.slice(0,3).map(id=>teamSeed(id,q)).join('')}</div></div>
  <div class="sim-round"><h3>W16 · Semifinals</h3>${matchup(p.semiA,q,'Semifinal 1',interactive)}${matchup(p.semiB,q,'Semifinal 2',interactive)}</div>
- <div class="sim-round"><h3>W17 · Championship</h3>${matchup(p.final,q,'Title game',interactive)}<div class="sim-champ"><span>${icon('cup')}</span><h3>${p.champion?esc(name(p.champion)):'Champion TBD'}</h3><small>${p.champion?'Simulated champion':'Pick semifinal winners'}</small></div></div>
+ <div class="sim-round"><h3>W17 · Championship</h3>${matchup(p.final,q,'Title game',interactive)}<div class="sim-champ"><span>${icon('cup')}</span><h3>${p.champion?esc(name(p.champion)):'Champion TBD'}</h3><small>${p.final.locked?'Official champion':p.champion?'Simulated champion':'Pick semifinal winners'}</small></div></div>
  </div>`;
 }
 function outputHtml(d,s,m){
  if(s.mode==='bracket'){
   const q=s.bracketSource==='race'&&!m.unavailable?m.modal.q:d.seeds;
   if((s.bracketSource!=='race'&&d.weeks.length<END)||q.length!==5)return '<section class="panel"><h2>Playoff bracket</h2><p>The regular season is not final. Use Playoff Race to model the possible seeds.</p></section>';
-  const p=playoffModel(q,s.playoff);
-  return `<section class="panel sim-output"><div class="sim-result-head"><div><div class="eyebrow">WHAT IF · POSTSEASON</div><h2>Pick your champion</h2><p>${p.champion?'Scenario complete · '+name(p.champion)+' wins the title.':'Tap a team in each matchup to advance it.'}</p></div><button type="button" data-sim-reset-playoff>Reset bracket</button></div>${bracketHtml(q,s,true)}<p class="muted">${s.bracketSource==='race'?'Uses the seeds from your simulated playoff race.':'Uses the verified regular-season playoff seeds.'} Picks are hypothetical and never alter official results.</p></section>`;
+  s.official=d.official;const p=playoffModel(q,s.playoff,s.bracketSource==='actual'?d.official:[]);
+  return `<section class="panel sim-output"><div class="sim-result-head"><div><div class="eyebrow">WHAT IF · POSTSEASON</div><h2>Pick your champion</h2><p>${p.final.locked?'Official champion · '+name(p.champion):p.champion?'Scenario complete · '+name(p.champion)+' wins the title.':'Tap a team in each matchup to advance it.'}</p></div><button type="button" data-sim-reset-playoff>Reset bracket</button></div>${bracketHtml(q,s,true)}<p class="muted">${s.bracketSource==='race'?'Uses the seeds from your simulated playoff race.':'Confirmed playoff results are locked. Replay the regular season to change the field.'} Picks are hypothetical and never alter official results.</p></section>`;
  }
  if(m.unavailable)return `<section class="panel sim-output"><h2>Schedule unavailable</h2><p>Verified matchups for ${m.missing?.map(w=>'Week '+w).join(', ')||'the remaining weeks'} are needed to simulate results. ${legacy('standings','Open Classic standings','text-link')}</p><button type="button" data-sim-retry>Retry schedule</button></section>`;
  const {modal,alternatives,total,counts,oneList}=m,q=modal.q;
@@ -126,7 +129,7 @@ export function simulatorPage(d,requested,token){
  if(d.weeks.length<12)return '<div class="sim-page"><div class="sim-intro"><h1>What If? Playoff Simulator</h1><p>The playoff race simulator opens after Week 12, when two regular-season weeks remain.</p>'+link('home','League HQ','btn')+'</div></div>';
  const s=getState(d,requested,token),m=raceModel(d,s.start,s.selections),weeks=replayWeeks(d),actual=m.games.some(g=>g.actual);
  return `<div class="sim-page" data-simulator>
- <div class="sim-intro"><div class="sim-kicker">AVENGERS PREGAME · WHAT IF?</div><h1>Playoff Simulator</h1><p>Pick the winners. Enter final scores. Rewrite the bracket.</p><div class="sim-head-actions"><button type="button" data-sim-share>${icon('share')} Share scenario</button>${link('playoffs','Official bracket','btn')}<a class="btn" href="${base}${base?'index':'classic'}.html?simulator=1#standings">Classic simulator</a></div></div>
+ <div class="sim-intro"><div class="sim-kicker">AVENGERS PREGAME · WHAT IF?</div><h1>Playoff Simulator</h1><p>Pick the winners. Enter final scores. Rewrite the bracket.</p><div class="sim-head-actions"><button type="button" data-sim-share>${icon('share')} Share scenario</button>${link('playoffs','Official bracket','btn')}<a class="btn" href="${base}classic.html?simulator=1#standings">Classic simulator</a></div></div>
  <div class="sim-modes" role="group" aria-label="Simulator mode"><button type="button" data-sim-mode="race" aria-pressed="${s.mode==='race'}">Playoff race</button><button type="button" data-sim-mode="bracket" aria-pressed="${s.mode==='bracket'}">Pick a champion</button></div>
  ${s.mode==='race'?`<div class="sim-workspace"><section class="panel sim-controls"><div class="sim-controls-head"><div><h2>Change the timeline</h2><p>Choose any starting point from the final two regular-season weeks.</p></div><label><span>Start after</span><select data-sim-start>${weeks.map(w=>`<option value="${w}" ${s.start===w?'selected':''}>Week ${w}${w===END?' · Final seeds':''}</option>`).join('')}</select></label></div>
  <div class="sim-controls-actions"><button type="button" data-sim-reset>Reset picks</button>${actual?'<button type="button" data-sim-actual>Use actual results</button>':''}<button type="button" data-sim-scores-all>${m.games.length&&m.games.every(g=>s.showScores[g.key])?'Hide score fields':'Enter exact scores'}</button></div>
@@ -142,7 +145,7 @@ export function simulatorBanner(d){
 function tokenFor(s){return encodeURIComponent(JSON.stringify({s:s.selections,p:s.playoff,m:s.mode,b:s.bracketSource}))}
 export function simulatorShareUrl(d){
  const s=d.sim,hash=s?'#hq/simulator/'+s.start+'/'+tokenFor(s):'#hq/simulator';
- return location.origin+location.pathname+hash;
+ return (privateDesk?published:location.origin+location.pathname)+hash;
 }
 export function bindSimulator({state,root,move,copy,toast,retry}){
  const container=()=>root.querySelector('[data-simulator]');
