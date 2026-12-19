@@ -147,11 +147,11 @@ export function simulatorShareUrl(d){
  const s=d.sim,hash=s?'#hq/simulator/'+s.start+'/'+tokenFor(s):'#hq/simulator';
  return (privateDesk?published:location.origin+location.pathname)+hash;
 }
-export function bindSimulator({state,root,move,copy,toast,retry}){
+export function bindSimulator({viewport=document.scrollingElement,state,root,move,copy,toast,retry}){
  const container=()=>root.querySelector('[data-simulator]');
- const repaint=(focus=null)=>{const el=container(),d=state();if(!el||!d?.sim)return;const active=focus||document.activeElement?.dataset?.simScore,scroll=window.scrollY;
+ const repaint=(focus=null)=>{const el=container(),d=state();if(!el||!d?.sim)return;const active=focus||document.activeElement?.dataset?.simScore,scroll=viewport.scrollTop;
   const caret=active&&document.activeElement?.matches('[data-sim-score]')?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
-  el.outerHTML=simulatorPage(d,d.sim.start);const next=container();window.scrollTo(0,scroll);
+  el.outerHTML=simulatorPage(d,d.sim.start);const next=container();viewport.scrollTo(0,scroll);
   if(active){const selector=typeof active==='string'&&active.startsWith('[')?active:'[data-sim-score="'+active+'"]';const node=next.querySelector(selector);node?.focus({preventScroll:true});if(caret&&node?.setSelectionRange)try{node.setSelectionRange(...caret)}catch{}}
  };
  const updateScore=(input)=>{const d=state(),s=d.sim,[key,j]=input.dataset.simScore.split('/');const c=s.selections[key]||{winner:0,scores:['','']};c.scores=c.scores||['',''];c.scores[+j]=input.value;s.selections[key]=c;

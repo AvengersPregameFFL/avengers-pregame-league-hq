@@ -48,29 +48,30 @@ export function court(d,a=1,b=8){
  const outcome=w=>w.margin===0?'Tie':name(w.margin>0?a:b)+' +'+pts(Math.abs(w.margin));
  const tallyCard=(title,r,sub)=>`<section class="court-tally"><h2>${title}</h2><div class="court-counts"><strong style="--coach-color:${color(a)}">${r[0]}</strong><span>–</span><strong style="--coach-color:${color(b)}">${r[1]}</strong></div><div class="court-labels"><b>${name(a)}</b><b>${name(b)}</b></div><p>${sub}${r[2]?' · '+r[2]+' tied':''}</p></section>`;
  const allplay=t=>`<div class="court-ap"><strong>${rec(t.all)}</strong><span>${pc(t.q)} win share</span></div>`;
- const scores=c.weeks.map(w=>`<tr class="${w.meeting?'court-meeting':''}"><td>W${w.w}${w.meeting?'<small class="block">Actual game</small>':''}</td><td class="${w.margin>0?'court-winner':''}">${pts(w.a)}</td><td class="${w.margin<0?'court-winner':''}">${pts(w.b)}</td><td>${outcome(w)}</td></tr>`).join('');
+ const biggest=Math.max(1,...c.weeks.map(w=>Math.abs(w.margin)));
+ const scores=c.weeks.map(w=>`<tr class="${w.meeting?'court-meeting':''}"><td>${link('season/'+d.year+'/'+w.w,'W'+w.w,'court-week')}${w.meeting?'<small class="block">Actual game</small>':''}</td><td class="${w.margin>0?'court-winner':''}">${pts(w.a)}</td><td class="${w.margin<0?'court-winner':''}">${pts(w.b)}</td><td style="--gap:${100*Math.abs(w.margin)/biggest}%;--winner:${color(w.margin>0?a:b)}">${outcome(w)}</td></tr>`).join('');
  const ranked=d.teams.slice().sort((a,b)=>b.q-a.q||b.pf-a.pf);
  return `<div class="court-page">
- ${intro('The final word','The Courtroom',d.year+' regular season · Weeks 1–'+d.weeks.length,share())}
- <section class="court-select panel"><div class="court-pickers">${picker('left','First coach',a)}${picker('right','Second coach',b)}</div><p>Choose any two coaches to settle the argument.</p></section>
+ ${intro(d.year+' · Regular season','Season series',name(a)+' vs. '+name(b)+' · '+d.weeks.length+' weeks',share())}
+ <section class="court-select panel"><div class="court-pickers">${picker('left','First coach',a)}${picker('right','Second coach',b)}</div></section>
+ <div class="court-tallies">
+   ${tallyCard('Head-to-head',c.actual,c.meetings.length+' scheduled game'+(c.meetings.length===1?'':'s'))}
+   ${tallyCard('Weeks won',c.weekly,'Higher score each week')}
+   <section class="court-tally"><h2>League all-play</h2><div class="court-allplay">${allplay(x)}<span>VS</span>${allplay(y)}</div><div class="court-labels"><b>${name(a)}</b><b>${name(b)}</b></div><p>Against all seven opponents each week.</p></section>
+ </div>
  <section class="court-docket">
    <div class="court-faces">
    ${[a,b].map((id,i)=>link('coach/'+id,portrait(d,id,true)+`<div class="court-identity"><h2>${name(id)}</h2><span>${esc(team(id))}</span><strong>${rec(c.teams[i].record)} regular season</strong></div>`,'court-face-card')).join('<div class="court-vs" aria-hidden="true">VS</div>')}
    </div>
-   <div class="court-verdict"><span>THE VERDICT</span><h2>${esc(c.verdict)}</h2><div class="actions">${button('graphic/court/'+a+'/'+b,'Share verdict','primary')}${link('compare/'+a+'/'+b,'Full Coach vs. Coach','btn')}</div></div>
+   <div class="court-verdict"><h2>${esc(c.verdict)}</h2><div class="actions">${button('graphic/court/'+a+'/'+b,'Share comparison','primary')}${link('compare/'+a+'/'+b,'Full Coach vs. Coach','btn')}</div></div>
  </section>
- <div class="court-tallies">
-   ${tallyCard('Official Head-to-Head',c.actual,c.meetings.length+' actual scheduled game'+(c.meetings.length===1?'':'s'))}
-   ${tallyCard('Every Week vs. Each Other',c.weekly,c.weeks.length+' weeks of score comparisons')}
-   <section class="court-tally"><h2>League-wide All-Play</h2><div class="court-allplay">${allplay(x)}<span>VS</span>${allplay(y)}</div><div class="court-labels"><b>${name(a)}</b><b>${name(b)}</b></div><p>Against all seven opponents each week.</p></section>
- </div>
  <div class="court-evidence">
    <section class="panel"><h2>Official matchup history</h2>${c.meetings.length?c.meetings.map(w=>`<div class="court-actual"><span>Week ${w.w}</span><strong class="${w.margin>0?'court-winner':''}">${name(a)} ${pts(w.a)}</strong><span>–</span><strong class="${w.margin<0?'court-winner':''}">${pts(w.b)} ${name(b)}</strong><b>${outcome(w)}</b></div>`).join(''):'<p>No official games between these coaches yet.</p>'}</section>
    <section class="panel"><h2>Season scoring</h2><div class="court-total"><div><span>${name(a)}</span><strong>${pts(c.totals[0])}</strong></div><div><span>${name(b)}</span><strong>${pts(c.totals[1])}</strong></div></div><p class="gold">${c.edge?name(c.edge>0?a:b)+' scored '+pts(Math.abs(c.edge))+' more points across the season.':'Exactly even on total points.'}</p></section>
  </div>
- <section class="panel court-weekly"><h2>Week-by-week evidence</h2><p>Gold marks the higher score. Actual games are specifically labelled.</p><div class="court-table-wrap"><table><thead><tr><th scope="col">Week</th><th scope="col">${name(a)}</th><th scope="col">${name(b)}</th><th scope="col">Edge</th></tr></thead><tbody>${scores}</tbody></table></div></section>
+ <section class="panel court-weekly"><h2>Weekly scores</h2><p>Select a week to open the season book. Gold marks the higher score. The bars show the margin.</p><div class="court-table-wrap"><table><thead><tr><th scope="col">Week</th><th scope="col">${name(a)}</th><th scope="col">${name(b)}</th><th scope="col">Edge</th></tr></thead><tbody>${scores}</tbody></table></div></section>
  <section class="panel"><div class="line"><h2>League all-play leaderboard</h2><a class="text-link" href="${base}all-play-records.html">Full records</a></div><p class="muted">All eight coaches ranked by their results against all seven opponents, every week.</p><div class="court-leaderboard">${ranked.map((t,i)=>`<div class="court-rank ${[a,b].includes(t.id)?'court-selected':''}"><span>${i+1}</span>${link('coach/'+t.id,crest(t.id)+' <strong>'+name(t.id)+'</strong>','row')}<div class="court-rankbar"><i style="width:${100*t.q}%;background:${color(t.id)}"></i></div><b>${rec(t.all)}</b><strong>${pc(t.q)}</strong></div>`).join('')}</div></section>
- <details class="panel"><summary>How the records are different</summary><p>Official head-to-head counts only scheduled games. Every-week comparison counts the higher score from each completed week, even if the coaches never played each other that week. League all-play compares each coach with every other coach each week. Tied scores count as ties; win share gives ties half a win. No hypothetical result changes the actual standings.</p></details>
+ <details class="panel"><summary>How the records are different</summary><p>Official head-to-head counts only scheduled games. Every-week comparison counts the higher score from each completed week, even if the coaches never played each other that week. League all-play compares each coach with every other coach each week. Each tie counts as half a win in the win percentage. No hypothetical result changes the actual standings.</p></details>
  </div>`;
 }
 export function rivals(d,a,b){

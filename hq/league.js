@@ -98,9 +98,9 @@ export function courtCase(d,a,b){
  const actual=record(meetings),weekly=record(weeks);
  const leader=r=>r[0]>r[1]?a:r[1]>r[0]?b:0;
  const h=leader(actual),v=leader(weekly);
- const head=meetings.length?(h?name(h)+' leads the actual series':'Actual series is tied'):'No scheduled meetings yet';
- const scoring=v?name(v)+' wins more scoring weeks':'Weekly scoring series is tied';
- const verdict=h&&h===v?name(h)+' leads both comparisons.':(h&&v&&h!==v)?'Split verdict: '+name(h)+' leads the actual series; '+name(v)+' wins more scoring weeks.':head+'. '+scoring+'.';
+ const head=meetings.length?(h?name(h)+' leads the season series':'The season series is tied'):'No scheduled meetings yet';
+ const scoring=v?name(v)+' wins more scoring weeks':'The weekly comparison is tied';
+ const verdict=h&&h===v?name(h)+' leads both the season series and the weekly comparison.':head+'. '+scoring+'.';
  return {a,b,weeks,meetings,actual,weekly,head,scoring,verdict,edge:sum(weeks.map(w=>w.margin)),totals:[sum(weeks.map(w=>w.a)),sum(weeks.map(w=>w.b))],teams:[a,b].map(id=>d.teams.find(t=>t.id===id))};
 }
 export function bestLineup(team,players){

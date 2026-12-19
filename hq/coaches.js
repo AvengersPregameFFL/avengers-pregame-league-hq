@@ -61,7 +61,7 @@ export function compare(d,a,b){
  <div class="shelf duel">${[x,y].map(t=>link('coach/'+t.id,portrait(d,t.id,true)+`<div class="coach-caption"><h2>${name(t.id)} · ${rec(t.record)}</h2><span>${record(t)} all-play</span></div>`,'photo-card')).join('')}</div>
  ${panel('By the numbers',matchupLine('Coach',name(a),name(b),0)+statRows+'<small>Gold leads the category. Opponent average and schedule luck are descriptive.</small>')}
  ${panel('Head-to-head history',matches.length?matchupLine('Series',rec(tally(matches.map(g=>Math.sign(g.diff)))),rec(tally(matches.map(g=>-Math.sign(g.diff)))),sum(matches.map(g=>Math.sign(g.diff))))+matches.map(g=>matchupLine('Week '+g.w,pts(g.score),pts(g.against),g.diff)).join(''):'<p>No meetings so far.</p>')}
- ${panel('Every week against each other',matchupLine('All-play',wins.join('–'),losses.join('–'),wins[0]-wins[1])+tools(link('court/'+a+'/'+b,'The Courtroom','btn'),link('swap/'+a+'/'+b,'Swap schedules','btn')))}
+ ${panel('Every week against each other',matchupLine('Weeks won',rec(wins),rec(losses),wins[0]-wins[1])+tools(link('court/'+a+'/'+b,'Season series & all-play','btn'),link('swap/'+a+'/'+b,'Swap schedules','btn')))}
  </div><aside class="stack">${panel('Weekly scoring comparison',bars(d,a,b))}${legacy('coach-comparison','Open original Coach vs. Coach')}
  <a class="btn" href="${base}all-play-records.html">Full all-play record book</a></aside></div></div>`;
 }
@@ -73,7 +73,7 @@ export function leaderboard(d,idx){
  return intro('League leaderboard','Coach analytics','Through Week '+d.weeks.length,share())+`<div class="stack">${coachNav('leaders')}
  ${select('metric','Ranking metric',metrics.map((m,i)=>[i,m[0]]),idx)}
  ${panel(label,teams.map((t,i)=>`<div class="line sep">${link('coach/'+t.id,`${i+1}. ${crest(t.id)} <b>${name(t.id)}</b>`,'row')}<strong>${value(fmt,calc(t,d))}</strong>${link('compare/'+t.id+'/'+(t.id===1?8:1),'Compare','btn')}</div>`).join(''))}
- ${tools(legacy('accuracy','Original coaching analytics & optimal lineups'),link('power','Power rankings','btn'),link('court','The Courtroom','btn'))}</div>`;
+ ${tools(legacy('accuracy','Original coaching analytics & optimal lineups'),link('power','Power rankings','btn'),link('court','Season series & all-play','btn'))}</div>`;
 }
 export function coachProfile(d,id){
  const t=lookup(d,id),key=anchor(id),p=d.contests.pickem[key]||d.contests.pickem[name(id)]||[],s=d.contests.survivor[key]||d.contests.survivor[name(id)];

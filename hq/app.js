@@ -9,6 +9,7 @@ import {seasonPage} from './season.js';
 import {simulatorPage,bindSimulator} from './simulator.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
+const viewport=document.getElementById('league-scroll')||document.scrollingElement;
 let d,route='home',args=[],desk,timer,spoken,photo,loading=false,toastTimer,playTimer;
 const valid=(n,defaultId=1)=>ids.includes(Number(n))?Number(n):defaultId;
 function toast(text){
@@ -45,7 +46,7 @@ function more(){
  return intro('Avengers Pregame','League menu')+'<div class="stack">'+(privateDesk?link('desk',icon('bot')+' Commissioner desk','btn primary'):'')+
  cards([
    group('Game day',[tool('playoffs','Playoff bracket'),...(d.weeks.length>=12?[tool('simulator','What If? Simulator')]:[]),legacy('league-schedule','Game Center'),legacy('player-watch','Player Watch'),legacy('nfl','NFL scores'),tool('predictions','My playoff picks')]),
-   group('Coaches & stats',[tool('compare','Coach vs. Coach'),tool('court','The Courtroom'),tool('swap','Schedule Swap'),tool('power','Power rankings'),tool('leaders','Coach rankings'),legacy('accuracy','Lineup efficiency')]),
+   group('Coaches & stats',[tool('compare','Coach vs. Coach'),tool('court','Season series & all-play'),tool('swap','Schedule Swap'),tool('power','Power rankings'),tool('leaders','Coach rankings'),legacy('accuracy','Lineup efficiency')]),
    group('Competitions',[legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),legacy('standings','Division standings'),legacy('draft-boards','Draft boards'),'<a class="btn" href="'+base+'commissioner-dues.html">League dues</a>']),
    group('League history',[tool('awards','Trophy room'),legacy('records','Record book'),tool('film','Season rewind'),tool('rack','Bugle covers'),legacy('rivalries','Rivalry stories'),tool('lab','More analytics')])
  ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Classic HQ & alerts'))+'</div>';
@@ -115,7 +116,7 @@ function draw(focus=false){
    if(book)document.title=book.dataset.book+' · Week '+book.dataset.week+' · Season book · Avengers Pregame';
    if(focus){
     root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');
-    window.scrollTo(0,0);root.focus({preventScroll:true});
+    viewport.scrollTo(0,0);root.focus({preventScroll:true});
    }else if(previously)root.querySelector('[data-field="'+previously+'"]')?.focus({preventScroll:true});
    for(const el of root.querySelectorAll('[data-score]'))if(old.has(el.dataset.score)&&old.get(el.dataset.score)!==el.textContent)el.classList.add('bump');
  }catch(e){console.error(e);root.innerHTML=panel('Section unavailable','Unable to verify the information here. '+link('home','Return to HQ','text-link'))+foot(d)}
@@ -168,9 +169,9 @@ async function tick(manual=false){
   else if(events.length)toast(update(d));
  }finally{loading=false}
 }
-bindReader({state:()=>d,root,modal,body,dialog,toast,move,copy});
-bindHomeComic({state:()=>d,root,move});
-bindSimulator({state:()=>d,root,move,copy,toast,retry:()=>loadSimSchedule(d)});
+bindReader({viewport,state:()=>d,root,modal,body,dialog,toast,move,copy});
+bindHomeComic({viewport,state:()=>d,root,move});
+bindSimulator({viewport,state:()=>d,root,move,copy,toast,retry:()=>loadSimSchedule(d)});
 document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault();root.focus()});
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
@@ -237,7 +238,7 @@ document.addEventListener('click',ev=>{
    const equivalent=idx>=0?root.querySelectorAll('a.sb-row')[idx]:root.querySelector('a[href="'+CSS.escape(anchor.getAttribute('href'))+'"]');
    if(equivalent&&!anchor.classList.contains('sb-moment'))equivalent.focus({preventScroll:true});
  }else if(url.hash===location.hash){
-   ev.preventDefault();if(modal.open)modal.close();window.scrollTo(0,0);root.focus({preventScroll:true});
+   ev.preventDefault();if(modal.open)modal.close();viewport.scrollTo(0,0);root.focus({preventScroll:true});
  }
 });
 window.addEventListener('hashchange',()=>changeRoute());
@@ -248,7 +249,7 @@ async function boot(){
   d=await init();d.me=valid(read('mine',0),0);d.busy={};d.problem={};
   d.logos=coaches.map(c=>c?.[4]);d.teams=standings(d.weeks);d.seeds=seed(d.teams);refreshModel();
   profile();changeRoute();tick();timer=setInterval(()=>tick(),45000);
-  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=203',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
+  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=204',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
  }catch(error){
   console.error(error);
   const historyOnly=await archiveOnly().catch(()=>null);

@@ -79,7 +79,7 @@ export function graphicText(d,[kind,a,b,mode]){
  const id=+a,k=+b;
  if(kind==='court'){
    const c=courtCase(d,id,k);
-   return ['THE COURTROOM · '+d.year,name(c.a)+' vs. '+name(c.b),'Official '+rec(c.actual)+' · Weekly '+rec(c.weekly),c.verdict];
+   return ['SEASON SERIES · '+d.year,name(c.a)+' vs. '+name(c.b),'Head-to-head '+rec(c.actual)+' · Weekly '+rec(c.weekly),c.verdict];
  }
  if(kind==='swap'){
    const replay=mode==='perfect'?standings(d.weeks,true):standings(swap(d.weeks,id,k));

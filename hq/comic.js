@@ -159,7 +159,7 @@ export function homeComic(d){
  <span class="ink-sr" role="status" aria-live="polite">Week ${s.w}, ${esc(s.title)}</span>
  </section>`;
 }
-export function bindHomeComic({state,root,move}){
+export function bindHomeComic({viewport=document.scrollingElement,state,root,move}){
  const get=()=>root.querySelector('[data-home-comic]');
  const current=()=>{const el=get();return el&&resolvePage(state(),+el.dataset.w,+el.dataset.n)};
  const change=(s,dir,focus)=>{
@@ -175,7 +175,7 @@ export function bindHomeComic({state,root,move}){
    }
    if(focus){const target=next.querySelector(focus);(target&&!target.disabled?target:next.querySelector('[data-home-week]'))?.focus({preventScroll:true});}
    // Keep the comic in the same viewport position despite titles of different lengths.
-   const diff=next.getBoundingClientRect().top-prev;if(Math.abs(diff)>2)window.scrollBy(0,diff);
+   const diff=next.getBoundingClientRect().top-prev;if(Math.abs(diff)>2)viewport.scrollBy(0,diff);
  };
  const turn=(dir,focus)=>{const v=current();if(v)change(v.all[v.number+dir],dir,focus)};
  let start=null,suppress=0;
@@ -233,7 +233,7 @@ export function fitStrip(){
    parent.scrollLeft=el.offsetLeft-(parent.clientWidth-el.clientWidth)/2;
  }
 }
-export function bindReader({state,root,modal,body,dialog,toast,move,copy}){
+export function bindReader({viewport=document.scrollingElement,state,root,modal,body,dialog,toast,move,copy}){
  const book=()=>document.querySelector('.ink[data-franchise]');
  const current=()=>{const el=book();return el&&resolvePage(state(),+el.dataset.w,+el.dataset.n)};
  let zoomed=false;
@@ -264,14 +264,14 @@ export function bindReader({state,root,modal,body,dialog,toast,move,copy}){
    const focus=document.activeElement;
    const which=focus?.dataset.turn,field=focus?.dataset.field,thumb=focus?.dataset.pageNo;
    const pos=el.querySelector('.ink-nav').getBoundingClientRect().top;
-   const offset=window.scrollY;
+   const offset=viewport.scrollTop;
    const bar=window.matchMedia('(min-width:961px)').matches?document.querySelector('.mast').offsetHeight:0;
    move(routeFor(s,id),false,zoom);
    if(zoom){
      openArt(current(),dir);
      body.querySelector('[data-zoom="'+dir+'"]:not(:disabled)')?.focus({preventScroll:true});
    }else{
-     if(pos<bar-4||thumb&&focus.closest('.ink-shelf'))window.scrollTo(0,Math.max(0,offset+pos-bar-6));
+     if(pos<bar-4||thumb&&focus.closest('.ink-shelf'))viewport.scrollTo(0,Math.max(0,offset+pos-bar-6));
      animateTurn(old,dir);
      const action=which?'[data-turn="'+which+'"]:not(:disabled)':field==='issueweek'?'[data-field="issueweek"]':thumb?'[data-page-no="'+thumb+'"]':null;
      if(action)(book().querySelector(action)||book().querySelector('[data-field="issueweek"]')).focus({preventScroll:true});

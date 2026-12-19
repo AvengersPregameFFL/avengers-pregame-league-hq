@@ -81,3 +81,30 @@ test('Two-week race enumerates every combination and exact scores reproduce all 
  assert.equal(exact.total,1);assert.deepEqual(exact.modal.q,seeds);
  assert.match(simulatorPage({...d}),/Pick your champion/);
 });
+test('Season series separates scheduled wins, weekly comparisons and league all-play for every pair',async()=>{
+ const {court}=await import('../hq/lab.js');
+ const {courtCase}=await import('../hq/league.js');
+ const {graphicText}=await import('../hq/bugle.js');
+ for(const a of ids)for(const b of ids.filter(i=>i!==a)){
+  const c=courtCase(d,a,b);
+  const actual=d.weeks.filter(w=>w[a].opp===b);
+  const record=rows=>[1,-1,0].map(n=>rows.filter(w=>Math.sign(w[a].score-w[b].score)===n).length);
+  assert.deepEqual(c.actual,record(actual));
+  assert.deepEqual(c.weekly,record(d.weeks));
+  const html=court(d,a,b);
+  assert.ok(html.indexOf('Head-to-head')<html.indexOf('court-faces'));
+  for(const t of c.teams)assert.ok(html.includes(rec(t.all)));
+  for(const {w} of c.weeks)assert.ok(html.includes('#hq/season/'+d.year+'/'+w+'"'));
+  assert.doesNotMatch(html,/Courtroom|THE VERDICT|NaN|undefined/);
+  assert.equal(graphicText(d,['court',a,b])[2],'Head-to-head '+rec(c.actual)+' · Weekly '+rec(c.weekly));
+ }
+});
+test('The league viewport ends above navigation and matchup photos have no dot overlay',()=>{
+ const src=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+ assert.match(src('index.html'),/<div id="league-scroll">[\s\S]*?<\/main>\s*<\/div>\s*<nav id="dock"/);
+ assert.doesNotMatch(src('hq/hq.css'),/#dock\s*\{[^}]*position:\s*(?:absolute|fixed)/);
+ const overlay=src('hq/season.css').match(/\.arena-photo::?after\s*\{[^}]+\}/)[0];
+ assert.match(overlay,/linear-gradient/);
+ assert.doesNotMatch(overlay,/radial-gradient|repeating-/);
+ for(const file of ['app','comic','simulator'])assert.doesNotMatch(src('hq/'+file+'.js'),/window\.scroll(?:By|To|Y)/);
+});

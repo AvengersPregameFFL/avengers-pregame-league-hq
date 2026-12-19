@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Avengers Pregame FFL · League HQ">
 <meta property="og:image" content="https://avengerspregameffl.github.io/avengers-pregame-league-hq/share-preview.png">
-<link rel="stylesheet" href="hq/hq.css?v=203">
-<link rel="stylesheet" href="hq/comic.css?v=203">
-<link rel="stylesheet" href="hq/season.css?v=203">
+<link rel="stylesheet" href="hq/hq.css?v=204">
+<link rel="stylesheet" href="hq/comic.css?v=204">
+<link rel="stylesheet" href="hq/season.css?v=204">
 <script src="config/active-season.js"></script>
 <script>
 const oldHash=location.hash.slice(1);
@@ -25,12 +25,14 @@ if ((oldHash && !oldHash.startsWith('hq/') && oldHash!=='home') || new URLSearch
   location.replace(new URL('classic.html'+location.search+location.hash, document.baseURI));
 }
 </script>
-</head><body>
+</head><body class="league-shell">
+<div id="league-scroll">
 <a class="skip" href="#content">Skip to main content</a>
 <header class="mast"><div class="wrap bar"><a class="brand" data-page="home" aria-label="Avengers Pregame home"><img src="DD0CE6DF-7526-48EE-8F8E-1981A454414E.png" alt="Avengers Pregame FFL"></a><nav id="desktop" aria-label="League"></nav><div id="profile"></div></div></header>
 <main class="wrap" id="content" tabindex="-1"><div class="panel"><h1>League HQ</h1><p id="notice" role="status">Checking the official results…</p><a class="btn" href="classic.html#home">Original League HQ</a></div></main>
+</div>
 <nav id="dock" aria-label="Mobile league navigation"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="modal"><form method="dialog"><button class="x" aria-label="Close dialog">×</button></form><div id="modal-content"></div></dialog>
-<script type="module" src="hq/app.js?v=203"></script>
+<script type="module" src="hq/app.js?v=204"></script>
 </body></html>

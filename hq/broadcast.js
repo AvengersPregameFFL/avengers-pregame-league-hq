@@ -29,9 +29,9 @@ function scoreCard(d,pair){
  const series=d.weeks.filter(w=>w[x].opp===y),won=series.filter(w=>w[x].diff>0).length,lost=series.filter(w=>w[x].diff<0).length;
  const line=winner?name(winner)+(label==='Championship'?' wins the title.':' wins.'):label==='Wild Card'?`${won===lost?'Season series tied':name(won>lost?x:y)+' leads the series'} ${Math.max(won,lost)}–${Math.min(won,lost)}. Winner faces #1 ${name(d.seeds[0])}.`:label==='Semifinal'?'Winner plays for the league title.':label==='Championship'?'One game for the title.':a.points===b.points?'Tied on points.':name(a.points>b.points?x:y)+' leads by '+pts(Math.abs(cents(a.points)-cents(b.points)))+'.';
  return `<section class="hero" style="--a:${color(x)};--b:${color(y)}"><div class="ribbon"><b>${d.year} ${pair.title?'Playoffs':'Season'} · Week ${d.week}</b></div>
- <h1>${label}</h1><div class="match">${side(a)}<div class="vs">VS</div>${side(b)}</div>
+ <h2 class="round-title">${label}</h2><div class="match">${side(a)}<div class="vs">VS</div>${side(b)}</div>
  <div class="herofoot"><div class="line"><span>${name(x)} ${pc(p)}</span><span class="tiny">${winner?'Final':'Win estimate'}</span><span>${pc(1-p)} ${name(y)}</span></div>
- <div class="meter"><i style="width:${p*100}%"></i><b></b></div><p>${line}</p><div class="actions">${link('live/'+pair.key,icon('live')+' Matchup','btn primary')}${link('playoffs',icon('cup')+' Bracket','btn soft')}</div></div></section>`;
+ <div class="meter"><i style="width:${p*100}%"></i><b></b></div><p>${line}</p><div class="actions">${link('court/'+x+'/'+y,icon('coaches')+' Season series','btn primary')}${link('playoffs',icon('cup')+' Bracket','btn soft')}</div></div></section>`;
 }
 export function cover(d){return homeComic(d);}
 export function update(d){
