@@ -1,0 +1,78 @@
+import {assemble,ids,name,gradeTrades,draftRows,scoreEvents} from './league.js';
+export const cfg=window.APSeason,api='https://api.sleeper.app/v1',league=api+'/league/'+cfg.leagueId;
+export const published='https://avengerspregameffl.github.io/avengers-pregame-league-hq/';
+export const privateDesk=!!document.querySelector('meta[name=commissioner]');
+export const base=privateDesk?published:'';
+export const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('ap2-'+cfg.year+'-'+key))??fallback}catch{return fallback}};
+export function save(key,x){try{localStorage.setItem('ap2-'+cfg.year+'-'+key,JSON.stringify(x));return true}catch{return false}}
+export async function json(url,timeout=10000){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),timeout);
+ try{
+  const result=await fetch(url,{cache:'no-store',signal:abort.signal});
+  if(!result.ok)throw Error('HTTP '+result.status);
+  return await result.json();
+ }finally{clearTimeout(timer)}
+}
+const local=key=>json('data/'+key+'.json');
+export async function init(){
+ const keys=['standings-daily','optimal-lineups','coach-history','sleeper-rosters','league-contests','record-book','hq-issue','coach-seasons'];
+ let files=await Promise.all(keys.map(local));
+ if(privateDesk){
+   try{
+     const synced=await Promise.all(keys.map((key,i)=>json(published+'data/'+key+'.json',2400).catch(err=>{if(key==='hq-issue')return files[i];throw err})));
+     if(Date.parse(synced[0].updated_at)>=Date.parse(files[0].updated_at)){assemble(...synced.slice(0,3),cfg);files=synced}
+   }catch{}
+ }
+ const [snap,opt,history,rosters,contests,book,issue,archive]=files;
+ const data=assemble(snap,opt,history,cfg);
+ if(String(rosters.league_id)!==cfg.leagueId||+rosters.season!==cfg.year)throw Error('Roster season does not match');
+ const week=Number(rosters.current_nfl_week);
+ Object.assign(data,{draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:[],last:rosters.generated_at_utc,events:[],online:false,
+  ownerMap:Object.fromEntries(snap.rosters.map(r=>[r.owner_id,r.roster_id])),archives:[],unavailable:[]});
+ const previous=archive.seasons.filter(year=>year<cfg.year&&Number.isInteger(year));
+ await Promise.all(previous.map(async year=>{try{const hist=await json(base+'data/seasons/'+year+'/coach-history.json');if(hist.season!==year||!ids.every(i=>hist.coaches[name(i)]))throw Error();data.archives.push(hist)}catch{data.unavailable.push(year)}}));
+ return data;
+}
+export async function poll(data){
+ try{
+   const state=await json(api+'/state/nfl');
+   if(+state.season!==cfg.year||!state.week||state.season_type!=='regular')throw Error('Out of season');
+   const week=Number(state.week);
+   const [live,official]=await Promise.all([json(league+'/matchups/'+week),week>=15?json(league+'/winners_bracket').catch(()=>null):[]]);
+   if(!Array.isArray(live)||live.length!==8||!ids.every(id=>live.some(g=>g.roster_id===id&&Number.isFinite(g.points))))throw Error('Incomplete score feed');
+   const events=data.week===week&&data.online?scoreEvents(data.live,live):[];
+   const last=new Date().toISOString();
+   data.events=[...events.map(ev=>({...ev,last})),...data.week===week?data.events:[]].slice(0,25);
+   Object.assign(data,{week,live,online:true,last});
+   if(Array.isArray(official))data.official=official;
+   data.bracketDelayed=!Array.isArray(official);
+   return events;
+ }catch{data.online=false;return []}
+}
+export async function loadDraft(d){
+ if(d.picks)return;
+ const picks=await json(api+'/draft/'+d.draft+'/picks');
+ if(!Array.isArray(picks)||!picks.length)throw Error('No confirmed draft');
+ for(const pick of picks){
+  pick.roster_id=pick.roster_id||d.ownerMap[pick.picked_by];
+  if(!ids.includes(pick.roster_id))throw Error('Unverified draft manager');
+  const meta=pick.metadata||{};
+  d.players[pick.player_id]??={name:[meta.first_name,meta.last_name].filter(Boolean).join(' ')||pick.player_id,position:meta.position};
+ }
+ d.picks=draftRows(picks,d.weeks);
+}
+export async function loadTrades(d){
+ if(d.trades&&!d.gaps.length)return;
+ let all=[],gaps=[];
+ const weeks=Array.from({length:Math.min(d.week,18)+1},(_,i)=>i);
+ for(let offset=0;offset<weeks.length;offset+=4){
+   await Promise.all(weeks.slice(offset,offset+4).map(async w=>{
+     try{const tx=await json(league+'/transactions/'+w);if(!Array.isArray(tx))throw Error();
+     all.push(...tx.map(t=>({...t,leg:t.leg??w})))}catch{gaps.push(w)}
+   }));
+ }
+ d.trades=gradeTrades(all,d.weeks);d.gaps=gaps;d.txWeeks=weeks.length;
+}
+export function pickRows(d){
+ return Object.entries(d.contests.pickem).map(([coach,rows])=>({coach:coach==='Dakota'?'DK':coach==='Allysa'?'Alyssa':coach,total:rows.reduce((s,r)=>s+r.correct,0),week:rows.at(-1)?.week})).sort((a,b)=>b.total-a.total)
+}

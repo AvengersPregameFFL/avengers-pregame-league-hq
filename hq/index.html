@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="../">
+<title>Avengers Pregame FFL · League HQ</title>
+<meta name="theme-color" content="#080f1e">
+<meta name="description" content="The Avengers Pregame score desk, playoff bracket, franchise history and The Pregame Bugle.">
+<meta property="og:title" content="Avengers Pregame FFL · League HQ">
+<meta property="og:image" content="https://avengerspregameffl.github.io/avengers-pregame-league-hq/share-preview.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="hq/hq.css">
+<script src="config/active-season.js"></script>
+<script>
+const oldHash=location.hash.slice(1);
+if ((oldHash && !oldHash.startsWith('hq/') && oldHash!=='home') || new URLSearchParams(location.search).has('classic')) {
+  location.replace(new URL('classic.html'+location.search+location.hash, document.baseURI));
+}
+</script>
+</head><body>
+<a class="skip" href="#content">Skip to main content</a>
+<header class="mast"><div class="wrap bar"><a class="brand" data-page="home" aria-label="Avengers Pregame home"><img src="DD0CE6DF-7526-48EE-8F8E-1981A454414E.png" alt="Avengers Pregame FFL"></a><nav id="desktop" aria-label="League"></nav><div id="profile"></div></div></header>
+<main class="wrap" id="content" tabindex="-1"><div class="panel"><h1>League HQ</h1><p id="notice" role="status">Checking the official results…</p><a class="btn" href="classic.html#home">Original League HQ</a></div></main>
+<nav id="dock" aria-label="Mobile league navigation"></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"><form method="dialog"><button class="x" aria-label="Close dialog">×</button></form><div id="modal-content"></div></dialog>
+<script type="module" src="hq/app.js"></script>
+</body></html>
