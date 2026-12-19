@@ -4,7 +4,7 @@ import {path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
-import {rack,bindReader,fitStrip} from './comic.js';
+import {rack,bindReader,bindHomeComic,fitStrip} from './comic.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
 let d,route='home',args=[],desk,timer,spoken,photo,loading=false,toastTimer,playTimer;
@@ -65,7 +65,7 @@ function display(){
   case 'compare':return compare(d,valid(a,d.me||1),valid(b,8));
   case 'leaders':return leaderboard(d,Number.isInteger(a)&&a>=0&&a<=9?a:0);
   case 'swap':return multiverse(d,x,z,c==='perfect'?'perfect':'normal');
-  case 'court':return court(d,all(a),b?week(b):0);
+  case 'court':return court(d,valid(a,d.me||1),valid(b,8));
   case 'rivals':return rivals(d,x,z);
   case 'shame':return shame(d);
   case 'awards':return awards(d);
@@ -153,6 +153,7 @@ async function tick(manual=false){
  }finally{loading=false}
 }
 bindReader({state:()=>d,root,modal,body,dialog,toast,move,copy});
+bindHomeComic({state:()=>d,root,move});
 document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault();root.focus()});
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
@@ -162,8 +163,7 @@ document.addEventListener('change',ev=>{
   let a=get('left'),b=get('right');
   if(a===b){const other=ids.find(i=>i!==n&&i===Number(el.querySelector('option[selected]')?.value))||ids.find(i=>i!==n);if(k==='left')b=other;else a=other}
   move(route+'/'+a+'/'+b+(args[2]==='perfect'?'/perfect':''));
- }else if(k==='caseweek'||k==='defendant')move('court/'+get('defendant')+'/'+get('caseweek'));
- else if(k==='edition'&&route==='news')move(route+'/'+root.querySelector('.ink').dataset.w+'/'+n+'/'+root.querySelector('.ink').dataset.n);
+ }else if(k==='edition'&&route==='news')move(route+'/'+root.querySelector('.ink').dataset.w+'/'+n+'/'+root.querySelector('.ink').dataset.n);
  else if(k==='period'||k==='edition')move(route+'/'+get('period')+'/'+get('edition'));
  else if(k==='metric')move('leaders/'+n);
  else if(k==='chapter')move('film/'+n);

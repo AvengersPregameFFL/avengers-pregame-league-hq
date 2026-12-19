@@ -1,5 +1,6 @@
 import {name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
 import {portrait} from './coaches.js';
+import {homeComic} from './comic.js';
 import {base,privateDesk,pickRows} from './data.js';
 import {crest,icon,esc,pc,team,color,short,date,link,legacy,button,panel,sec,intro,share,cards,row,details,table,rank,tile,heroStat,award,trophies,player,badge,div} from './ui.js';
 export function pairings(d){
@@ -31,10 +32,7 @@ function scoreCard(d,pair){
  <div class="herofoot"><div class="line"><span>${name(x)} ${pc(p)}</span><span class="tiny">${winner?'Final':'Win estimate'}</span><span>${pc(1-p)} ${name(y)}</span></div>
  <div class="meter"><i style="width:${p*100}%"></i><b></b></div><p>${line}</p><div class="actions">${link('live/'+pair.key,icon('live')+' Matchup','btn primary')}${link('playoffs',icon('cup')+' Bracket','btn soft')}</div></div></section>`;
 }
-export function cover(d){
- const c=d.issue.cards[0];
- return `<a class="cover" href="#hq/news"><img loading="lazy" src="${esc(d.issue.archive?.find(s=>s.url===c.url)?.large||base+c.image)}" alt=""><div><div class="eyebrow">Pregame Bugle · ${esc(d.issue.serial)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p><span class="text-link">Open the Bugle</span></div></a>`;
-}
+export function cover(d){return homeComic(d);}
 export function update(d){
  const liveTop=d.live.filter(g=>g.matchup_id!=null&&cents(g.points)>Math.max(...d.weeks.flatMap(w=>w.slice(1).map(g=>g.score))));
  if(liveTop.length)return 'Record watch · '+liveTop.map(g=>name(g.roster_id)+' '+g.points.toFixed(2)).join(' · ')+' above the single-week high. Pending final scoring.';
@@ -59,10 +57,11 @@ export function home(d){
  return `<div class="line sectionhead" style="margin-bottom:14px"><div class="eyebrow">${icon('live')} League HQ</div>${status(d)}</div>
  <div class="grid"><div class="stack">${simulator(d)}${news?'<div class="flash">'+news+'</div>':''}
  ${lead?scoreCard(d,lead):panel('Scoreboard','No confirmed pairings for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'))}
+ ${cover(d)}
  ${games.length>1?cards(games.slice(1).map(g=>strip(d,g)).concat([link('live',`<div class="eyebrow">${icon('live')} RedZone</div><h3 style="margin:10px 0">All games &amp; lineups</h3><small>Scores, lead changes and the title race</small>`,'game')]),'screen'):''}
  <nav class="shortcut" aria-label="Coach tools">${link('coaches',icon('coaches')+' Coaches')}${link('compare','Coach vs. Coach')}${link('lab','Analytics')}</nav>
- ${cover(d)}${sec('Inside the league',link('lab','All analytics','text-link'))}
- ${cards([tile('swap','swap','Schedule Swap','Trade schedules. Keep the scores.'),tile('court','court','The Courtroom','Find the lineup that would have won.'),tile('rivals','rivals','Rivalries','Every meeting, margin and grudge.'),tile('film','film','Season rewind','Replay the season, week by week.')])}</div>
+ ${sec('Inside the league',link('lab','All analytics','text-link'))}
+ ${cards([tile('swap','swap','Schedule Swap','Trade schedules. Keep the scores.'),tile('court','court','The Courtroom','Settle the argument: head-to-head and all-play.'),tile('rivals','rivals','Rivalries','Every meeting, margin and grudge.'),tile('film','film','Season rewind','Replay the season, week by week.')])}</div>
  <aside class="stack">${card}${panel('',sec(d.weeks.length===14?'Final standings':'Standings',legacy('standings','Full table','text-link'))+tableRows)}
  ${panel('',sec('Power rankings',link('power','All eight','text-link'))+form.slice(0,3).map((t,i)=>rank(t.id,i+1,rec(t.all)+' all-play',t.power.toFixed(1),d.me)).join(''))}
  ${records(d)}

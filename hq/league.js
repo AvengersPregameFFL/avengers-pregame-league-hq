@@ -89,6 +89,20 @@ export function cases(weeks){
  return weeks.flatMap(w=>w.slice(1)).filter(g=>g.diff<0&&g.best>g.against)
    .sort((a,b)=>b.best-b.against-(a.best-a.against)||b.w-a.w);
 }
+// A head-to-head case separates games actually scheduled from a weekly scoring comparison.
+export function courtCase(d,a,b){
+ if(!ids.includes(a))a=1;
+ if(!ids.includes(b)||b===a)b=ids.includes(8)&&a!==8?8:1;
+ const weeks=d.weeks.map(w=>({w:w[a].w,a:w[a].score,b:w[b].score,margin:w[a].score-w[b].score,meeting:w[a].opp===b}));
+ const meetings=weeks.filter(w=>w.meeting),record=rows=>tally(rows.map(w=>Math.sign(w.margin)));
+ const actual=record(meetings),weekly=record(weeks);
+ const leader=r=>r[0]>r[1]?a:r[1]>r[0]?b:0;
+ const h=leader(actual),v=leader(weekly);
+ const head=meetings.length?(h?name(h)+' leads the actual series':'Actual series is tied'):'No scheduled meetings yet';
+ const scoring=v?name(v)+' wins more scoring weeks':'Weekly scoring series is tied';
+ const verdict=h&&h===v?name(h)+' leads both comparisons.':(h&&v&&h!==v)?'Split verdict: '+name(h)+' leads the actual series; '+name(v)+' wins more scoring weeks.':head+'. '+scoring+'.';
+ return {a,b,weeks,meetings,actual,weekly,head,scoring,verdict,edge:sum(weeks.map(w=>w.margin)),totals:[sum(weeks.map(w=>w.a)),sum(weeks.map(w=>w.b))],teams:[a,b].map(id=>d.teams.find(t=>t.id===id))};
+}
 export function bestLineup(team,players){
  const slots={QB:1,RB:2,WR:2,TE:1,K:1,DEF:1},pool=[];
  for(const id of new Set(team.players)){

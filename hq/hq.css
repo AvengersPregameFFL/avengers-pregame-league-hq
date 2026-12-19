@@ -267,3 +267,47 @@ label select,label input{min-width:0;width:100%;text-overflow:ellipsis}
 }
 @media(prefers-reduced-motion:no-preference){.face>img{transition:transform .32s}.photo-card:hover .face>img{transform:scale(1.035)}.photo-card{animation:enter .28s ease-out}}
 .my-face{flex-shrink:0;width:78px;border-radius:10px;overflow:hidden}.my-face .crest.lg{width:66px;height:66px}.my-face .face{aspect-ratio:1}
+
+/* Courtroom: the records settle the argument, not speculative lineup mistakes. */
+.court-page{display:grid;gap:17px;max-width:1120px;margin:auto;min-width:0}
+.court-page .intro{margin-bottom:0}.court-page .panel{min-width:0}
+.court-select{display:grid;gap:8px;padding:13px 18px}.court-pickers{display:grid;grid-template-columns:1fr 1fr;gap:13px}.court-pickers label{min-width:0;display:grid;gap:5px}.court-pickers select{width:100%}.court-select p{font-size:.97rem;color:var(--sub)}
+.court-docket{overflow:hidden;border:1px solid #756139;border-radius:14px;background:linear-gradient(150deg,#1b2b43,#0d1522)}
+.court-faces{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:0;padding:13px;max-width:720px;margin:auto;position:relative}
+.court-face-card{overflow:hidden;min-width:0;border:1px solid #425471;border-radius:10px;background:#111b2d;text-align:center}
+.court-face-card:hover{border-color:var(--gold)}.court-face-card .face{aspect-ratio:1.45;max-height:225px}.court-face-card .face img{object-fit:cover;object-position:center 20%}
+.court-identity{padding:11px 7px;display:grid;gap:4px}.court-identity h2{font:italic 900 2rem/1.05 var(--display)}.court-identity span{color:var(--sub);font-size:.93rem;line-height:1.25}.court-identity strong{color:var(--gold);font-size:.96rem}
+.court-vs{font:italic 900 2.35rem/1 var(--display);text-align:center;color:var(--gold);text-shadow:2px 3px #020918}
+.court-verdict{padding:20px 22px;text-align:center;background:linear-gradient(110deg,#231e17,#121820 50%,#231e17);border-top:1px solid #86703b;display:grid;gap:10px;justify-items:center}
+.court-verdict>span{font:800 1.02rem var(--display);letter-spacing:.13em;color:var(--gold)}.court-verdict h2{font:italic 800 clamp(1.55rem,3.5vw,2.5rem)/1.08 var(--display);text-transform:none;text-wrap:balance;max-width:700px}
+.court-verdict .actions{max-width:600px;width:100%;gap:8px}
+.court-tallies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.court-tally{border:1px solid #405371;background:linear-gradient(150deg,#1a2940,#111b2c);border-radius:12px;padding:15px 13px;min-width:0;text-align:center;display:grid;gap:9px;align-content:start}
+.court-tally h2{font:800 1.32rem/1.08 var(--display);text-transform:uppercase;min-height:1.2em}.court-tally p{font-size:.91rem;line-height:1.3;color:var(--sub)}
+.court-counts{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;font:800 3rem/1 var(--display);color:#c2d0e5}
+.court-counts>strong{color:var(--coach-color);font-size:3.45rem}
+.court-labels{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#eff4fe;font-size:.97rem;text-align:center}
+.court-allplay{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;min-height:58px;color:#d4dfed}
+.court-ap{display:grid;gap:4px}.court-ap strong{font:800 clamp(1.6rem,2.6vw,2.4rem)/1 var(--display);white-space:nowrap;color:var(--gold)}.court-ap span{font-size:.82rem;color:var(--sub)}
+.court-evidence{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.court-actual{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:11px 0;border-top:1px solid var(--edge);gap:5px}
+.court-actual>span:first-child,.court-actual>b{grid-column:1/-1;font-weight:700;font-size:.9rem;color:var(--sub)}
+.court-actual>b{color:#f5df9e}.court-total{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:9px}.court-total div{display:grid;gap:5px}
+.court-total strong{font:800 clamp(1.5rem,3vw,2.3rem) var(--display);white-space:nowrap}.court-total span{color:var(--sub)}
+.court-winner{color:var(--gold);font-weight:800}.court-weekly>p{color:var(--sub);margin:0 0 12px}
+.court-table-wrap{overflow:auto;max-width:100%}.court-table-wrap table{width:100%;min-width:0;margin:0}.court-table-wrap th,.court-table-wrap td{padding:10px 7px;text-align:left;white-space:nowrap}.court-table-wrap th:nth-child(2),.court-table-wrap td:nth-child(2),.court-table-wrap th:nth-child(3),.court-table-wrap td:nth-child(3){text-align:right}
+.court-table-wrap td:last-child{white-space:normal;font-weight:700}.court-meeting{background:#ffe3a00b}
+.court-leaderboard{margin-top:10px}.court-rank{display:grid;grid-template-columns:24px minmax(90px,1fr) minmax(55px,1.5fr) 86px 67px;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:8px 7px;min-width:0}
+.court-rank:last-child{border-bottom:0}.court-rank.court-selected{background:#ffda610c;box-shadow:inset 3px 0 var(--gold)}
+.court-rank>a{gap:5px;min-width:0;white-space:nowrap}.court-rank>a .crest{width:28px;height:28px;flex-shrink:0}.court-rankbar{height:6px;border-radius:6px;background:#30415c;overflow:hidden}.court-rankbar i{height:100%;display:block;border-radius:6px}.court-rank>b,.court-rank>strong{text-align:right;white-space:nowrap}
+@media(max-width:730px){
+ .court-page{gap:13px}.court-select{padding:11px}.court-pickers{gap:8px}.court-faces{padding:9px;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr)}.court-face-card .face{aspect-ratio:1.04;max-height:190px}.court-vs{font-size:1.6rem}
+ .court-identity{padding:9px 4px}.court-identity h2{font-size:1.6rem}.court-identity span{font-size:.84rem}.court-identity strong{font-size:.85rem}
+ .court-verdict{padding:15px 10px}.court-verdict .actions>*{flex-basis:100%}
+ .court-tallies{grid-template-columns:1fr 1fr;gap:8px}.court-tally{padding:12px 6px;gap:7px}.court-tally h2{font-size:1.11rem;min-height:2.18em}.court-tally:last-child{grid-column:1/-1}.court-tally:last-child h2{min-height:0}
+ .court-tally p{font-size:.83rem}.court-counts{font-size:2.2rem;grid-template-columns:1fr 18px 1fr}.court-counts>strong{font-size:2.65rem}
+ .court-allplay{max-width:100%;min-height:44px}.court-ap strong{font-size:2.15rem}.court-evidence{grid-template-columns:1fr;gap:12px}
+ .court-rank{grid-template-columns:20px minmax(0,1fr) 70px 60px;gap:5px;padding:8px 4px}.court-rankbar{display:none}.court-rank>a .crest{width:26px;height:26px}.court-rank>a{font-size:.94rem}.court-rank>b,.court-rank>strong{font-size:.92rem}
+ .court-table-wrap th,.court-table-wrap td{padding:9px 4px;font-size:.9rem}.court-table-wrap td:last-child{font-size:.86rem}
+}
+@media(max-width:350px){.court-rank>a .crest{display:none}.court-rank{grid-template-columns:17px minmax(0,1fr) 64px 55px}.court-tally h2{font-size:1.03rem}.court-table-wrap th,.court-table-wrap td{font-size:.82rem}}

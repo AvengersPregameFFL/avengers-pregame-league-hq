@@ -1,5 +1,6 @@
-import {name,ids,standings,rec,pts,cents,swap,seed,tally,cases,bestLineup,sum,mean,replayMove} from './league.js';
+import {name,ids,standings,rec,pts,cents,swap,seed,tally,cases,bestLineup,sum,mean,replayMove,courtCase} from './league.js';
 import {base,pickRows} from './data.js';
+import {portrait} from './coaches.js';
 import {esc,pc,plus,crest,color,short,team,div,share,link,legacy,button,panel,intro,cards,sec,row,details,table,select,picker,tools,player,rank,heroStat,badge,tile,trophies,award,game} from './ui.js';
 export const order=arr=>arr.slice().sort((a,b)=>b.power-a.power);
 export const grade=t=>t.eff===null?'—':t.eff>=.94?'A':t.eff>=.9?'B':t.eff>=.86?'C':t.eff>=.82?'D':'F';
@@ -7,7 +8,7 @@ const byId=(teams,id)=>teams.find(t=>t.id===id);
 const tape=games=>'<div class="tape">'+games.map(g=>`<span class="${g.changed?'changed':''}"><small>W${g.w}</small>${g.diff>0?'W':g.diff<0?'L':'T'}</span>`).join('')+'</div>';
 export function hub(d){
  return intro('The multiverse','League analytics','Eight franchises · '+d.weeks.length+' completed weeks',share())+`<div class="stack">
- ${cards([tile('swap','swap','The TVA · Schedule Swap','Change opponents and replay the standings.'),tile('court','court','The Courtroom','See which lineup decisions cost a win.'),tile('power','lab','Power rankings','Track all-play, momentum and schedule luck.'),tile('dynasty','cup','Dynasty Index','Compare franchise results across archived seasons.'),tile('rivals','rivals','Rivalry Central','Look up any two coaches and settle the series.'),tile('draft','draft','Draft Autopsy','Grade each pick against its position group.'),tile('trades','swap','Trade Autopsy','Check returns and replay the other side.'),tile('shame','court','Hall of Shame','Lowest scores, worst losses and missed wins.'),tile('awards','cup','Trophy room','Open each official championship record.')],'three')}
+ ${cards([tile('swap','swap','The TVA · Schedule Swap','Change opponents and replay the standings.'),tile('court','court','The Courtroom','Settle disputes with head-to-head and all-play records.'),tile('power','lab','Power rankings','Track all-play, momentum and schedule luck.'),tile('dynasty','cup','Dynasty Index','Compare franchise results across archived seasons.'),tile('rivals','rivals','Rivalry Central','Look up any two coaches and settle the series.'),tile('draft','draft','Draft Autopsy','Grade each pick against its position group.'),tile('trades','swap','Trade Autopsy','Check returns and replay the other side.'),tile('shame','court','Hall of Shame','Lowest scores, worst losses and missed wins.'),tile('awards','cup','Trophy room','Open each official championship record.')],'three')}
  ${sec('Franchises',link('compare','Coach vs. Coach','text-link'))}
  ${cards(d.teams.map(t=>link('coach/'+t.id,`<div class="row">${crest(t.id,'md')}<div><h3>${name(t.id)}</h3><small>${short(t.id)} · ${rec(t.record)}</small></div></div>`,'panel')))}</div>`;
 }
@@ -35,18 +36,36 @@ export function multiverse(d,a,b,mode){
  ${panel('Alternate season','<p class="muted">'+(mode==='perfect'?'Every coach starts their highest-scoring legal lineup.':'Only opponents change. Head-to-head meetings stay intact.')+' Gold marks a changed result.</p>'+[a,b].map(i=>details(name(i)+' · '+rec(byId(altered,i).record),tape(flips(i))+table(['Week','Opponent','Points','Faced'],flips(i).map(g=>[g.w,name(g.opp),pts(g.score),pts(g.against)])),false)).join('')+tape(flips(a))+'<small>'+name(a)+' · Weeks 1–'+d.weeks.length+'</small><div class="actions">'+button('graphic/swap/'+a+'/'+b+'/'+mode,'Share scenario','primary')+'</div>')}
  ${panel('Replayed standings',table(['Coach','Actual','Replay','Seed'],altered.map(t=>[name(t.id),rec(byId(d.teams,t.id).record),rec(t.record),s.includes(t.id)?'#'+(s.indexOf(t.id)+1):'—'])))}</div>`;
 }
-export function court(d,filter,w){
- const all=cases(d.weeks),items=all.filter(g=>(!filter||g.id===filter)&&(!w||g.w===w)).sort((a,b)=>b.w-a.w||b.best-a.best);
- const verdict=g=>{
-   const solution=bestLineup(g.team,d.players),swapKnown=solution&&solution.score===g.best;
-   const show=p=>player(d,p)+' ('+pts(cents(g.team.players_points[p]||0))+')';
-   return panel('',`<div class="line">${badge('Week '+g.w)}<span class="tiny">Lost by ${pts(-g.diff)}</span></div><div class="row">${crest(g.id,'md')}<div><h2>The People v. ${name(g.id)}</h2><small>Against ${name(g.opp)}</small></div></div>
-   ${row('Actual score',pts(g.score)+' – '+pts(g.against))}${row('Optimal lineup',pts(g.best))}${row('Could have won by','<span class="gold">'+pts(g.best-g.against)+'</span>')}
-   ${swapKnown?details('Review the evidence','<p>Start · '+solution.start.map(show).join(', ')+'</p><p>Sit · '+solution.sit.map(show).join(', ')+'</p>',true):'<small>Verified optimum. Position data is incomplete for the substitutions.</small>'}
-   <div class="actions">${button('graphic/court/'+g.id+'/'+g.w,'Share verdict')}${link('coach/'+g.id,'Coach file','btn')}</div>`);
- };
- return intro('Bench decisions','The Courtroom',all.length+' losses could have flipped against the actual opposing lineup.')+`<div class="stack">${tools(picker('defendant','Coach',filter,true),select('caseweek','Week',[[0,'All weeks'],...weeksList(d)],w))}
- ${items.length?cards(items.map(verdict),'two'):panel('Case dismissed','No verified recoverable losses for this selection.')}<small>Hindsight only. Injuries or late scratches can make the best lineup hard to predict.</small></div>`;
+export function court(d,a=1,b=8){
+ const c=courtCase(d,a,b);a=c.a;b=c.b;
+ const [x,y]=c.teams;
+ const outcome=w=>w.margin===0?'Tie':name(w.margin>0?a:b)+' +'+pts(Math.abs(w.margin));
+ const tallyCard=(title,r,sub)=>`<section class="court-tally"><h2>${title}</h2><div class="court-counts"><strong style="--coach-color:${color(a)}">${r[0]}</strong><span>–</span><strong style="--coach-color:${color(b)}">${r[1]}</strong></div><div class="court-labels"><b>${name(a)}</b><b>${name(b)}</b></div><p>${sub}${r[2]?' · '+r[2]+' tied':''}</p></section>`;
+ const allplay=t=>`<div class="court-ap"><strong>${rec(t.all)}</strong><span>${pc(t.q)} win share</span></div>`;
+ const scores=c.weeks.map(w=>`<tr class="${w.meeting?'court-meeting':''}"><td>W${w.w}${w.meeting?'<small class="block">Actual game</small>':''}</td><td class="${w.margin>0?'court-winner':''}">${pts(w.a)}</td><td class="${w.margin<0?'court-winner':''}">${pts(w.b)}</td><td>${outcome(w)}</td></tr>`).join('');
+ const ranked=d.teams.slice().sort((a,b)=>b.q-a.q||b.pf-a.pf);
+ return `<div class="court-page">
+ ${intro('The final word','The Courtroom',d.year+' regular season · Weeks 1–'+d.weeks.length,share())}
+ <section class="court-select panel"><div class="court-pickers">${picker('left','First coach',a)}${picker('right','Second coach',b)}</div><p>Choose any two coaches to settle the argument.</p></section>
+ <section class="court-docket">
+   <div class="court-faces">
+   ${[a,b].map((id,i)=>link('coach/'+id,portrait(d,id,true)+`<div class="court-identity"><h2>${name(id)}</h2><span>${esc(team(id))}</span><strong>${rec(c.teams[i].record)} regular season</strong></div>`,'court-face-card')).join('<div class="court-vs" aria-hidden="true">VS</div>')}
+   </div>
+   <div class="court-verdict"><span>THE VERDICT</span><h2>${esc(c.verdict)}</h2><div class="actions">${button('graphic/court/'+a+'/'+b,'Share verdict','primary')}${link('compare/'+a+'/'+b,'Full Coach vs. Coach','btn')}</div></div>
+ </section>
+ <div class="court-tallies">
+   ${tallyCard('Official Head-to-Head',c.actual,c.meetings.length+' actual scheduled game'+(c.meetings.length===1?'':'s'))}
+   ${tallyCard('Every Week vs. Each Other',c.weekly,c.weeks.length+' weeks of score comparisons')}
+   <section class="court-tally"><h2>League-wide All-Play</h2><div class="court-allplay">${allplay(x)}<span>VS</span>${allplay(y)}</div><div class="court-labels"><b>${name(a)}</b><b>${name(b)}</b></div><p>Against all seven opponents each week.</p></section>
+ </div>
+ <div class="court-evidence">
+   <section class="panel"><h2>Official matchup history</h2>${c.meetings.length?c.meetings.map(w=>`<div class="court-actual"><span>Week ${w.w}</span><strong class="${w.margin>0?'court-winner':''}">${name(a)} ${pts(w.a)}</strong><span>–</span><strong class="${w.margin<0?'court-winner':''}">${pts(w.b)} ${name(b)}</strong><b>${outcome(w)}</b></div>`).join(''):'<p>No official games between these coaches yet.</p>'}</section>
+   <section class="panel"><h2>Season scoring</h2><div class="court-total"><div><span>${name(a)}</span><strong>${pts(c.totals[0])}</strong></div><div><span>${name(b)}</span><strong>${pts(c.totals[1])}</strong></div></div><p class="gold">${c.edge?name(c.edge>0?a:b)+' scored '+pts(Math.abs(c.edge))+' more points across the season.':'Exactly even on total points.'}</p></section>
+ </div>
+ <section class="panel court-weekly"><h2>Week-by-week evidence</h2><p>Gold marks the higher score. Actual games are specifically labelled.</p><div class="court-table-wrap"><table><thead><tr><th scope="col">Week</th><th scope="col">${name(a)}</th><th scope="col">${name(b)}</th><th scope="col">Edge</th></tr></thead><tbody>${scores}</tbody></table></div></section>
+ <section class="panel"><div class="line"><h2>League all-play leaderboard</h2><a class="text-link" href="${base}all-play-records.html">Full records</a></div><p class="muted">All eight coaches ranked by their results against all seven opponents, every week.</p><div class="court-leaderboard">${ranked.map((t,i)=>`<div class="court-rank ${[a,b].includes(t.id)?'court-selected':''}"><span>${i+1}</span>${link('coach/'+t.id,crest(t.id)+' <strong>'+name(t.id)+'</strong>','row')}<div class="court-rankbar"><i style="width:${100*t.q}%;background:${color(t.id)}"></i></div><b>${rec(t.all)}</b><strong>${pc(t.q)}</strong></div>`).join('')}</div></section>
+ <details class="panel"><summary>How the records are different</summary><p>Official head-to-head counts only scheduled games. Every-week comparison counts the higher score from each completed week, even if the coaches never played each other that week. League all-play compares each coach with every other coach each week. Tied scores count as ties; win share gives ties half a win. No hypothetical result changes the actual standings.</p></details>
+ </div>`;
 }
 export function rivals(d,a,b){
  const match=d.weeks.map(w=>w[a]).filter(g=>g.opp===b),every=d.weeks.map(w=>w[a].score-w[b].score);

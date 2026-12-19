@@ -1,4 +1,4 @@
-import {ids,name,pts,cents,standings,rec,cases,mean,chance,tally,sum,swap} from './league.js';
+import {ids,name,pts,cents,standings,rec,cases,mean,chance,tally,sum,swap,courtCase} from './league.js';
 import {base,read,save,pickRows} from './data.js';
 import {esc,pc,crest,team,share,link,legacy,button,panel,intro,cards,sec,row,details,table,select,picker,tools,rank,tile,game,date} from './ui.js';
 import {grade,weeksList,order} from './lab.js';
@@ -85,8 +85,8 @@ export function predictions(d,w){
 export function graphicText(d,[kind,a,b,mode]){
  const id=+a,k=+b;
  if(kind==='court'){
-   const g=d.weeks[k-1][id];
-   return ['THE COURTROOM · WEEK '+k,'The People v. '+name(id),pts(g.score)+' – '+pts(g.against),'Lost to '+name(g.opp)+' by '+pts(-g.diff)+'. The best lineup scores '+pts(g.best)+' and wins by '+pts(g.best-g.against)+'.'];
+   const c=courtCase(d,id,k);
+   return ['THE COURTROOM · '+d.year,name(c.a)+' vs. '+name(c.b),'Official '+rec(c.actual)+' · Weekly '+rec(c.weekly),c.verdict];
  }
  if(kind==='swap'){
    const replay=mode==='perfect'?standings(d.weeks,true):standings(swap(d.weeks,id,k));

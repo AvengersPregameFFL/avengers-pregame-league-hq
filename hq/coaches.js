@@ -88,7 +88,7 @@ export function coachProfile(d,id){
  ${tools(button('pin/'+id,d.me===id?'My franchise ✓':'Make this my HQ'),button('graphic/coach/'+id,'Share card'))}</div></section>`;
  return `<div class="stack">${coachNav('coaches')}${highlights}
  <div class="grid"><div class="stack">${cards([heroStat('Record',rec(t.record),t.streak+' streak'),heroStat('All-play',rec(t.all),pc(t.q))])}
- ${panel('Coach dashboard',row('Fantasy points',pts(t.pf))+row('Lineup efficiency',value(pc,t.eff))+row('Pick’em',total+' correct'+(complete?' · '+pc(total/sum(p.map(x=>x.games))):''))+row('Lost with a winning lineup available',cases(d.weeks).filter(g=>g.id===id).length)+tools(link('court/'+id,'Lineup decisions','btn'),link('news/'+d.weeks.length+'/'+id,'Franchise Bugle','btn')))}
+ ${panel('Coach dashboard',row('Fantasy points',pts(t.pf))+row('Lineup efficiency',value(pc,t.eff))+row('Pick’em',total+' correct'+(complete?' · '+pc(total/sum(p.map(x=>x.games))):''))+row('Lost with a winning lineup available',cases(d.weeks).filter(g=>g.id===id).length)+tools(link('court/'+id,'Courtroom verdict','btn'),link('news/'+d.weeks.length+'/'+id,'Franchise Bugle','btn')))}
  ${panel('Career file',details('Season & career records',table(['Year','Record','All-play','Points'],archives.map(y=>{const a=y.coaches[name(id)];return [y.season,rec([a.wins,a.losses,a.ties]),rec([a.all_play.wins,a.all_play.losses,a.all_play.ties]),a.points.toFixed(2)]}))+original(id,'Open full career view','text-link'))+
  details('Trophy cabinet',cups.length?cards(cups):'<p>No confirmed titles yet.</p>',true)+
  details('Pick’em · '+total+' correct',table(['Week','Correct','Games'],p.map(g=>[g.week,g.correct,g.games??'—']))+legacy('pickem','League standings','text-link'))+

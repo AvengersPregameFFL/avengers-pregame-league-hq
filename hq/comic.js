@@ -94,8 +94,8 @@ function thumbnail(d,s,cls='',active=false){
 function miniRow(d,items,active,cls){
  return `<div class="ink-row">${items.map(t=>thumbnail(d,t,cls,cls==='ink-week'?t.w===active.w:t.n===active.n)).join('')}</div>`;
 }
-function turnButton(book,dir){
- return `<button type="button" data-turn="${dir}" ${book?'aria-label="'+(dir<0?'Newer':'Earlier')+' issue, Week '+book.w+'"':'disabled'}>${book?(dir<0?'Newer':'Earlier')+' · W'+book.w:dir<0?'Latest':'First'}</button>`;
+function turnButton(page,dir){
+ return `<button type="button" data-turn="${dir}" ${page?'aria-label="'+(dir<0?'Previous':'Next')+' cover, Week '+page.w+'"':'disabled'}>${dir<0?'‹ Previous':'Next ›'}${page?' · W'+page.w:''}</button>`;
 }
 function readLink(s){
  return s.url?`<a class="ink-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read story ${icon('news')}</a>`:button('scores','Read recap','ink-read');
@@ -134,13 +134,68 @@ export function reader(d,w,id,n){
  <div class="ink-top">${link('rack/'+s.w+'/'+id+'/'+s.n,gridIcon+'<span>All covers</span>','btn ink-open').replace('<a ','<a aria-label="All covers" ')}
  <h1>${mast}<span class="ink-sr">The Pregame Bugle</span></h1>
  <button type="button" aria-pressed="${marked}" aria-label="Bookmark this cover" data-do="bookmark" class="ink-pin">${badge}<span>${marked?'Saved':'Bookmark'}</span></button></div>
- <div class="ink-nav">${turnButton(books[index-1],-1)}
+ <div class="ink-nav">${turnButton(all[v.number-1],-1)}
  <label><span class="ink-sr">Jump to week</span><select data-field="issueweek">${books.map(b=>`<option value="${b.w}" ${b.w===s.w?'selected':''}>Week ${b.w}</option>`).join('')}</select></label>
- ${turnButton(books[index+1],1)}</div>
+ ${turnButton(all[v.number+1],1)}</div>
  <div class="ink-stage" data-flip="week"><div class="ink-book">${front(d,s)}${article(d,v,id)}</div></div>
- <div class="ink-guide"><span>${d.year} season</span><span>Swipe or use arrow keys to change weeks</span><span>${books.length} issues</span></div>
+ <div class="ink-guide"><span>${d.year} season</span><span>Swipe or use arrow keys to flip every cover</span><span>Cover ${v.number+1} / ${all.length}</span></div>
  <section class="ink-shelf"><div class="line"><h2>Weekly issues</h2>${link('rack/'+s.w+'/'+id+'/'+s.n,'All '+all.length+' covers','text-link')}</div>
  ${miniRow(d,books.map(b=>b.pages[0]),s,'ink-week')}</section></div>`;
+}
+// Compact, independent comic browser for the homepage. The selected cover survives live-score refreshes.
+export function homeComic(d){
+ const v=resolvePage(d,d.homeComic?.w,d.homeComic?.n),{page:s,books,all,number:i}=v;
+ const near=all.slice(Math.max(0,Math.min(i-2,all.length-5)),Math.max(5,Math.min(i-2,all.length-5)+5));
+ const pick=s=>`<button type="button" class="home-comic-thumb" data-home-page="${s.w}/${s.n}" ${s.w===v.page.w&&s.n===v.page.n?'aria-current="true"':''} aria-label="Week ${s.w}: ${esc(s.title)}"><span class="ink-mini">${art(d,s,'mini')}</span><b>W${s.w} · ${s.n?'#'+pad(s.n):'Special'}</b></button>`;
+ return `<section class="home-comic ink" data-home-comic data-w="${s.w}" data-n="${s.n}" aria-label="Pregame Bugle cover browser">
+ <div class="home-comic-mast"><div class="home-comic-logo">${mast}<span class="ink-sr">The Pregame Bugle</span></div>${link('rack/'+s.w+'/0/'+s.n,'All covers','home-comic-rack')}</div>
+ <div class="home-comic-nav">
+ <button type="button" data-home-turn="-1" aria-label="Previous cover, newer story" ${i===0?'disabled':''}>‹ Previous</button>
+ <label><span class="ink-sr">Jump to week</span><select data-home-week>${books.map(b=>`<option value="${b.w}" ${b.w===s.w?'selected':''}>Week ${b.w}</option>`).join('')}</select></label>
+ <button type="button" data-home-turn="1" aria-label="Next cover, older story" ${i===all.length-1?'disabled':''}>Next ›</button>
+ </div>
+ <div class="home-comic-book" data-home-swipe tabindex="0" aria-label="Swipe or press arrow keys to flip covers">
+ <button class="home-comic-cover" type="button" data-home-open aria-label="Open full comic cover: ${esc(s.title)}"><span class="home-comic-cover-meta"><b>AVENGERS PREGAME</b><b>W${s.w} · ${num(s)}</b></span>${art(d,s)}<span class="home-comic-cover-footer"><span>${s.image?'Original cover':'Archive special'}</span><span>Tap to open</span></span></button>
+ <div class="home-comic-copy"><span class="home-comic-edition">${esc(issueTitle(s))}</span><h2>${esc(s.title)}</h2><p>${esc(s.byline)}</p><div class="home-comic-actions">${s.url?`<a class="home-comic-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read full story</a>`:link(routeFor(s),'Read weekly recap','home-comic-read')}${link(routeFor(s),'Open comic reader','home-comic-secondary')}</div></div>
+ </div>
+ <div class="home-comic-progress"><span>Cover ${i+1} of ${all.length}</span><span>Swipe to flip</span></div>
+ <div class="home-comic-thumbs" role="group" aria-label="Nearby comic covers">${near.map(pick).join('')}</div>
+ <span class="ink-sr" role="status" aria-live="polite">Week ${s.w}, ${esc(s.title)}</span>
+ </section>`;
+}
+export function bindHomeComic({state,root,move}){
+ const get=()=>root.querySelector('[data-home-comic]');
+ const current=()=>{const el=get();return el&&resolvePage(state(),+el.dataset.w,+el.dataset.n)};
+ const change=(s,dir,focus)=>{
+   const el=get(),d=state();if(!el||!s||!d)return;
+   const old=el.querySelector('.home-comic-cover').cloneNode(true);
+   const prev=el.getBoundingClientRect().top;
+   d.homeComic={w:s.w,n:s.n};
+   el.outerHTML=homeComic(d);
+   const next=get(),book=next.querySelector('.home-comic-book'),cover=next.querySelector('.home-comic-cover');
+   if(dir&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+     const leaf=document.createElement('div');leaf.className='home-comic-leaf '+(dir>0?'forward':'back');leaf.setAttribute('aria-hidden','true');leaf.inert=true;old.removeAttribute('data-home-open');leaf.append(old);cover.parentElement.append(leaf);leaf.addEventListener('animationend',()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),580);
+     book.animate([{opacity:.9},{opacity:1}],{duration:250});
+   }
+   if(focus){const target=next.querySelector(focus);(target&&!target.disabled?target:next.querySelector('[data-home-week]'))?.focus({preventScroll:true});}
+   // Keep the comic in the same viewport position despite titles of different lengths.
+   const diff=next.getBoundingClientRect().top-prev;if(Math.abs(diff)>2)window.scrollBy(0,diff);
+ };
+ const turn=(dir,focus)=>{const v=current();if(v)change(v.all[v.number+dir],dir,focus)};
+ let start=null,suppress=0;
+ root.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-home-swipe]')||e.button!==0||!e.isPrimary||e.target.closest('a')){start=null;return}start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()}},{passive:true});
+ root.addEventListener('pointercancel',()=>{start=null},{passive:true});
+ root.addEventListener('pointerup',e=>{const p=start;start=null;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-p.time<1500){suppress=Date.now()+360;turn(dx<0?1:-1)}},{passive:true});
+ root.addEventListener('click',e=>{
+   if(!e.target.closest('[data-home-comic]'))return;
+   if(Date.now()<suppress&&e.detail&&e.target.closest('[data-home-swipe]')){e.preventDefault();e.stopImmediatePropagation();return}
+   const btn=e.target.closest('button');if(!btn||btn.disabled)return;
+   if(btn.dataset.homeTurn){const dir=+btn.dataset.homeTurn;turn(dir,'[data-home-turn="'+dir+'"]');}
+   else if(btn.hasAttribute('data-home-open')){const v=current();if(v)move(routeFor(v.page),true);}
+   else if(btn.dataset.homePage){const v=current(),[w,n]=btn.dataset.homePage.split('/').map(Number),dest=resolvePage(state(),w,n);if(v.number!==dest.number)change(dest.page,dest.number>v.number?1:-1,'[data-home-page="'+w+'/'+n+'"]')}
+ },true);
+ root.addEventListener('change',e=>{if(!e.target.matches('[data-home-week]'))return;const v=current(),dest=resolvePage(state(),+e.target.value);change(dest.page,dest.number>=v.number?1:-1,'[data-home-week]')});
+ root.addEventListener('keydown',e=>{if(!e.target.closest('[data-home-swipe]')||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.closest('a,select,input'))return;e.preventDefault();turn(e.key==='ArrowRight'?1:-1,'[data-home-swipe]')});
 }
 export function rack(d,w,id,n){
  const {books,page,all}=resolvePage(d,w,n),saved=read('bugle-bookmark',null);
@@ -229,7 +284,7 @@ export function bindReader({state,root,modal,body,dialog,toast,move,copy}){
  function turn(dir){
    const v=current();if(!v)return;
    const zoom=modal.open&&zoomed;
-   const dest=zoom?v.all[v.number+dir]:v.books[v.index+dir]?.pages[0];
+   const dest=v.all[v.number+dir];
    if(dest)go(dest,dir,zoom);
  }
  function jump(w,n){
