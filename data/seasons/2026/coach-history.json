@@ -1,12 +1,13 @@
 {
   "season": 2026,
   "through_week": 14,
-  "generated_at_utc": "2026-12-19T14:13:30.421802+00:00",
+  "generated_at_utc": "2026-12-19T14:27:26.857846+00:00",
   "coaches": {
     "DK": {
       "team": "Juggernauts Jumbo Package",
       "wins": 11,
       "losses": 3,
+      "ties": 0,
       "points": 2346.04,
       "all_play": {
         "wins": 78,
@@ -174,6 +175,7 @@
       "team": "Team 2",
       "wins": 9,
       "losses": 5,
+      "ties": 0,
       "points": 2097.74,
       "all_play": {
         "wins": 63,
@@ -341,6 +343,7 @@
       "team": "Fantastic Four Skin",
       "wins": 7,
       "losses": 7,
+      "ties": 0,
       "points": 1858.28,
       "all_play": {
         "wins": 43,
@@ -508,6 +511,7 @@
       "team": "Jerry’s Justice League ",
       "wins": 6,
       "losses": 8,
+      "ties": 0,
       "points": 1920.94,
       "all_play": {
         "wins": 41,
@@ -675,6 +679,7 @@
       "team": "🔮✨Wanda WacksEmOff✨🔮",
       "wins": 6,
       "losses": 8,
+      "ties": 0,
       "points": 2030.36,
       "all_play": {
         "wins": 55,
@@ -842,6 +847,7 @@
       "team": "Hurts Venom Inside Her",
       "wins": 5,
       "losses": 9,
+      "ties": 0,
       "points": 1772.18,
       "all_play": {
         "wins": 32,
@@ -1009,6 +1015,7 @@
       "team": "Loki Down Bad",
       "wins": 2,
       "losses": 12,
+      "ties": 0,
       "points": 1656.18,
       "all_play": {
         "wins": 22,
@@ -1176,6 +1183,7 @@
       "team": "Flash 23 Blast",
       "wins": 10,
       "losses": 4,
+      "ties": 0,
       "points": 2050.36,
       "all_play": {
         "wins": 58,
