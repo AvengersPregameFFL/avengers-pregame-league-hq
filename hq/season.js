@@ -44,6 +44,7 @@ function form(year,weeks,id,w,mode){
  <div class="sb-result"><b>W${w} · ${game.diff>0?'Win':game.diff<0?'Loss':'Tie'}</b><span>vs. ${name(game.opp)}</span><strong>${pts(game.score)} – ${pts(game.against)}</strong></div></section>`;
 }
 export function seasonPage(d,year,week,coach,mode){
+ if(d.opening&&(!year||year===d.year))year=d.books[0].year;
  const current=!year||year===d.year,book=current?d:d.books.find(b=>b.year===year);
  if(!book)return panel('Season unavailable',link('season','Current season','text-link'));
  const weeks=book.weeks,y=book.year,last=weeks.length,w=week>0&&week<=last?week:last;
@@ -76,6 +77,7 @@ export function seasonPage(d,year,week,coach,mode){
  ${title?'<h3 class="gold">'+esc(title)+' · League champion</h3>':''}
  ${finals.slice().sort((a,b)=>a[0]-b[0]).map(([r,a,b])=>'<div class="line sep"><span>W'+(14+r)+'</span><strong>'+esc(a)+' beat '+esc(b)+'</strong></div>').join('')||'<p class="muted">No confirmed playoff winners yet.</p>'}
  ${!current&&book.survivor?'<p>Survivor · '+esc(book.survivor)+'</p>':''}</section>
- ${current?tools(link('awards','Trophy room','btn'),legacy('records','Record book'),link('leaders','Rank coaches','btn')):details('Published stories',book.stories.map(s=>`<a class="sb-story" href="${esc(base+s.url)}">W${s.w} · ${esc(s.title)}</a>`).join(''))}
+ ${!current&&book.format?details('Season rules',row('Franchises',book.format.franchises)+row('Points per catch',book.format.receptionPoints)+row('Passing touchdown',book.format.passingTouchdownPoints)+row('FLEX slots',book.format.flex)):''}
+ ${current?tools(link('wrapped/'+focus,'Season rewind','btn'),link('lineup/'+focus+'/'+w,'Replay this lineup','btn'),link('awards','Trophy room','btn'),legacy('records','Record book'),link('leaders','Rank coaches','btn')):details('Published stories',book.stories.map(s=>`<a class="sb-story" href="${esc(base+s.url)}">W${s.w} · ${esc(s.title)}</a>`).join(''))}
  </div></div>${d.unavailable.length?'<p class="muted">Incomplete season archive · '+d.unavailable.join(', ')+'</p>':''}</div>`;
 }

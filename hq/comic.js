@@ -3,7 +3,7 @@ import {base,published,privateDesk,save,read} from './data.js';
 import {esc,link,path,button,icon,color,select,short} from './ui.js';
 
 // The Bugle is editorial. Only numbered, linked articles belong in this collection.
-const leads={7:10,9:22,10:25,11:27,13:35,15:36};
+
 const labels={6:'From the vault',7:'Breaking news',8:'The fallout',9:'Rivalry week',10:'The main event',11:'Record breakers',12:'Thanksgiving special',13:'Playoff race',15:'Wild Card',16:'Semifinals',17:'Championship'};
 const artWide=new Set([14,15,18,20,21,23,25,28,29,30,34,36]);
 const coverLines={1:'Prime time!',2:'Jugs are back!',3:'Lucky Nick!',4:'She did it!',5:'Luck runs out?',6:'Prime time!',7:'Moon shot!',8:'The favorite?',9:'HQ gets smarter',11:'Missing!',12:'Benched!',13:'Free facelift!'};
@@ -11,6 +11,8 @@ const pad=n=>String(n).padStart(3,'0');
 const num=s=>'No. '+pad(s.n);
 const routeFor=(s,id=0)=>'news/'+s.w+'/'+id+'/'+s.n;
 const urlFor=s=>published+s.url;
+const motion=()=>read('leaf-motion',true)&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+const dateline=s=>s.date||s.year;
 const issueTitle=s=>s.w>=15?'Playoffs '+s.year:s.year===2026&&labels[s.w]||'Week '+s.w;
 const gridIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>';
 const lens='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>';
@@ -31,6 +33,7 @@ export function issues(d){
  const year=Number(d.issue.year||d.issue.date?.match(/\b20\d\d\b/)?.[0]||2026);
  if(year!==d.year)return [];
  const add=s=>{
+   if(year===2026&&s.w===14&&/special/i.test(s.title))return;
    if(!Number.isInteger(s.w)||s.w<1||s.w>18||!Number.isInteger(s.n)||s.n<=0||
       !s.title||!/^stories\/(?!.*\.\.\/).+\.html$/i.test(s.url)||numbers.has(s.n)||urls.has(s.url))return;
    numbers.add(s.n);urls.add(s.url);
@@ -39,17 +42,15 @@ export function issues(d){
  };
  (d.issue.archive||[]).forEach(add);
  for(const c of d.issue.cards||[])add({...c,w:c.w||latest,byline:c.byline||c.sub});
- return [...map].sort(([a],[b])=>b-a).map(([w,pages])=>{
-   const pinned=(year===2026&&pages.find(s=>s.n===leads[w]))||pages[0];
-   return {w,pages:[pinned,...pages.filter(s=>s!==pinned)]};
- });
+ return [...map].sort(([a],[b])=>b-a).map(([w,pages])=>({w,pages:pages.sort((a,b)=>b.n-a.n)}));
 }
 const emptyIssue=()=>'<section class="panel"><h1>The Pregame Bugle</h1><p>No stories published this season.</p>'+link('season','Season results','text-link')+'</section>';
 export function resolvePage(d,w,n){
  const books=issues(d),slot=books.findIndex(b=>b.w===w);
  if(!books.length)return {books,pages:[],page:null,all:[],number:-1};
  const index=slot<0?0:slot,{pages}=books[index];
- const page=pages.find(s=>s.n===n)||pages[0];
+ const lead=d.year===2026&&({7:10,9:22,10:25,11:27,13:35,15:36})[w];
+ const page=pages.find(s=>s.n===n)||pages.find(s=>s.n===lead)||pages[0];
  const all=books.flatMap(b=>b.pages);
  return {books,index,pages,page,all,number:all.indexOf(page)};
 }
@@ -107,6 +108,7 @@ function article(d,v,id){
  const alt=pages.length>1?`<section class="ink-inset"><div class="ink-label">Inside Week ${s.w} <span>${pages.indexOf(s)+1} / ${pages.length}</span></div>${miniRow(d,pages,s,'ink-alt')}</section>`:weeklyPanel(d,s);
  return `<article class="ink-copy">
  <div class="ink-meta"><span>${issueTitle(s)}</span><strong>${num(s)}</strong></div>
+ <div class="dateline">${esc(dateline(s))} · Week ${s.w}</div>
  <h2 class="${long?'ink-long':''}">${esc(s.title)}</h2>
  ${s.featureLabel?'<div class="ink-feature-label">'+esc(s.featureLabel)+' · Heroes Division Champion</div>':''}
  <p>${esc(s.byline)}</p>
@@ -132,7 +134,7 @@ export function reader(d,w,id,n){
  <label><span class="ink-sr">Jump to week</span><select data-field="issueweek">${books.map(b=>`<option value="${b.w}" ${b.w===s.w?'selected':''}>Week ${b.w}</option>`).join('')}</select></label>
  ${turnButton(all[v.number+1],1)}</div>
  <div class="ink-stage" data-flip="week"><div class="ink-book">${front(d,s)}${article(d,v,id)}</div></div>
- <div class="ink-guide"><span>${d.year} season</span><span>Swipe or use arrow keys to flip every cover</span><span>Cover ${v.number+1} / ${all.length}</span></div>
+ <div class="ink-guide"><button class="turn-pref" type="button" data-do="leafmotion" aria-pressed="${read('leaf-motion',true)}">Page turns · ${read('leaf-motion',true)?'On':'Off'}</button><span>Swipe or use arrow keys</span><span>Cover ${v.number+1} / ${all.length}</span></div>
  <section class="ink-shelf"><div class="line"><h2>Weekly issues</h2>${link('rack/'+s.w+'/'+id+'/'+s.n,'All '+all.length+' covers','text-link')}</div>
  ${miniRow(d,books.map(b=>b.pages[0]),s,'ink-week')}</section></div>`;
 }
@@ -169,7 +171,7 @@ export function bindHomeComic({viewport=document.scrollingElement,state,root,mov
    d.homeComic={w:s.w,n:s.n};
    el.outerHTML=homeComic(d);
    const next=get(),book=next.querySelector('.home-comic-book'),cover=next.querySelector('.home-comic-cover');
-   if(dir&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+   if(dir&&motion()){
      const leaf=document.createElement('div');leaf.className='home-comic-leaf '+(dir>0?'forward':'back');leaf.setAttribute('aria-hidden','true');leaf.inert=true;old.removeAttribute('data-home-open');leaf.append(old);cover.parentElement.append(leaf);leaf.addEventListener('animationend',()=>leaf.remove(),{once:true});setTimeout(()=>leaf.remove(),580);
      book.animate([{opacity:.9},{opacity:1}],{duration:250});
    }
@@ -202,8 +204,8 @@ export function rack(d,w,id,n){
  <label class="ink-search"><span class="ink-sr">Search covers</span><input type="search" placeholder="Find a coach, week or headline" autocomplete="off" data-covers-search></label>
  <p hidden role="status" class="ink-empty">No matching covers. Try a week number or another name.</p>
  ${books.map(b=>`<section class="ink-group"><h2>Week ${b.w} <span>${d.year===2026&&labels[b.w]||''}</span></h2><div class="ink-collection">${b.pages.map(s=>{
- const keywords=[s.title,s.byline,s.featureLabel,...(s.searchTerms||[]),'Week '+s.w,s.w,num(s),labels[s.w],...(s.year===2026&&s.n===34?[3,5,4,6]:matchup(d,s)||[s.coach].filter(Boolean)).map(i=>name(i)+' '+short(i))].join(' ');
- return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${s.image?'Original':'Story card'}</span><b>${esc(s.title)}</b>${s.featureLabel?'<span class="ink-feature-label">'+esc(s.featureLabel)+'</span>':''}</a>`;
+ const keywords=[s.date,s.title,s.byline,s.featureLabel,...(s.searchTerms||[]),'Week '+s.w,s.w,num(s),labels[s.w],...(s.year===2026&&s.n===34?[3,5,4,6]:matchup(d,s)||[s.coach].filter(Boolean)).map(i=>name(i)+' '+short(i))].join(' ');
+ return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${esc(dateline(s))}</span><b>${esc(s.title)}</b>${s.featureLabel?'<span class="ink-feature-label">'+esc(s.featureLabel)+'</span>':''}</a>`;
  }).join('')}</div></section>`).join('')}</div>`;
 }
 
@@ -212,7 +214,7 @@ export function rack(d,w,id,n){
 // sheet rotates. The facing page remains still, as it would in a bound issue.
 function animateTurn(old,dir){
  const stage=document.querySelector('.ink-stage');
- if(!old||!stage||!window.matchMedia('(prefers-reduced-motion: no-preference)').matches)return;
+ if(!old||!stage||!motion())return;
  const small=window.matchMedia('(max-width:740px)').matches;
  const layer=document.createElement('div');
  layer.setAttribute('aria-hidden','true');layer.inert=true;
@@ -251,7 +253,7 @@ export function bindReader({viewport=document.scrollingElement,state,root,modal,
    <button type="button" data-zoom="1" ${v.number===v.all.length-1?'disabled':''}>Next</button></div>
    <strong>${esc(s.title)}</strong>
    <div class="ink-zoom-tools">${s.url?readLink(s):button('backbook','Back to issue')}${src?`<a class="btn" href="${src}" target="_blank" rel="noopener">Original art</a>`:''}</div></div>`);
-   if(old&&dir&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+   if(old&&dir&&motion()){
      const poster=body.querySelector('.ink-poster');
      poster.animate([{transform:'perspective(900px) rotateY('+dir*66+'deg)',opacity:.5},{transform:'none',opacity:1}],{duration:310,easing:'ease-out'});
    }
@@ -333,6 +335,10 @@ export function bindReader({viewport=document.scrollingElement,state,root,modal,
    const {turn:step,pageNo,zoom,do:op}=el.dataset;
    if(step||zoom){turn(Number(step||zoom));return}
    if(pageNo){jump(...pageNo.split('/').map(Number));return}
+   if(op==='leafmotion'){
+     const enabled=!read('leaf-motion',true);if(!save('leaf-motion',enabled))return toast('Setting unavailable on this device.');
+     el.setAttribute('aria-pressed',String(enabled));el.textContent='Page turns · '+(enabled?'On':'Off');return
+   }
    if(!['enlarge','sharearticle','bookmark','backbook','scores'].includes(op))return;
    const v=current(),s=v.page;
    if(op==='enlarge')openArt(v);

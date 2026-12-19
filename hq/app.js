@@ -1,3 +1,4 @@
+import {wrapped,lineupPage,museum} from './legacy.js';
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
 import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js';
 import {date,path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
@@ -25,7 +26,17 @@ async function copy(text){
 }
 async function shareLink(){
  const title=document.title,book=root.querySelector('[data-book]')?.dataset;
- const url=book?location.origin+path(['season',book.book,book.week,root.querySelector('[data-field=bookcoach]').value,book.mode].join('/')):location.href;
+ let url=book?location.origin+path(['season',book.book,book.week,root.querySelector('[data-field=bookcoach]').value,book.mode].join('/')):location.href;
+ const field=k=>root.querySelector('[data-field="'+k+'"]')?.value;
+ if(route==='lineup')url=location.origin+location.pathname+'#hq/'+(root.querySelector('[data-lineup]')?.dataset.lineup||['lineup',field('moveid'),field('moveweek')].join('/'))+(args[4]===1?'/1':'');
+ if(route==='wrapped')url=location.origin+location.pathname+'#hq/wrapped/'+field('rewind');
+ if(route==='compare'||route==='court')url=location.origin+location.pathname+'#hq/compare/'+[field('left'),field('right'),field('rivalyear')||0,args[3]||0].join('/');
+ if(route==='swap')url=location.origin+location.pathname+'#hq/swap/'+[field('left'),field('right'),args[2]==='perfect'?'perfect':'normal'].join('/');
+ if(privateDesk&&route!=='desk'){
+   const shareUrl=published+new URL(url).hash;
+   if(navigator.share){try{await navigator.share({title,url:shareUrl});return}catch(e){if(e.name==='AbortError')return}}
+   return copy(shareUrl);
+ }
  if(privateDesk){
    const box=root.cloneNode(true);
    box.querySelectorAll('nav,button,select,footer,.crest,.tools,details:not([open])').forEach(el=>el.remove());
@@ -38,7 +49,7 @@ async function makeCard(params){
  const {blob,lines}=await graphic(d,params);
  if(!blob)return toast('Card could not be created');
  photo={url:URL.createObjectURL(blob),file:new File([blob],'Pregame-'+params[0]+'.png',{type:'image/png'})};
- dialog(`<h2>Group chat card</h2><img style="width:100%;margin:12px 0" src="${photo.url}" alt="${esc(lines.join('. '))}"><div class="actions"><a class="btn" href="${photo.url}" download="${photo.file.name}">Save PNG</a>${navigator.canShare?.({files:[photo.file]})?button('sendcard','Share image','primary'):''}</div>`)
+ dialog(`<h2>Group chat card</h2><img style="display:block;width:100%;max-height:66dvh;object-fit:contain;margin:12px 0" src="${photo.url}" alt="${esc(lines.join('. '))}"><div class="actions"><a class="btn" href="${photo.url}" download="${photo.file.name}">Save PNG</a>${navigator.canShare?.({files:[photo.file]})?button('sendcard','Share image','primary'):''}</div>`)
 }
 function more(){
  const tool=(key,label)=>link(key,label,'btn');
@@ -46,9 +57,9 @@ function more(){
  return intro('Avengers Pregame','League menu')+'<div class="stack">'+(privateDesk?link('desk',icon('bot')+' Commissioner desk','btn primary'):'')+
  cards([
    group('Game day',[tool('playoffs','Playoff bracket'),...(d.weeks.length>=12?[tool('simulator','What If? Simulator')]:[]),legacy('league-schedule','Game Center'),legacy('player-watch','Player Watch'),legacy('nfl','NFL scores'),tool('predictions','My playoff picks')]),
-   group('Coaches & stats',[tool('compare','Coach vs. Coach'),tool('court','Season series & all-play'),tool('swap','Schedule Swap'),tool('power','Power rankings'),tool('leaders','Coach rankings'),legacy('accuracy','Lineup efficiency')]),
+   group('Coaches & stats',[tool('compare','Coach vs. Coach'),tool('lineup','Replay a lineup'),tool('swap','Schedule Swap'),tool('power','Power rankings'),tool('leaders','Coach rankings'),legacy('accuracy','Lineup efficiency')]),
    group('Competitions',[legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),legacy('standings','Division standings'),legacy('draft-boards','Draft boards'),'<a class="btn" href="'+base+'commissioner-dues.html">League dues</a>']),
-   group('League history',[tool('awards','Trophy room'),legacy('records','Record book'),tool('film','Season rewind'),tool('rack','Bugle covers'),legacy('rivalries','Rivalry stories'),tool('lab','More analytics')])
+   group('League history',[tool('awards','Trophy room'),legacy('records','Record book'),tool('wrapped','My season rewind'),tool('film','League film'),tool('rack','Bugle covers'),legacy('rivalries','Rivalry stories'),tool('lab','More analytics')])
  ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Classic HQ & alerts'))+'</div>';
 }
 function parse(){
@@ -62,7 +73,7 @@ function display(){
  const all=n=>valid(n,0);
  if(d.opening){
    if(route==='season')return seasonPage(d,a||d.books[0].year,b,all(c),f);
-   return intro('Avengers Pregame',cfg.year+' season')+panel('League history','<p>Current results are awaiting verification. The previous seasons are available below.</p>'+tools(...d.books.map(b=>link('season/'+b.year,b.year+' season book','btn primary')),legacy('home','Classic HQ'),'<a class="btn" href="">Refresh</a>'));
+   return intro('Avengers Pregame',cfg.year+' season')+panel('Season archive','<p>Waiting for verified results from the new season. Browse the completed seasons below.</p>'+tools(...d.books.map(b=>link('season/'+b.year,b.year+' season book','btn primary')),legacy('home','Classic HQ'),'<a class="btn" href="">Refresh</a>'));
  }
  switch(route){
   case 'home':return home(d);
@@ -73,20 +84,23 @@ function display(){
   case 'power':return power(d,week(a));
   case 'coaches':return directory(d);
   case 'coach':return coachProfile(d,valid(a,d.me||1));
-  case 'compare':return compare(d,valid(a,d.me||1),valid(b,8));
-  case 'leaders':return leaderboard(d,Number.isInteger(a)&&a>=0&&a<=9?a:0);
+  case 'lineup':return lineupPage(d,valid(a,d.me||1),b,c,f,args[4]);
+  case 'wrapped':return wrapped(d,valid(a,d.me||1));
+  case 'compare':case 'court':return compare(d,valid(a,d.me||1),valid(b,8),c,f);
+  case 'leaders':return leaderboard(d,Number.isInteger(a)&&a>=0&&a<=13?a:0);
   case 'swap':return multiverse(d,x,z,c==='perfect'?'perfect':'normal');
-  case 'court':return court(d,valid(a,d.me||1),valid(b,8));
+  
   case 'rivals':return rivals(d,x,z);
   case 'shame':return shame(d);
-  case 'awards':return awards(d);
+  case 'awards':return museum(d);
   case 'dynasty':return dynasty(d);
   case 'draft':return draft(d,all(a),b,c);
   case 'trades':return trades(d);
   case 'season':return seasonPage(d,a,b,c===undefined?d.me:all(c),f);
   case 'news':
     if(a&&d.weeks[a-1]&&!issues(d).some(x=>x.w===a))return seasonPage(d,d.year,a,all(b),0);
-    return news(d,a,all(b),c);
+    const leaf=!a&&read('last-leaf',null);
+    return news(d,a||leaf?.w,all(b),c||leaf?.n);
   case 'rack':return rack(d,a,all(b),c);
   case 'film':return film(d,Number.isInteger(a)&&a>0?a:1);
   case 'predictions':return predictions(d);
@@ -109,6 +123,15 @@ function draw(focus=false){
  const expanded=focus?[]:[...root.querySelectorAll('details[open] summary')].map(el=>el.innerText);
  try{
    root.innerHTML=display()+(d.opening?'':foot(d));navigation(route);if(route==='news')fitStrip();
+   if(route==='news'&&root.querySelector('.ink[data-n]')){const {w,n}=root.querySelector('.ink').dataset;save('last-leaf',{w:+w,n:+n})}
+   if(['compare','court','coach','awards','wrapped','lineup','swap'].includes(route)){
+     const back=document.createElement('div');back.className='trail';
+     back.innerHTML=link('home','League HQ')+link('more','League menu');
+     const origin=read('last-leaf',null);
+     const story=origin&&issues(d).flatMap(b=>b.pages).find(p=>p.n===origin.n);
+     if(story)back.innerHTML+='<a href="'+esc(base+story.url)+'">Return to story #'+origin.n+'</a>';
+     root.prepend(back);
+   }
    root.querySelectorAll('details summary').forEach(n=>{if(expanded.includes(n.innerText))n.parentElement.open=true});
    document.title=(root.querySelector('h1')?.textContent||'League HQ')+' · Avengers Pregame';
    if(route==='news'&&root.querySelector('.ink-copy h2'))document.title='Week '+root.querySelector('.ink').dataset.w+' · '+root.querySelector('.ink-copy h2').textContent+' · The Pregame Bugle';
@@ -122,7 +145,7 @@ function draw(focus=false){
  }catch(e){console.error(e);root.innerHTML=panel('Section unavailable','Unable to verify the information here. '+link('home','Return to HQ','text-link'))+foot(d)}
 }
 async function loadSection(){
- if(route==='simulator'){if(!d.busy.simulator){d.busy.simulator=true;try{await loadSimSchedule(d)}finally{delete d.busy.simulator;if(route==='simulator'&&!root.contains(document.activeElement?.closest('[data-sim-score]')||null))draw()}}return;}
+ if(route==='simulator'){if(d.weeks.length>=14)return;if(!d.busy.simulator){d.busy.simulator=true;try{await loadSimSchedule(d)}finally{delete d.busy.simulator;if(route==='simulator'&&!root.contains(document.activeElement?.closest('[data-sim-score]')||null))draw()}}return;}
  if(!['draft','trades'].includes(route))return;
  const page=route;
  if(d.busy[page])return;
@@ -136,12 +159,16 @@ async function loadSection(){
  finally{delete d.busy[page];if(page===route)draw()}
 }
 function move(page,focus=false,stayOpen=false){
- if(stayOpen){history.replaceState({},'',path(page));parse();draw();return}
- history.pushState({},'',path(page));changeRoute(focus);
+ remember();
+ if(stayOpen){history.replaceState({},'',path(page));historyUrl=location.href;parse();draw();return}
+ history.pushState({},'',path(page));historyUrl=location.href;changeRoute(focus);
 }
 function changeRoute(focus=true){
  if(!d)return;
  if(modal.open)modal.close();parse();
+ if(new URLSearchParams(location.search).get('from')==='flash-heroes'&&d.year===2026){
+   save('last-leaf',{w:13,n:35});history.replaceState(history.state,'',location.pathname+location.hash);historyUrl=location.href;
+ }
  if(route!=='film'){d.playing=false;clearTimeout(playTimer)}
  if(spoken){window.speechSynthesis.cancel();spoken=false}
  draw(focus);if(!d.opening)loadSection();
@@ -176,6 +203,14 @@ document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault(
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
  if(!k)return;
+ if(k==='rewind')return move('wrapped/'+n);
+ if(k==='rivalyear')return move('compare/'+get('left')+'/'+get('right')+'/'+n);
+ if(['moveid','moveweek','movein','moveout'].includes(k)){
+   const url=['lineup',get('moveid'),get('moveweek')];
+   if(k==='movein'||k==='moveout')url.push(get('moveout'));
+   if(k==='movein')url.push(n);
+   return move(url.join('/'));
+ }
  if(k==='bookyear'||k==='bookcoach'){
    const book=root.querySelector('[data-book]').dataset;
    move(['season',k==='bookyear'?n:book.book,k==='bookyear'?0:book.week,get('bookcoach'),book.mode].join('/'));return;
@@ -184,7 +219,7 @@ document.addEventListener('change',ev=>{
  else if(k==='left'||k==='right'){
   let a=get('left'),b=get('right');
   if(a===b){const other=ids.find(i=>i!==n&&i===Number(el.querySelector('option[selected]')?.value))||ids.find(i=>i!==n);if(k==='left')b=other;else a=other}
-  move(route+'/'+a+'/'+b+(args[2]==='perfect'?'/perfect':''));
+  move(route+'/'+a+'/'+b+(args[2]==='perfect'?'/perfect':get('rivalyear')?'/'+get('rivalyear'):''));
  }else if(k==='edition'&&route==='news')move(route+'/'+root.querySelector('.ink').dataset.w+'/'+n+'/'+root.querySelector('.ink').dataset.n);
  else if(k==='period'||k==='edition')move(route+'/'+get('period')+'/'+get('edition'));
  else if(k==='metric')move('leaders/'+n);
@@ -210,7 +245,7 @@ document.addEventListener('click',async ev=>{
   const voice=new SpeechSynthesisUtterance(c.title+'. '+c.copy);voice.onerror=()=>toast('Narration is unavailable on this device.');window.speechSynthesis.speak(voice)
  }
  else if(op==='award'){
-  const t=trophies(d).find(t=>t[0]===+a&&t[1]===decodeURIComponent(b));
+  const t=trophies(d).find(t=>t[0]===+a&&t[1]===decodeURIComponent(b)&&t[3]===(+params[2]||d.year));
   if(t)dialog(awardDetail(t,d.year))
  }
  else if(op==='predict'){
@@ -237,19 +272,38 @@ document.addEventListener('click',ev=>{
    move(url.hash.slice(4),anchor.classList.contains('sb-moment')||!!anchor.closest('footer,#dock,#desktop'));
    const equivalent=idx>=0?root.querySelectorAll('a.sb-row')[idx]:root.querySelector('a[href="'+CSS.escape(anchor.getAttribute('href'))+'"]');
    if(equivalent&&!anchor.classList.contains('sb-moment'))equivalent.focus({preventScroll:true});
+ }else if(url.hash.startsWith('#hq/compare/')&&anchor.closest('.duel-plot')){
+   ev.preventDefault();move(url.hash.slice(4));
+   root.querySelector('.duel-focus')?.scrollIntoView({block:'nearest'});
  }else if(url.hash===location.hash){
    ev.preventDefault();if(modal.open)modal.close();viewport.scrollTo(0,0);root.focus({preventScroll:true});
  }
 });
-window.addEventListener('hashchange',()=>changeRoute());
+// This app scrolls a contained viewport. Remember that position per history entry.
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+let historyUrl=location.href;
+function remember(){
+ if(historyUrl!==location.href&&route!=='simulator'||!d)return;
+ const old=history.state||{};
+ if(old.top!==viewport.scrollTop)history.replaceState({...old,top:viewport.scrollTop},'');
+}
+let remembered;
+viewport.addEventListener('scroll',()=>{clearTimeout(remembered);remembered=setTimeout(remember,140)},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('a[href]'))remember()},true);
+window.addEventListener('pagehide',remember);
+function restore(){
+ const top=history.state?.top;
+ if(Number.isFinite(top))viewport.scrollTop=top;
+}
+window.addEventListener('hashchange',()=>{historyUrl=location.href;changeRoute();restore()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)tick()});
 async function boot(){
  try{
   // Public HQ has no private commissioner desk.
   d=await init();d.me=valid(read('mine',0),0);d.busy={};d.problem={};
   d.logos=coaches.map(c=>c?.[4]);d.teams=standings(d.weeks);d.seeds=seed(d.teams);refreshModel();
-  profile();changeRoute();tick();timer=setInterval(()=>tick(),45000);
-  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=204',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
+  profile();changeRoute();restore();tick();timer=setInterval(()=>tick(),45000);
+  if(!privateDesk&&'serviceWorker' in navigator)navigator.serviceWorker.register(new URL('service-worker.js?v=212',document.baseURI),{updateViaCache:'none'}).catch(()=>{});
  }catch(error){
   console.error(error);
   const historyOnly=await archiveOnly().catch(()=>null);

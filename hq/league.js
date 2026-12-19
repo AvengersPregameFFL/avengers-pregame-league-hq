@@ -20,6 +20,13 @@ export function assemble(snap,opt,history,config){
  check(String(snap.league.league_id)===config.leagueId&&+snap.league.season===config.year&&
    opt.league_id===config.leagueId&&history.season===config.year,'Season or league ID mismatch');
  check(snap.rosters.length===8&&config.franchises===8&&config.playoffTeams===5&&config.playoffStartWeek===15,'League format changed');
+ check(new Set(snap.rosters.map(t=>t.roster_id)).size===8&&ids.every(id=>snap.rosters.some(t=>t.roster_id===id)), 'Duplicate or missing franchise');
+ const scoring=snap.league.scoring_settings;
+ check(scoring?.pass_td===config.passingTouchdownPoints&&scoring?.rec===config.receptionPoints&&snap.league.roster_positions.filter(v=>v==='FLEX').length===2,'Unverified scoring settings');
+ for(const id of ids){
+  const h=history.coaches[name(id)],rid='AP-'+String(id).padStart(2,'0');
+  check(h&&(!h.franchise_id||h.franchise_id===rid)&&new Set(h.weeks.map(g=>g.week)).size===h.weeks.length,'Invalid franchise history');
+ }
  const count=Math.min(history.through_week,14,...snap.rosters.map(t=>t.settings.wins+t.settings.losses+t.settings.ties));
  check(Number.isInteger(count)&&count>0,'No finalized results yet');
  let weeks=[],notes=[];
@@ -32,7 +39,7 @@ export function assemble(snap,opt,history,config){
      const others=list.filter(t=>t.matchup_id===team.matchup_id&&t.roster_id!==id);
      check(others.length===1,'Unpaired score W'+w);
      const score=cents(team.points),opp=others[0].roster_id,against=cents(others[0].points);
-     const row=opt.rows.find(t=>t.week===w&&t.roster_id===id);
+     const matches=opt.rows.filter(t=>t.week===w&&t.roster_id===id),row=matches.length===1?matches[0]:null;
      const best=row&&cents(row.actual)===score&&Number.isFinite(row.optimal)&&cents(row.optimal)>=score?cents(row.optimal):null;
      const past=history.coaches[name(id)]?.weeks.find(x=>x.week===w);
      check(past&&cents(past.points)===score&&cents(past.opponent_points)===against,'Coach archive differs in W'+w+' for '+name(id));
@@ -44,7 +51,7 @@ export function assemble(snap,opt,history,config){
  for(const id of ids){
    const r=snap.rosters.find(x=>x.roster_id===id).settings;
    if(r.wins+r.losses+r.ties===count){
-     check(sum(weeks.map(w=>w[id].score))===100*r.fpts+r.fpts_decimal&&weeks.filter(w=>w[id].diff>0).length===r.wins,'Standings reconciliation failed for '+name(id));
+     check(sum(weeks.map(w=>w[id].score))===100*r.fpts+r.fpts_decimal&&weeks.filter(w=>w[id].diff>0).length===r.wins&&weeks.filter(w=>w[id].diff===0).length===r.ties,'Standings reconciliation failed for '+name(id));
    }
  }
  return {weeks,notes,updated:snap.updated_at,year:config.year};
@@ -108,7 +115,7 @@ export function bestLineup(team,players){
  for(const id of new Set(team.players)){
   const pos=players[id]?.position||(/^[A-Z]{2,3}$/.test(id)?'DEF':null);
   const points=cents(team.players_points?.[id]??0);
-  if(!pos&&points)return null;
+  if((!pos&&points)||!Number.isFinite(points))return null;
   if(pos) pool.push({id,pos,points});
  }
  pool.sort((a,b)=>b.points-a.points||Number(team.starters.includes(b.id))-Number(team.starters.includes(a.id)));
@@ -250,14 +257,15 @@ export function titleWinner(games){
 }
 export function archivedWeeks(book,history){
  if(book?.year!==history.season||book.games?.length!==history.through_week)throw Error('Season book does not match');
+ if(book.franchises&&!ids.every(id=>book.franchises[id]?.id==='AP-'+String(id).padStart(2,'0')&&book.franchises[id].coach===name(id)))throw Error('Franchise mismatch');
  return book.games.map((matches,i)=>{
    const week=[null];
    const put=(coach,opponent,score,against)=>{
      const id=ids.find(x=>name(x)===coach),opp=ids.find(x=>name(x)===opponent);
      const result=history.coaches[coach]?.weeks?.[i];
-     if(!id||!opp||id===opp||week[id]||!Number.isInteger(score)||!Number.isInteger(against)||
+     if(!id||!opp||id===opp||week[id]||result?.week!==i+1||!Number.isInteger(score)||!Number.isInteger(against)||
        cents(result?.points)!==score||cents(result?.opponent_points)!==against)throw Error('Unverified season game');
-     week[id]={id,opp,score,against,diff:score-against,w:i+1,best:null};
+     week[id]={id,opp,score,against,diff:score-against,w:i+1,best:book.optimal?.[i]?.[id-1]??null,bench:book.bench?.[i]?.[id-1]};
    };
    for(const [a,b,x,y] of matches){put(a,b,x,y);put(b,a,y,x)}
    if(!ids.every(id=>week[id]))throw Error('Missing matchup');

@@ -1,3 +1,4 @@
+import {weekly} from './legacy.js';
 import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
 import {portrait} from './coaches.js';
 import {homeComic} from './comic.js';
@@ -31,7 +32,7 @@ function scoreCard(d,pair){
  return `<section class="hero" style="--a:${color(x)};--b:${color(y)}"><div class="ribbon"><b>${d.year} ${pair.title?'Playoffs':'Season'} · Week ${d.week}</b></div>
  <h2 class="round-title">${label}</h2><div class="match">${side(a)}<div class="vs">VS</div>${side(b)}</div>
  <div class="herofoot"><div class="line"><span>${name(x)} ${pc(p)}</span><span class="tiny">${winner?'Final':'Win estimate'}</span><span>${pc(1-p)} ${name(y)}</span></div>
- <div class="meter"><i style="width:${p*100}%"></i><b></b></div><p>${line}</p><div class="actions">${link('court/'+x+'/'+y,icon('coaches')+' Season series','btn primary')}${link('playoffs',icon('cup')+' Bracket','btn soft')}</div></div></section>`;
+ <div class="meter"><i style="width:${p*100}%"></i><b></b></div><p>${line}</p><div class="actions">${link('compare/'+x+'/'+y,icon('coaches')+' Season series','btn primary')}${link('playoffs',icon('cup')+' Bracket','btn soft')}</div></div></section>`;
 }
 export function cover(d){return homeComic(d);}
 export function update(d){
@@ -62,21 +63,25 @@ function marquee(d,pair){
  const note=winner?name(winner)+' wins'+(label==='Championship'?' the title':'')+'.':
  label==='Wild Card'?'Winner faces #1 '+name(d.seeds[0])+' in the semifinals.':label==='Semifinal'?'Winner advances to the championship.':
  label==='Championship'?'Winner takes the league title.':a.points===b.points?'Tied on points.':name(a.points>b.points?x:y)+' leads by '+pts(Math.abs(cents(a.points)-cents(b.points)))+'.';
- const series=meetings.length?('Season series · '+(wins===loss?'Tied ':name(wins>loss?x:y)+' ')+Math.max(wins,loss)+'–'+Math.min(wins,loss)):'First meeting';
+ const series=meetings.length?('Series · '+(wins===loss?'Tied ':name(wins>loss?x:y)+' ')+Math.max(wins,loss)+'–'+Math.min(wins,loss)):'First meeting';
  return `<section class="arena" style="--a:${color(x)};--b:${color(y)}">
  <header><span class="arena-week">Week ${d.week}</span><h1>${label}</h1>${link('playoffs',icon('cup')+' Bracket','arena-bracket')}</header>
  <div class="arena-match">${side(a,0)}<span class="arena-vs">VS</span>${side(b,1)}</div>
  <div class="arena-info">
  ${winner?'':`<div class="line"><strong>${name(x)} ${pc(p)}</strong><span>Win estimate</span><strong>${pc(1-p)} ${name(y)}</strong></div><div class="meter"><i style="width:${100*p}%"></i><b></b></div>`}
- <p>${note}</p><div class="actions">${link('live/'+pair.key,icon('live')+' View matchup','btn primary')}${link('court/'+x+'/'+y,series,'btn soft')}</div></div></section>`;
+ <p>${note}</p><div class="actions">${link('live/'+pair.key,icon('live')+' View matchup','btn primary')}${link('compare/'+x+'/'+y,series,'btn soft')}</div></div></section>`;
 }
 function titleCard(d,id){
  return `<section class="champion"><div>${portrait(d,id,true)}</div><div><div class="eyebrow">${icon('cup')} ${d.year} champion</div><h1>${name(id)}</h1><h2>${team(id)}</h2>
- <div class="actions">${link('playoffs','Final bracket','btn primary')}${link('coach/'+id,'Trophy cabinet','btn')}</div></div></section>`;
+ <div class="actions">${link('playoffs','Final bracket','btn primary')}${link('awards','Trophy room','btn')+link('wrapped/'+id,'Season rewind','btn')}</div></div></section>`;
 }
 function standingsCard(d){
- const rows=d.teams.map((t,i)=>rank(t.id,i+1,short(t.id),rec(t.record),d.me)).join('');
- return panel('',sec('Standings',link('season','By week','text-link'))+'<div class="tiny">Regular season · W1–'+d.weeks.length+'</div>'+rows,'hq-standings');
+ const rows=d.teams.map((t,i)=>rank(t.id,i+1,short(t.id)+' · '+t.streak,rec(t.record),d.me)).join('');
+ const divisions=['Heroes','Villains'].map(key=>{
+  const list=d.teams.filter(t=>div(t.id)===key);
+  return '<div><h3>'+key+'</h3>'+list.map(t=>link('coach/'+t.id,'<span>'+name(t.id)+'</span><b>'+rec(t.record)+'</b>','line sep play-link')).join('')+'</div>';
+ }).join('');
+ return panel('',sec('Standings',link('season','By week','text-link'))+'<div class="tiny">Regular season · W1–'+d.weeks.length+'</div>'+rows+details('Division standings','<div class="two">'+divisions+'</div>'),'hq-standings');
 }
 function postseason(d){
  if(d.weeks.length!==14)return '';
@@ -94,10 +99,11 @@ function contestCard(d){
    (picks.length?legacy('pickem',`<span>Pick’em · W${picks[0].week}</span><b>${picks.filter(p=>p.total===picks[0].total).map(p=>esc(p.coach)).join(' / ')} · ${picks[0].total}</b>`,'line sep'):'')+
    legacy('survivor','<span>Survivor</span><b>'+esc(champ?.season===d.year?champ.manager:'In progress')+'</b>','line sep'));
 }
+
 function quickLinks(d){
  const tools=[
    ...(d.weeks.length>=12?[['simulator','cup','What If?']]:[]),
-   ['compare','coaches','Coach vs. Coach'],['swap','swap','Schedule Swap'],['season','season','Season book']
+   ['compare','coaches','Coach vs. Coach'],[d.me?'wrapped/'+d.me:'film','film','Season rewind'],['awards','cup','Trophies']
  ];
  return '<nav class="action-row" aria-label="League shortcuts">'+tools.map(([route,key,title])=>link(route,icon(key)+'<span>'+title+'</span>')).join('')+'</nav>';
 }
@@ -107,7 +113,7 @@ export function home(d){
  const comic=cover(d);
  const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,rec(mine.all)+' all-play')}`,'panel accent'):'';
  const byes=d.week===15&&d.weeks.length===14&&!winner;
- const phase=winner?'Season complete':d.week>=15?'Playoffs':'Regular season';
+ const phase=winner?'Season complete':d.week===17?'Championship':d.week>=15?'Playoffs':d.weeks.length>=12?'Playoff race':'Regular season';
  const additional=(winner?[]:games.slice(1)).map(g=>strip(d,g));
  if(byes)additional.push(link('playoffs','<span class="tiny">First-round byes</span><strong>'+d.seeds.slice(0,3).map(name).join(' · ')+'</strong>','game bye-card'));
  return `<div class="new-home">
@@ -115,7 +121,7 @@ export function home(d){
  ${d.weeks.length>=12&&d.weeks.length<14?simulatorBanner(d):''}
  ${news&&!winner?'<div class="flash">'+news+'</div>':''}
  <div class="hq-feature"><div class="stack">${feature}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
- <div class="hq-below"><div class="stack">${card}${comic?standingsCard(d):records(d)}</div>
+ ${weekly(d)}<div class="hq-below"><div class="stack">${card}${comic?standingsCard(d):records(d)}</div>
  <div class="stack">${postseason(d)}${contestCard(d)}${comic?records(d):''}</div></div>
  ${privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):''}</div>`;
 }

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import re
-from season_config import SEASON, LEAGUE_ID
+from season_config import SEASON, LEAGUE_ID, franchise_map
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -41,6 +41,30 @@ def build_book(final=None):
         if len(pairs) != 4:
             raise ValueError("Expected four games per week")
         games.append(pairs)
+    identities = franchise_map()
+    for rid, coach in names.items():
+        if identities[str(rid)]['coach'] != coach:
+            raise ValueError("The franchise mapping changed")
+    bench, optimal = [], []
+    try:
+        opt = read("optimal-lineups.json")
+    except (ValueError,FileNotFoundError):
+        opt = {}
+    eligible = opt.get('rows',[]) if str(opt.get('league_id')) == LEAGUE_ID else []
+    for w in range(1,stop+1):
+        entries = {g['roster_id']:g for g in snap['matchups'][str(w)]}
+        totals, best = [], []
+        for rid in range(1,9):
+            g = entries[rid]
+            points = g.get('players_points')
+            totals.append(sum(round(100*v) for pid,v in points.items() if pid not in g['starters'])
+                          if points and g.get('starters') else None)
+            rows = [t for t in eligible if t.get('week')==w and t.get('roster_id')==rid
+                    and t.get('actual')==g['points'] and isinstance(t.get('optimal'),(int,float))
+                    and t['optimal']>=g['points']]
+            best.append(round(100*rows[0]['optimal']) if len(rows)==1 else None)
+        bench.append(totals)
+        optimal.append(best)
     issue = read("hq-issue.json")
     stories = []
     # The Pages build also reads this published list. Include the latest article
@@ -75,12 +99,20 @@ def build_book(final=None):
         champion = names[final["champion_roster_id"]]
         for game in final["winners_bracket"]:
             if game.get("w") and game.get("l") and (game["r"] in (1,2) or game.get("p")==1):
+                if game["w"] == game["l"] or {game["w"],game["l"]} != {game.get("t1"),game.get("t2")}:
+                    raise ValueError("Unpaired playoff result")
                 postseason.append([game["r"],names[game["w"]],names[game["l"]]])
         if (sorted(g[0] for g in postseason) != [1,2,2,3]
                 or [g[1] for g in postseason if g[0]==3] != [champion]
                 or set(g[1] for g in postseason if g[0]==2) != set(next(g for g in postseason if g[0]==3)[1:])):
             raise ValueError("Unconfirmed title")
+        semis=[v for g in postseason if g[0]==2 for v in g[1:]]
+        wild=next(g for g in postseason if g[0]==1)
+        if len(set(semis))!=4 or wild[1] not in semis or wild[2] in semis:
+            raise ValueError('Impossible playoff progression')
     return dict(year=year,games=games,champion=champion,postseason=postseason,stories=stories,
+                franchises=identities, bench=bench, optimal=optimal, format=SEASON,
+                scoring=snap["league"]["scoring_settings"],slots=snap["league"]["roster_positions"],
                 survivor=survivor.get("manager") if survivor.get("season")==year else None)
 
 def save_book(final=None):
@@ -90,8 +122,17 @@ def save_book(final=None):
     if (output / "final-results.json").exists() and not final:
         final = json.loads((output / "final-results.json").read_text())
     content = build_book(final)
-    if target.exists() and json.loads(target.read_text()).get("champion"):
+    prior=json.loads(target.read_text()) if target.exists() else {}
+    if prior.get("champion"):
         raise ValueError("This season has already been sealed")
+    if prior.get("year",content["year"])!=content["year"] or len(prior.get('games',[]))>len(content['games']):
+        raise ValueError("Refusing to overwrite a different or longer book")
+    saved={s["n"]:s for s in prior.get('stories',[])}
+    for story in content["stories"]:
+        if story["n"] in saved and saved[story["n"]]["url"]!=story["url"]:
+            raise ValueError('Story numbers cannot be reassigned')
+        saved[story["n"]]=story
+    content['stories']=list(saved.values())
     tmp = target.with_suffix(".tmp")
     tmp.write_text(json.dumps(content,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     tmp.replace(target)

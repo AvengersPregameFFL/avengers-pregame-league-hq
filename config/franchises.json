@@ -1,0 +1,50 @@
+{
+  "1": {
+    "id": "AP-01",
+    "coach": "DK",
+    "team": "Juggernauts Jumbo Package",
+    "division": "Villains"
+  },
+  "2": {
+    "id": "AP-02",
+    "coach": "Mike",
+    "team": "InfinityBrocklet",
+    "division": "Villains"
+  },
+  "3": {
+    "id": "AP-03",
+    "coach": "Travis",
+    "team": "Fantastic Four Skin",
+    "division": "Heroes"
+  },
+  "4": {
+    "id": "AP-04",
+    "coach": "Aaron",
+    "team": "Jerry’s Justice League",
+    "division": "Heroes"
+  },
+  "5": {
+    "id": "AP-05",
+    "coach": "Alyssa",
+    "team": "Wanda WacksEmOff",
+    "division": "Heroes"
+  },
+  "6": {
+    "id": "AP-06",
+    "coach": "Hunter",
+    "team": "Hurts Venom Inside Her",
+    "division": "Villains"
+  },
+  "7": {
+    "id": "AP-07",
+    "coach": "Jake",
+    "team": "Loki Down Bad",
+    "division": "Villains"
+  },
+  "8": {
+    "id": "AP-08",
+    "coach": "Nick",
+    "team": "Flash 23 Blast",
+    "division": "Heroes"
+  }
+}

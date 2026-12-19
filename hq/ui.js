@@ -1,3 +1,4 @@
+import {cabinet} from './history.js';
 import {titleWinner,coaches,name,ids,pts,rec} from './league.js';
 import {base,privateDesk,published} from './data.js';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,7 +32,7 @@ export const tile=(route,key,title,sub)=>link(route,icon(key)+`<strong>${title}<
 export const panel=(title,html,cls='')=>`<section class="panel ${cls}">${title?'<h2>'+title+'</h2>':''}${html}</section>`;
 export const sec=(title,right='')=>`<div class="line sectionhead"><h2>${title}</h2>${right}</div>`;
 export const intro=(eyebrow,title,sub='',action='')=>`<div class="intro"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${sub?'<p class="muted">'+sub+'</p>':''}</div>${action}</div>`;
-export const share=()=>button('share',icon('share')+(privateDesk?' Copy summary':' Share'),'btn');
+export const share=()=>button('share',icon('share')+' Share','btn');
 export const cards=(list,cls='shelf')=>`<div class="${cls}">${list.join('')}</div>`;
 export const row=(label,value)=>`<div class="line sep"><span>${label}</span><strong>${value}</strong></div>`;
 export const details=(title,html,open=false)=>`<details ${open?'open':''}><summary>${title}</summary>${html}</details>`;
@@ -44,17 +45,15 @@ export const rank=(id,idx,sub,value,me)=>link('coach/'+id,`<span class="muted">$
 export const heroStat=(label,value,note='')=>`<div class="pair"><span class="tiny">${label}</span><b class="score">${value}</b><small>${note}</small></div>`;
 export const game=(g)=>`<span>${name(g.id)} <b>${pts(g.score)}</b> · ${name(g.opp)} <b>${pts(g.against)}</b></span>`;
 export const badge=(s)=>'<span class="tag">'+s+'</span>';
-export const trophies=(d)=>[
- ...d.weeks.length===14?[1,2].map(i=>{const t=d.teams.find(t=>div(t.id)===(i===1?'Heroes':'Villains'));return [t.id,div(t.id)+' division',rec(t.record)+' · '+pts(t.pf)+' points for'] }):[],
- ...d.contests.survivor_champion?.season===d.year&&d.contests.survivor_champion?.manager?[ [ids.find(i=>name(i)===d.contests.survivor_champion.manager),'Weapon X','Survivor champion'] ]:[],
- ...titleWinner(d.official)?[[titleWinner(d.official),'League champion','Championship final']]:[]
-].filter(x=>ids.includes(x[0]));
-export const award=(t)=>button('award/'+t[0]+'/'+encodeURIComponent(t[1]),icon('cup')+`<strong>${t[1]}</strong><span>${name(t[0])} · ${dYear()}</span>`,'tile cup');
-export const awardDetail=(t,year)=>`<div class="stack">${crest(t[0],'lg')}<h2>${t[1]} · ${year}</h2><h3>${team(t[0])}</h3><p>${t[2]}</p>${link('coach/'+t[0],'Open '+name(t[0])+'’s franchise','btn primary')}</div>`;
+export const trophies=cabinet;
+const pins={crown:'M3 6l5 5 4-8 4 8 5-5-2 12H5z M6 21h12',claw:'M3 21L9 3M8 21l6-18M13 21l6-18',Heroes:'M12 2l3 7h7l-5.5 4.7 2.1 7.3-6.6-4-6.6 4 2.1-7.3L2 9h7Z',Villains:'M2 4l6 3 4 8 4-8 6-3-10 17Z',planet:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M4 13C-8 28 31 2 20 7',portal:'M12 2a10 10 0 1 0 10 10A8 8 0 1 0 12 20a6 6 0 1 0-6-6 4 4 0 1 0 4-4',shield:'M12 2l9 4v6q-2 7-9 10-7-3-9-10V6Z M12 6v11'};
+const emblem=t=>'<span class="medallion '+(t[5]||'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(pins[t[5]]||art.cup)+'"/></svg></span>';
+export const award=t=>button('award/'+t[0]+'/'+encodeURIComponent(t[1])+'/'+(t[3]||dYear()),emblem(t)+'<strong>'+esc(t[1])+'</strong><span>'+name(t[0])+' · '+(t[3]||dYear())+'</span>','tile cup');
+export const awardDetail=(t,year)=>'<div class="stack honor">'+emblem(t)+'<h2>'+esc(t[1])+' · '+(t[3]||year)+'</h2><h3>'+name(t[0])+' · '+team(t[0])+'</h3><p class="gold">'+esc(t[2])+'</p><p>'+esc(t[4])+'</p>'+link('coach/'+t[0],'Open '+name(t[0])+'’s franchise','btn primary')+'</div>';
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
  const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['season','Season'],['news','Bugle'],['more','More']];
- const section=({lab:'more',rack:'news',season:'season',playoffs:'live',simulator:'live',power:'more',coach:'coaches',compare:'coaches',leaders:'coaches',court:'more',swap:'more',dynasty:'more',rivals:'more',draft:'more',trades:'more',shame:'more',film:'season',predictions:'news',desk:'more',awards:'more'})[route]||route;
+ const section=({lab:'more',rack:'news',season:'season',playoffs:'live',simulator:'live',power:'more',coach:'coaches',compare:'coaches',leaders:'coaches',court:'coaches',wrapped:'season',lineup:'live',swap:'more',dynasty:'more',rivals:'more',draft:'more',trades:'more',shame:'more',film:'season',predictions:'news',desk:'more',awards:'more'})[route]||route;
  const nav=items.map(([key,label])=>link(key,icon(key)+label,'nav-'+key).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
  for(const id of ['desktop','dock'])document.getElementById(id).innerHTML=nav;
  document.querySelector('.brand').href=path('home');

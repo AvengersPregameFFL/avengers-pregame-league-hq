@@ -1,3 +1,4 @@
+import {scheduleRows} from './history.js';
 import {name,ids,standings,rec,pts,cents,swap,seed,tally,cases,bestLineup,sum,mean,replayMove,courtCase} from './league.js';
 import {base,pickRows} from './data.js';
 import {portrait} from './coaches.js';
@@ -8,8 +9,9 @@ const byId=(teams,id)=>teams.find(t=>t.id===id);
 const tape=games=>'<div class="tape">'+games.map(g=>`<span class="${g.changed?'changed':''}"><small>W${g.w}</small>${g.diff>0?'W':g.diff<0?'L':'T'}</span>`).join('')+'</div>';
 export function hub(d){
  const items=[
-  tile('leaders','coaches','Coach rankings','Rank all eight coaches across ten stats.'),
+  tile('leaders','coaches','Coach rankings','Compare scoring, luck, lineup choices and form.'),
   tile('power','lab','Power rankings','Track form and schedule luck.'),
+  tile('lineup','live','One lineup change','Test a bench decision in any completed game.'),
   tile('swap','swap','Schedule Swap','Swap opponents or play perfect lineups.'),
   tile('draft','draft','Draft Autopsy','Compare each pick with the players still available.'),
   tile('trades','swap','Trade Autopsy','Check the points each side started.'),
@@ -20,7 +22,7 @@ export function hub(d){
 }
 export function power(d,w){
  const weeks=d.weeks.slice(0,w),list=order(standings(weeks)),prior=w>1?order(standings(weeks.slice(0,-1))):[];
- return intro('Weekly index','Power rankings','Open a team for its full report.',share())+`<div class="grid"><div class="stack">
+ return intro('Weekly index','Power rankings','An editorial formula. Open a team for its full report.',share())+`<div class="grid"><div class="stack">
  ${select('period','Through week',weeksList(d),w)}
  ${panel('',list.map((t,i)=>{const diff=prior.findIndex(x=>x.id===t.id)-i;return rank(t.id,i+1,(prior.length&&diff?plus(diff)+' places · ':'')+rec(t.record)+' · '+rec(t.all)+' all-play',t.power.toFixed(1),d.me)}).join(''))}
  ${panel('Inside the rankings','<p>45% all-play win share, 25% last three weeks’ all-play, 15% opponents’ all-play strength and 15% lineup efficiency. A tie earns half a win. An unverified efficiency value uses all-play instead.</p>'+table(['Coach','Last 3','Opp.','Lineup'],list.map(t=>[name(t.id),pc(t.recent),pc(t.strength),t.eff===null?'—':pc(t.eff)])))}</div>
@@ -28,8 +30,9 @@ export function power(d,w){
 }
 export const weeksList=d=>d.weeks.map((_,i)=>[i+1,'Week '+(i+1)]).reverse();
 export function multiverse(d,a,b,mode){
+ if(a===b)b=ids.find(i=>i!==a);
  const altered=mode==='perfect'?standings(d.weeks,true):standings(swap(d.weeks,a,b));
- const start=intro('Dr. Strange · TVA','Schedule Swap','Every matchup is replayed using the original weekly points.',share())+`<div class="pills">${link('swap/'+a+'/'+b,'Trade schedules',mode!=='perfect'?'on':'')}${link('swap/'+a+'/'+b+'/perfect','Perfect lineups',mode==='perfect'?'on':'')}</div>`;
+ const start=intro('What If? · Multiverse','Schedule Swap',mode==='perfect'?'All eight coaches start the optimal eligible lineup.':'Keep the points. Trade the opponents.',share())+`<div class="pills">${link('swap/'+a+'/'+b,'Trade schedules',mode!=='perfect'?'on':'')}${link('swap/'+a+'/'+b+'/perfect','Perfect lineups',mode==='perfect'?'on':'')}</div>`;
  if(!altered)return start+'<p>Waiting for eight verified optimal lineups for every week.</p>';
  const summary=id=>{
   const old=byId(d.teams,id),next=byId(altered,id),diff=next.wins-old.wins;
@@ -37,10 +40,12 @@ export function multiverse(d,a,b,mode){
  };
  const flips=id=>byId(altered,id).series.map((g,i)=>({...g,changed:Math.sign(g.diff)!==Math.sign(d.weeks[i][id].diff)}));
  const s=seed(altered);
+ const matrix=mode==='perfect'?'':panel(name(a)+' on every schedule','<p class="muted">Select an opponent list to replay it. A tie counts as half a win in the change column.</p><div class="swap-board">'+
+ scheduleRows(d,a).map(({other,results,change})=>link('swap/'+a+'/'+other,'<span class="row">'+crest(other)+name(other)+'</span><strong>'+rec(results)+'</strong><span class="'+(change>0?'gold':'muted')+'">'+(change?plus(change)+' W':'Even')+'</span>',other===b?'chosen':'')).join('')+'</div>');
  return `<div class="stack">${start}${tools(picker('left','First coach',a),picker('right','Second coach',b))}
  ${cards([summary(a),summary(b)])}
- ${panel('Alternate season','<p class="muted">'+(mode==='perfect'?'Every coach starts their highest-scoring legal lineup.':'Only opponents change. Head-to-head meetings stay intact.')+' Gold marks a changed result.</p>'+[a,b].map(i=>details(name(i)+' · '+rec(byId(altered,i).record),tape(flips(i))+table(['Week','Opponent','Points','Faced'],flips(i).map(g=>[g.w,name(g.opp),pts(g.score),pts(g.against)])),false)).join('')+tape(flips(a))+'<small>'+name(a)+' · Weeks 1–'+d.weeks.length+'</small><div class="actions">'+button('graphic/swap/'+a+'/'+b+'/'+mode,'Share scenario','primary')+'</div>')}
- ${panel('Replayed standings',table(['Coach','Actual','Replay','Seed'],altered.map(t=>[name(t.id),rec(byId(d.teams,t.id).record),rec(t.record),s.includes(t.id)?'#'+(s.indexOf(t.id)+1):'—'])))}</div>`;
+ ${panel('Alternate season','<p class="muted">'+(mode==='perfect'?'Each score uses the verified eligible optimum.':'Only opponents change. Head-to-head meetings stay intact.')+' Gold marks a changed result.</p>'+[a,b].map(i=>details(name(i)+' · '+rec(byId(altered,i).record),tape(flips(i))+table(['Week','Opponent','Points','Faced'],flips(i).map(g=>[g.w,name(g.opp),pts(g.score),pts(g.against)])),false)).join('')+tape(flips(a))+'<small>'+name(a)+' · Weeks 1–'+d.weeks.length+'</small><div class="actions">'+button('graphic/swap/'+a+'/'+b+'/'+mode,'Share scenario','primary')+'</div>')}
+ <div class="${matrix?'two':'stack'}">${matrix}${panel('Replayed standings',table(['Coach','Actual','Replay','Seed'],altered.map(t=>[name(t.id),rec(byId(d.teams,t.id).record),rec(t.record),s.includes(t.id)?'#'+(s.indexOf(t.id)+1):'—']))+tools(link('lineup/'+a,'Replay a lineup','btn'),link('simulator','Playoff simulator','btn')))}</div></div>`;
 }
 export function court(d,a=1,b=8){
  const c=courtCase(d,a,b);a=c.a;b=c.b;

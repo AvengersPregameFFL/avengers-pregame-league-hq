@@ -14,16 +14,43 @@ export async function json(url,timeout=10000){
  }finally{clearTimeout(timer)}
 }
 const local=key=>json('data/'+key+'.json');
+export function verifiedBracket(raw,prior=[]){
+ if(!Array.isArray(raw)||raw.length>5)return prior;
+ const keys=new Set(),participants=new Set();
+ for(const g of raw){
+   if(!g||![1,2,3].includes(g.r)||g.r===3&&![1,3].includes(g.p))return prior;
+   const key=g.r+'-'+(g.m??[g.t1,g.t2].join('-'));
+   if(keys.has(key))return prior;
+   keys.add(key);
+   const pair=[g.t1,g.t2];
+   for(const id of pair.filter(i=>i!=null)){
+     if(!ids.includes(id)||participants.has(g.r+'-'+id))return prior;
+     participants.add(g.r+'-'+id);
+   }
+   if(g.w!=null||g.l!=null){
+     if(!ids.includes(g.w)||!ids.includes(g.l)||g.w===g.l||!pair.includes(g.w)||!pair.includes(g.l))return prior;
+   }
+ }
+ for(const r of [1,2,3])if(raw.filter(g=>g.r===r).length>(r===1?1:2))return prior;
+ const wild=raw.find(g=>g.r===1),semis=raw.filter(g=>g.r===2),last=raw.find(g=>g.r===3&&g.p===1);
+ if(wild?.l&&semis.some(g=>[g.t1,g.t2].includes(wild.l)))return prior;
+ if(last?.w&&![last.t1,last.t2].every(i=>semis.some(g=>g.w===i)))return prior;
+ if(prior.filter(g=>g.w).length>raw.filter(g=>g.w).length)return prior;
+ return raw;
+}
 export async function init(){
  const keys=['standings-daily','optimal-lineups','coach-history','sleeper-rosters','league-contests','record-book','hq-issue','coach-seasons'];
- let files=await Promise.all(keys.map(local));
+ const fallback={1:{league_id:cfg.leagueId,rows:[]},4:{},5:{rows:[]},6:{archive:[],portraits:{}},7:{seasons:[]}};
+ let files=await Promise.all(keys.map((k,i)=>local(k).catch(e=>{if(i in fallback)return fallback[i];throw e})));
  if(privateDesk){
    try{
      const synced=await Promise.all(keys.map((key,i)=>json(published+'data/'+key+'.json',2400).catch(err=>{if(key==='hq-issue')return files[i];throw err})));
-     if(Date.parse(synced[0].updated_at)>=Date.parse(files[0].updated_at)){assemble(...synced.slice(0,3),cfg);synced[6]={...files[6],...synced[6],portraits:synced[6].portraits||files[6].portraits,archive:synced[6].archive||files[6].archive};files=synced}
+     if(Date.parse(synced[0].updated_at)>=Date.parse(files[0].updated_at)&&String(synced[3].league_id)===cfg.leagueId&&+synced[3].season===cfg.year&&synced[2].through_week>=files[2].through_week){assemble(...synced.slice(0,3),cfg);synced[6]={...files[6],...synced[6],portraits:synced[6].portraits||files[6].portraits,archive:synced[6].archive||files[6].archive};files=synced}
    }catch{}
  }
- const [snap,opt,history,rosters,contests,book,issue,archive]=files;
+ const [snap,opt,history,rosters,contestFile,book,issue,archive]=files;
+ const contests=+(contestFile.season??2026)===cfg.year?contestFile:{};
+ contests.pickem??={};contests.survivor??={};
  const data=assemble(snap,opt,history,cfg);
  if(String(rosters.league_id)!==cfg.leagueId||+rosters.season!==cfg.year)throw Error('Roster season does not match');
  // Recover older starters’ positions from the non-flex slots in their historical lineups.
@@ -34,7 +61,7 @@ export async function init(){
    });
  }
  const week=Math.min(17,Number(rosters.current_nfl_week));
- const confirmed=Array.isArray(rosters.winners_bracket)?rosters.winners_bracket:[];
+ const confirmed=verifiedBracket(rosters.winners_bracket);
  Object.assign(data,{schedule:{...snap.matchups,...rosters.weekly_matchups},draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:confirmed,books:[],last:rosters.generated_at_utc,events:[],online:false,
   ownerMap:Object.fromEntries(snap.rosters.map(r=>[r.owner_id,r.roster_id])),archives:[],unavailable:[]});
  await loadArchive(data,archive);
@@ -47,10 +74,10 @@ async function loadArchive(data,archive){
      const root=base+'data/seasons/'+year+'/';
      const [hist,book]=await Promise.all([json(root+'coach-history.json'),json(root+'yearbook.json').catch(()=>null)]);
      if(hist.season!==year||!ids.every(i=>hist.coaches[name(i)]?.weeks?.length===hist.through_week))throw Error();
-     data.archives.push(hist);
      if(!book)throw Error();
      const weeks=archivedWeeks(book,hist);
      if(ids.some(i=>name(i)===book.champion))hist.champion=book.champion;
+     data.archives.push(hist);
      data.books.push({...book,weeks});
    }catch{data.unavailable.push(year)}
  }));
@@ -69,14 +96,17 @@ export async function poll(data){
    if(+state.season!==cfg.year||!state.week||state.season_type!=='regular'||+state.week>17){
      if(data.weeks.length===14){
        const games=await json(league+'/winners_bracket');
-       if(Array.isArray(games)&&games.length)data.official=games;
+       data.official=verifiedBracket(games,data.official);
      }
      data.online=false;return [];
    }
    const week=Number(state.week);
    const [live,official]=await Promise.all([json(league+'/matchups/'+week),week>=15?json(league+'/winners_bracket').catch(()=>null):[]]);
-   if(Array.isArray(official)&&official.length)data.official=official;
-   if(!Array.isArray(live)||live.length!==8||!ids.every(id=>live.some(g=>g.roster_id===id&&Number.isFinite(g.points))))throw Error('Incomplete score feed');
+   if(week>=15)data.official=verifiedBracket(official,data.official);
+   if(week<data.week||!Array.isArray(live)||live.length!==8||!ids.every(id=>live.some(g=>g.roster_id===id&&Number.isFinite(g.points))))throw Error('Incomplete score feed');
+   for(const g of live){
+     if(g.matchup_id!=null&&live.filter(x=>x.matchup_id===g.matchup_id).length!==2)throw Error('Unpaired live score');
+   }
    const events=data.week===week&&data.online?scoreEvents(data.live,live):[];
    const last=new Date().toISOString();
    data.events=[...events.map(ev=>({...ev,last})),...data.week===week?data.events:[]].slice(0,25);
@@ -97,7 +127,7 @@ export async function loadSimSchedule(d){
 export async function loadDraft(d){
  if(d.picks)return;
  const picks=await json(api+'/draft/'+d.draft+'/picks');
- if(!Array.isArray(picks)||!picks.length)throw Error('No confirmed draft');
+ if(!Array.isArray(picks)||!picks.length||new Set(picks.map(p=>p.pick_no)).size!==picks.length)throw Error('No confirmed draft');
  for(const pick of picks){
   pick.roster_id=pick.roster_id||d.ownerMap[pick.picked_by];
   if(!ids.includes(pick.roster_id))throw Error('Unverified draft manager');
@@ -120,5 +150,5 @@ export async function loadTrades(d){
 }
 export function pickRows(d){
  if(d.contests.season&&+d.contests.season!==d.year)return [];
- return Object.entries(d.contests.pickem||{}).filter(([,rows])=>rows.length).map(([coach,rows])=>({coach:coach==='Dakota'?'DK':coach==='Allysa'?'Alyssa':coach,total:rows.reduce((s,r)=>s+r.correct,0),week:rows.at(-1)?.week})).sort((a,b)=>b.total-a.total)
+ return Object.entries(d.contests.pickem||{}).filter(([,rows])=>Array.isArray(rows)&&rows.length&&new Set(rows.map(r=>r.week)).size===rows.length&&rows.every(r=>Number.isInteger(r.correct)&&r.correct>=0&&(r.games==null||r.games>=r.correct))).map(([coach,rows])=>({coach:coach==='Dakota'?'DK':coach==='Allysa'?'Alyssa':coach,total:rows.reduce((s,r)=>s+r.correct,0),week:rows.at(-1)?.week})).sort((a,b)=>b.total-a.total)
 }

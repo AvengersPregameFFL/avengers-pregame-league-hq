@@ -93,6 +93,8 @@ def sync():
             "n":int(c["number"]), "title":c["title"], "sub":c["sub"],
             "url":c["url_home"].removeprefix("./"), "image":c["image_home"].removeprefix("./")
         } for c in cards])
+        from reader import prepare_reader
+        prepare_reader(metadata,ROOT)
         meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2)+"\n")
 if __name__=="__main__":
     sync()

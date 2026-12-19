@@ -53,7 +53,7 @@ export function chapters(d){
 }
 export function film(d,w){
  const list=chapters(d),i=Math.min(w,list.length),c=list[i-1];
- return intro('League scorebook','Season rewind',d.year+' · '+list.length+' chapters',share())+`<div class="stack">
+ return intro('League scorebook','Season rewind',d.year+' · '+list.length+' chapters',share())+tools(link('wrapped/'+(d.me||1),'Rewind one franchise','btn primary'),link('season','Season book','btn'))+`<div class="stack">
  <section class="chapter"><img src="${esc(c.art)}" alt=""><div class="eyebrow">${c.label} · ${i} / ${list.length}</div><h2>${c.title}</h2><p>${c.copy}</p><div class="gold">${c.line}</div></section>
  <div class="actions">${link('film/'+Math.max(i-1,1),'Previous','btn')}${button('play',d.playing?'Pause':'Play season','primary')}${link('film/'+(i===list.length?1:i+1),i===list.length?'Restart':'Next','btn')}</div>
  ${tools(select('chapter','Jump to',list.map((c,i)=>[i+1,c.label+' · '+c.title]),i))}
@@ -94,6 +94,7 @@ export function graphicText(d,[kind,a,b,mode]){
  return ['LEAGUE SCOREBOOK','Week '+id,r.title,r.report[0]];
 }
 export async function graphic(d,params){
+ if(['duel','wrapped','coach'].includes(params[0]))return (await import('./poster.js')).poster(d,params);
  const lines=graphicText(d,params);
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;
  const ctx=canvas.getContext('2d');

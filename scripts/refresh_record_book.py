@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from season_book import refresh_book
-from season_config import LEAGUE_ID as LEAGUE, verify_league
+from season_config import LEAGUE_ID as LEAGUE, verify_league, franchise_map
 API = "https://api.sleeper.app/v1"
 OUT = Path("data/record-book.json")
 
@@ -38,6 +38,13 @@ def main():
             display_names.get(owner.get("display_name")) or display_names.get(owner.get("username")) or "Unknown",
             (owner.get("metadata") or {}).get("team_name") or "Team " + str(roster["roster_id"])
         )
+    identities = franchise_map()
+    for rid, (coach, team) in managers.items():
+        entry = identities[str(rid)]
+        if entry['coach'] != coach:
+            raise ValueError("Coach moved to another franchise. Review assignments before sync.")
+        if team == f"Team {rid}":
+            managers[rid] = (coach, entry['team'])
     # Sleeper NFL state can omit previous_week. Derive the completed-week
     # horizon from actual matchups, never from a missing state value.
     try:
@@ -199,7 +206,7 @@ def main():
             history.append({"week": i+1, "points": score, "opponent_points": opponent_points,
                             "result": "W" if score > opponent_points else "L" if score < opponent_points else "T",
                             "all_play": {"wins": w, "losses": l, "ties": t}})
-        coach_records[name] = {"team": managers[rid][1], "wins": wins[rid], "losses": losses[rid], "ties": last-wins[rid]-losses[rid],
+        coach_records[name] = {"franchise_id": identities[str(rid)]["id"], "team": managers[rid][1], "wins": wins[rid], "losses": losses[rid], "ties": last-wins[rid]-losses[rid],
                                "points": round(points_for[rid], 2),
                                "all_play": {"wins": career_wins, "losses": career_losses, "ties": career_ties},
                                "weeks": history}
@@ -216,7 +223,9 @@ def main():
     if not locked:
         if saved.exists() and json.loads(saved.read_text())["through_week"] > last:
             raise ValueError("Refusing to shorten a verified archive")
-        saved.write_text(json.dumps(history_result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp = saved.with_suffix('.tmp')
+        tmp.write_text(json.dumps(history_result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(saved)
         if last == int(league["settings"]["playoff_week_start"]) - 1:
             refresh_book(league)
 
