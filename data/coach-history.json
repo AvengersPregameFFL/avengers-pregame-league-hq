@@ -1,9 +1,10 @@
 {
   "season": 2026,
   "through_week": 14,
-  "generated_at_utc": "2026-12-19T19:04:36.473882+00:00",
+  "generated_at_utc": "2026-12-19T21:49:09.182555+00:00",
   "coaches": {
     "DK": {
+      "franchise_id": "AP-01",
       "team": "Juggernauts Jumbo Package",
       "wins": 11,
       "losses": 3,
@@ -172,7 +173,8 @@
       ]
     },
     "Mike": {
-      "team": "Team 2",
+      "franchise_id": "AP-02",
+      "team": "InfinityBrocklet",
       "wins": 9,
       "losses": 5,
       "ties": 0,
@@ -340,6 +342,7 @@
       ]
     },
     "Travis": {
+      "franchise_id": "AP-03",
       "team": "Fantastic Four Skin",
       "wins": 7,
       "losses": 7,
@@ -508,6 +511,7 @@
       ]
     },
     "Aaron": {
+      "franchise_id": "AP-04",
       "team": "Jerry’s Justice League ",
       "wins": 6,
       "losses": 8,
@@ -676,6 +680,7 @@
       ]
     },
     "Alyssa": {
+      "franchise_id": "AP-05",
       "team": "🔮✨Wanda WacksEmOff✨🔮",
       "wins": 6,
       "losses": 8,
@@ -844,6 +849,7 @@
       ]
     },
     "Hunter": {
+      "franchise_id": "AP-06",
       "team": "Hurts Venom Inside Her",
       "wins": 5,
       "losses": 9,
@@ -1012,6 +1018,7 @@
       ]
     },
     "Jake": {
+      "franchise_id": "AP-07",
       "team": "Loki Down Bad",
       "wins": 2,
       "losses": 12,
@@ -1180,6 +1187,7 @@
       ]
     },
     "Nick": {
+      "franchise_id": "AP-08",
       "team": "Flash 23 Blast",
       "wins": 10,
       "losses": 4,

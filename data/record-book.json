@@ -2,7 +2,7 @@
   "source": "Sleeper public API — finalized matchup results",
   "season": 2026,
   "verifiedThroughWeek": 14,
-  "generated_at_utc": "2026-12-19T19:04:36.528493+00:00",
+  "generated_at_utc": "2026-12-19T21:49:09.192953+00:00",
   "rows": [
     [
       "RECORD BOOK"
@@ -183,7 +183,7 @@
       "Game performance",
       "Highest score in a loss",
       "Mike",
-      "Team 2",
+      "InfinityBrocklet",
       181.54,
       "pts",
       "W10",
