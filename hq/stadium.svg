@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="sky" cx=".5" cy=".5" r=".7"><stop stop-color="#264f7a"/><stop offset=".68" stop-color="#0d1e36"/><stop offset="1" stop-color="#070d1c"/></radialGradient>
+<radialGradient id="flare"><stop stop-color="#eaf8ff" stop-opacity=".93"/><stop offset=".13" stop-color="#a3dfff" stop-opacity=".67"/><stop offset="1" stop-color="#6395ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="pitch" x2="0" y2="1"><stop stop-color="#305875"/><stop offset="1" stop-color="#071327"/></linearGradient>
+<pattern id="fans" width="27" height="13" patternUnits="userSpaceOnUse"><path d="M0 4h2m6 3h4m8 0h1m1 5h3M15 1h3" stroke="#86b0d5" stroke-width="1.4"/><path d="M1 11h4M24 3h2" stroke="#ffd574"/></pattern>
+<pattern id="light" width="11" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="7" height="6" rx="2" fill="#deefff"/></pattern>
+<g id="stand">
+<path d="M-10 131 Q157 290 460 286V440H-10" fill="#0a1a33"/>
+<path d="M-10 131 Q157 290 460 286V440H-10" fill="url(#fans)" opacity=".62"/>
+<path d="M-10 167 Q157 300 460 295 M-10 246 Q172 326 460 329 M-10 322 Q160 360 460 365" stroke-width="9" fill="none" stroke="#09132a"/>
+<path d="M-10 167 Q157 300 460 295 M-10 246 Q172 326 460 329 M-10 322 Q160 360 460 365" fill="none" stroke="#88aece" opacity=".9"/>
+<g transform="translate(53 136) rotate(27)"><ellipse cx="68" cy="14" rx="240" ry="145" fill="url(#flare)"/><rect width="132" height="30" fill="url(#light)"/><path d="M0 30L530 219 340 226z" fill="#baeaff" opacity=".085"/></g>
+</g></defs>
+<path fill="url(#sky)" d="M0 0h900v620H0z"/><use href="#stand"/><use href="#stand" transform="translate(900) scale(-1 1)"/>
+<path fill="url(#pitch)" d="M0 375H900V620H0Z"/>
+<path stroke="#b7ccde" opacity=".27" fill="none" d="M0 384H900M0 401H900M0 435H900M0 498H900M0 582H900M385 375L0 594M515 375L900 594M450 375V620"/>
+<path stroke="#dae6ee" stroke-dasharray="4 9" stroke-width="6" opacity=".36" d="M430 375L292 620M470 375L608 620"/>
+</svg>

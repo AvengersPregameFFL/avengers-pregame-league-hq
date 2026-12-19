@@ -40,6 +40,14 @@ def main():
             raise RuntimeError("Invalid matchup payload for week " + str(week))
         matchup_by_week[str(week)] = entries
     ids = set()
+    # Preserve positions for players who were released before the rolling snapshot.
+    previous = Path("data/standings-daily.json")
+    if previous.exists():
+        standings = json.loads(previous.read_text())
+        if str(standings.get("league", {}).get("league_id")) == LEAGUE:
+            for games in standings.get("matchups", {}).values():
+                for game in games:
+                    ids.update(game.get("players") or [])
     for roster in rosters:
         ids.update(roster.get("players") or [])
         ids.update(roster.get("starters") or [])
