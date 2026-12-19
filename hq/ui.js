@@ -53,10 +53,10 @@ export const awardDetail=(t,year)=>`<div class="stack">${crest(t[0],'lg')}<h2>${
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
  const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['lab','Analytics'],['news','Bugle'],['more','More']];
- const section=({playoffs:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
+ const section=({rack:'news',playoffs:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
  const nav=items.map(([key,label])=>link(key,icon(key)+label,'nav-'+key).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
  for(const id of ['desktop','dock'])document.getElementById(id).innerHTML=nav;
  document.querySelector('.brand').href=path('home');
 }
-export function foot(d){return `<footer class="foot">${legacy('home','Original HQ','')}${legacy('league-schedule','Game Center','')}${legacy('standings','Standings','')}<a href="${base}stories/index.html">Bugle archive</a>${link('more','All tools')} ${privateDesk?link('desk','J.A.R.V.I.S.'):''}<span>${d.year} · Sleeper · W1–${d.weeks.length} · ${date(d.updated)}</span></footer>`}
+export function foot(d){return `<footer class="foot">${legacy('home','Original HQ','')}${legacy('league-schedule','Game Center','')}${legacy('standings','Standings','')}${link('rack','Bugle covers')}${link('more','All tools')} ${privateDesk?link('desk','J.A.R.V.I.S.'):''}<span>${d.year} · Sleeper · W1–${d.weeks.length} · ${date(d.updated)}</span></footer>`}
 

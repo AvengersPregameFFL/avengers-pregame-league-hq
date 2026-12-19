@@ -4,6 +4,7 @@ import {path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
+import {rack,bindReader,fitStrip} from './comic.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
 let d,route='home',args=[],desk,timer,spoken,photo,loading=false,toastTimer,playTimer;
@@ -14,7 +15,7 @@ function toast(text){
 }
 function dialog(html){body.innerHTML=html;if(!modal.open)modal.showModal()}
 modal.addEventListener('close',()=>{if(photo)URL.revokeObjectURL(photo.url);photo=null});
-document.addEventListener('error',ev=>{const el=ev.target;if(el.tagName==='IMG'){if(el.closest('.brand'))el.parentElement.textContent='AVENGERS PREGAME';el.remove()}},true);
+document.addEventListener('error',ev=>{const el=ev.target;if(el.tagName==='IMG'){if(el.dataset.full&&el.getAttribute('src')!==el.dataset.full){el.src=el.dataset.full;return}if(el.closest('.brand'))el.parentElement.textContent='AVENGERS PREGAME';el.remove()}},true);
 async function copy(text){
  try{await navigator.clipboard.writeText(text);toast('Copied to clipboard')}
  catch{dialog('<label>Copy text<textarea readonly>'+esc(text)+'</textarea></label>');body.querySelector('textarea').select()}
@@ -41,7 +42,7 @@ function more(){
  panel('Game day',tools(link('live','RedZone','btn'),link('playoffs','Bracket','btn'),legacy('league-schedule','Game Center'),legacy('nfl','NFL'),legacy('player-watch','Player Watch'),legacy('home','Install & alerts'))),
  panel('Competitions',tools(legacy('standings','Standings'),legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),link('predictions','Pick archive','btn'))),
  panel('Franchises',tools(link('coaches','Coaches','btn'),link('compare','Coach vs. Coach','btn'),link('lab','All analytics','btn'),legacy('teams','Original coach files'),legacy('accuracy','Efficiency'),legacy('coach-comparison','Head to head'),legacy('draft-boards','Draft board'),link('awards','Trophies','btn'))),
- panel('League history',tools(legacy('rivalries','Rivalry stories'),legacy('records','Records'),link('film','Season rewind','btn'),'<a class="btn" href="'+base+'stories/archive.html">Bugle archive</a><a class="btn" href="'+base+'commissioner-dues.html">Dues</a>'))
+ panel('League history',tools(legacy('rivalries','Rivalry stories'),legacy('records','Records'),link('film','Season rewind','btn'),'<a class="btn" href="'+path('rack')+'">Bugle covers</a><a class="btn" href="'+base+'commissioner-dues.html">Dues</a>'))
  ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Open Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Original HQ'),share())+'</div>';
 }
 function parse(){
@@ -71,7 +72,8 @@ function display(){
   case 'dynasty':return dynasty(d);
   case 'draft':return draft(d,all(a),b,c);
   case 'trades':return trades(d);
-  case 'news':return news(d,week(a),all(b));
+  case 'news':return news(d,a,all(b),c);
+  case 'rack':return rack(d,a,all(b),c);
   case 'film':return film(d,Number.isInteger(a)&&a>0?a:1);
   case 'predictions':return predictions(d);
   case 'more':return more();
@@ -92,9 +94,10 @@ function draw(focus=false){
  const previously=document.activeElement?.dataset?.field;
  const expanded=focus?[]:[...root.querySelectorAll('details[open] summary')].map(el=>el.innerText);
  try{
-   root.innerHTML=display()+foot(d);navigation(route);
+   root.innerHTML=display()+foot(d);navigation(route);if(route==='news')fitStrip();
    root.querySelectorAll('details summary').forEach(n=>{if(expanded.includes(n.innerText))n.parentElement.open=true});
    document.title=(root.querySelector('h1')?.textContent||'League HQ')+' · Avengers Pregame';
+   if(route==='news')document.title='Week '+root.querySelector('.ink').dataset.w+' · '+root.querySelector('.ink-copy h2').textContent+' · The Pregame Bugle';
    if(focus){
     root.classList.remove('enter');void root.offsetWidth;root.classList.add('enter');
     window.scrollTo(0,0);root.focus({preventScroll:true});
@@ -115,7 +118,8 @@ async function loadSection(){
  catch{d.problem[page]=true}
  finally{delete d.busy[page];if(page===route)draw()}
 }
-function move(page,focus=false){
+function move(page,focus=false,stayOpen=false){
+ if(stayOpen){history.replaceState({},'',path(page));parse();draw();return}
  history.pushState({},'',path(page));changeRoute(focus);
 }
 function changeRoute(focus=true){
@@ -148,6 +152,7 @@ async function tick(manual=false){
   else if(events.length)toast(update(d));
  }finally{loading=false}
 }
+bindReader({state:()=>d,root,modal,body,dialog,toast,move,copy});
 document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault();root.focus()});
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
@@ -158,6 +163,7 @@ document.addEventListener('change',ev=>{
   if(a===b){const other=ids.find(i=>i!==n&&i===Number(el.querySelector('option[selected]')?.value))||ids.find(i=>i!==n);if(k==='left')b=other;else a=other}
   move(route+'/'+a+'/'+b+(args[2]==='perfect'?'/perfect':''));
  }else if(k==='caseweek'||k==='defendant')move('court/'+get('defendant')+'/'+get('caseweek'));
+ else if(k==='edition'&&route==='news')move(route+'/'+root.querySelector('.ink').dataset.w+'/'+n+'/'+root.querySelector('.ink').dataset.n);
  else if(k==='period'||k==='edition')move(route+'/'+get('period')+'/'+get('edition'));
  else if(k==='metric')move('leaders/'+n);
  else if(k==='chapter')move('film/'+n);

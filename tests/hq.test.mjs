@@ -170,3 +170,55 @@ test('Trophy details name the franchise and return to the matching coach file',a
   assert.ok(html.includes(team(id))&&html.includes('Open '+name(id))&&html.includes('#hq/coach/'+id+'"'));
  }
 });
+
+async function comicState(){
+ globalThis.window={APSeason:config};globalThis.document={querySelector:()=>null};globalThis.location={pathname:'/',search:''};
+ const archive=JSON.parse(readFileSync(new URL('../hq/editions.json',import.meta.url),'utf8'));
+ return {...data,year:2026,teams:all,seeds,issue:{portraits:Object.fromEntries(ids.map(i=>[i,'./assets/test-'+i+'.png'])),archive,cards:[archive.at(-1)],label:'Week 15 · Wild Card'}};
+}
+test('All 36 permanent Bugle numbers point to existing stories and all 24 illustrations resolve',async()=>{
+ const d=await comicState(),archive=d.issue.archive;
+ assert.deepEqual(archive.map(a=>a.n),Array.from({length:36},(_,i)=>i+1));
+ assert.equal(new Set(archive.map(a=>a.url)).size,36);
+ assert.equal(new Set(archive.map(a=>a.image).filter(Boolean)).size,24);
+ for(const s of archive){
+  const html=readFileSync(new URL('../'+s.url,import.meta.url),'utf8');
+  assert.ok(html.includes('<title>')&&s.title&&s.byline);
+  if(!s.image)continue;
+  assert.ok(s.n===36||html.includes(s.image.split('/').pop()),s.image);
+  assert.ok(readFileSync(new URL('../'+s.image,import.meta.url)).length>10000,s.image);
+ }
+});
+test('Reader keeps every cover accessible, preserves franchise filters and opens Wild Card without inventing a result',async()=>{
+ const d=await comicState(),{resolvePage,rack}=await import('../hq/comic.js'),{news}=await import('../hq/bugle.js');
+ const {books,page,all}=resolvePage(d);
+ assert.equal(page.n,36);assert.equal(books.length,weeks.length+1);
+ assert.equal(all.length,36+weeks.length-8);
+ const collection=rack(d,15,1,36);
+ assert.equal((collection.match(/data-cover-key=/g)||[]).length,all.length);
+ for(const [number,s] of all.entries()){
+  const found=resolvePage(d,s.w,s.n);
+  assert.equal(found.number,number);
+  const screen=news(d,s.w,1,s.n);
+  assert.ok(collection.includes('#hq/news/'+s.w+'/1/'+s.n+'"'));
+  assert.ok(screen.includes('data-w="'+s.w+'" data-n="'+s.n+'" data-franchise="1"'));
+  assert.ok(!/undefined|NaN/.test(screen),s.title);
+  if(s.n)assert.ok(screen.includes('href="'+s.url+'"'));
+  if(s.w<=weeks.length)assert.ok(screen.includes('Final scores'));
+ }
+ const playoffs=news(d);
+ assert.ok(playoffs.includes('Playoffs 2026')&&!playoffs.includes('Final scores'));
+ assert.equal(resolvePage(d,11,999).page.n,27);
+ assert.equal(resolvePage(d,7,13).pages.length,9);
+ assert.equal(resolvePage(d,13,35).page.coach,8);
+});
+test('New current issues extend the reader without duplicate cards or replacing saved issues',async()=>{
+ const d=await comicState(),{resolvePage}=await import('../hq/comic.js');
+ d.issue.label='Week 16';
+ d.issue.cards.push({n:37,title:'Semifinal',url:'stories/new.html',image:'stories/new.png',sub:'Preview'});
+ const first=resolvePage(d);
+ assert.equal(first.page.w,16);
+ assert.equal(first.all.filter(x=>x.n===36).length,1);
+ assert.equal(first.all.filter(x=>x.n===37).length,1);
+ assert.equal(resolvePage(d,15,36).page.n,36);
+});

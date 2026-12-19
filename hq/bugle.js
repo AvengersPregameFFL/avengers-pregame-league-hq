@@ -2,7 +2,7 @@ import {ids,name,pts,cents,standings,rec,cases,mean,chance,tally,sum,swap} from 
 import {base,read,save,pickRows} from './data.js';
 import {esc,pc,crest,team,share,link,legacy,button,panel,intro,cards,sec,row,details,table,select,picker,tools,rank,tile,game,date} from './ui.js';
 import {grade,weeksList,order} from './lab.js';
-import {cover} from './broadcast.js';
+import {reader,resolvePage} from './comic.js';
 export function recap(d,w,id=0){
  const games=d.weeks[w-1].slice(1),top=games.slice().sort((a,b)=>b.score-a.score)[0];
  const tight=games.filter(g=>g.diff>0).sort((a,b)=>a.diff-b.diff)[0];
@@ -30,14 +30,18 @@ export function reportCards(d,w){
  const rows=standings(d.weeks.slice(0,w));
  return panel((w===7?'Midseason':'Season')+' report cards',table(['Coach','Record','Efficiency','Grade'],rows.slice().sort((a,b)=>b.eff-a.eff).map(t=>[link('coach/'+t.id,name(t.id)),rec(t.record),t.eff==null?'—':pc(t.eff),grade(t)]))+details('Grading scale','<p>Actual points divided by the verified optimal lineup total. A from 94%, B from 90%, C from 86%, D from 82%. Below 82% earns an F.</p>'));
 }
-export function news(d,w,id){
+export function news(d,week,id,n){
+ const {page}=resolvePage(d,week,n),w=page.w;
+ const spread=reader(d,w,id,page.n);
+ const archive=`<div class="actions"><a class="btn" href="${base}stories/index.html">Original issue</a><a class="btn" href="${base}stories/archive.html">Original archive</a>${link('film/'+Math.min(w,d.weeks.length),'Season rewind','btn')}</div>`;
+ if(!d.weeks[w-1])return spread+`<div class="stack ink-extras" tabindex="-1">${tools(link('playoffs','Playoff bracket','btn primary'),link('live','RedZone','btn'),link('news/'+d.weeks.length,'Final regular season grades','btn'))}${archive}</div>`;
  const r=recap(d,w,id);
- return intro('The Pregame Bugle','Newsroom','Published covers and box-score editions.',share())+`<div class="grid"><div class="stack">${cover(d)}
- ${sec('Weekly edition',link('film/'+w,'Season rewind','text-link'))}
- ${tools(select('period','Issue',weeksList(d),w),picker('edition','Franchise',id,true))}
- ${panel('',`<div class="eyebrow">${id?name(id)+' · ':''}W${w} · Automated recap</div><h2>${r.title}</h2>${r.report.map(p=>'<p>'+p+'</p>').join('')}<div class="actions">${button('graphic/news/'+w+'/'+id,'Share cover','primary')}${button('copynews/'+w+'/'+id,'Copy recap')}</div>`)}
+ return spread+`<div class="grid ink-extras" tabindex="-1"><div class="stack">
+ ${sec('Week '+w+' scorebook',link('film/'+w,'Season rewind','text-link'))}
+ ${tools(picker('edition','Franchise',id,true))}
+ ${panel('',`<div class="eyebrow">${id?name(id)+' · ':''}W${w} · Automated recap</div><h2>${r.title}</h2>${r.report.map(p=>'<p>'+p+'</p>').join('')}<div class="actions">${button('graphic/news/'+w+'/'+id,'Share card','primary')}${button('copynews/'+w+'/'+id,'Copy recap')}</div>`)}
  ${panel('Final scores',d.weeks[w-1].slice(1).filter(g=>g.id<g.opp).map(g=>row(game(g),link('rivals/'+g.id+'/'+g.opp,'Series','text-link'))).join(''))}
- <div class="actions"><a class="btn" href="${base}stories/index.html">Current issue</a><a class="btn" href="${base}stories/archive.html">Past editions</a></div></div>
+ ${archive}</div>
  <aside class="stack">${reportCards(d,w)}${w!==7&&d.weeks.length>=7?link('news/7/'+id,'View midseason grades','btn'):''}
  ${tile('predictions','draft','Prediction archive','Review picks against the results.')}${tile('shame','court','Hall of Shame','The season’s most painful losses.')}</aside></div>`;
 }

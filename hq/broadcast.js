@@ -33,7 +33,7 @@ function scoreCard(d,pair){
 }
 export function cover(d){
  const c=d.issue.cards[0];
- return `<a class="cover" href="${base}${esc(c.url)}"><img loading="lazy" src="${base}${esc(c.image)}" alt=""><div><div class="eyebrow">Pregame Bugle · ${esc(d.issue.serial)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p><span class="text-link">Read the story</span></div></a>`;
+ return `<a class="cover" href="#hq/news"><img loading="lazy" src="${esc(d.issue.archive?.find(s=>s.url===c.url)?.large||base+c.image)}" alt=""><div><div class="eyebrow">Pregame Bugle · ${esc(d.issue.serial)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p><span class="text-link">Open the Bugle</span></div></a>`;
 }
 export function update(d){
  const liveTop=d.live.filter(g=>g.matchup_id!=null&&cents(g.points)>Math.max(...d.weeks.flatMap(w=>w.slice(1).map(g=>g.score))));

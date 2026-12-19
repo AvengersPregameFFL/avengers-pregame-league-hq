@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import re
+import subprocess
 from sync_bugle_home import issue
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -67,8 +68,13 @@ def portraits(source):
 
 def run():
     data=issue()
-    cards=[dict(title=c['title'],sub=c['sub'],image=c['image_home'][2:],url=c['url_home'][2:]) for c in data['cards']]
-    (ROOT/'data/hq-issue.json').write_text(json.dumps(dict(portraits=portraits((ROOT/'index.html').read_text()),cards=cards,serial=data['serial'],date=data['date'])))
+    subprocess.run(["node", str(ROOT/'scripts/bugle_covers.mjs')], check=True)
+    sizes=json.loads((ROOT/'hq/covers/sizes.json').read_text())
+    archive=json.loads((ROOT/'hq/editions.json').read_text())
+    for story in archive:
+        story.update(sizes.get(str(story['n']),{}))
+    cards=[dict(n=int(c['number']),title=c['title'],sub=c['sub'],image=c['image_home'][2:],url=c['url_home'][2:]) for c in data['cards']]
+    (ROOT/'data/hq-issue.json').write_text(json.dumps(dict(portraits=portraits((ROOT/'index.html').read_text()),archive=archive,cards=cards,label=data['label'],serial=data['serial'],date=data['date'])))
     original=ROOT/'index.html'
     source=classic(original.read_text())
     byes=bye_ids(json.loads((ROOT/'data/standings-daily.json').read_text()))
