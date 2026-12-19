@@ -280,3 +280,16 @@ dialog.ink-modal{background:#091120;border-radius:6px;width:min(96vw,1150px);max
 }
 @media(max-width:350px){.home-comic-thumbs{gap:4px}.home-comic-thumb{padding:2px}.home-comic-thumb b{font-size:.72rem}.home-comic-nav button{font-size:.82rem}.home-comic-rack{font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){.home-comic-leaf{display:none}}
+
+/* Make Nick's original Heroes champion cover easy to find without paging through the archive. */
+.home-comic-spotlight{width:100%;display:grid;grid-template-columns:45px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 9px;border:1px solid #a97b37;border-radius:5px;background:linear-gradient(110deg,#523018,#222436 52%,#162237);color:#fff5d5;min-width:0;margin-bottom:10px}
+.home-comic-spotlight:hover,.home-comic-spotlight[aria-current]{border-color:#ffda61;background:linear-gradient(110deg,#67401c,#302c3b 52%,#243650)}
+.home-comic-spotlight>.ink-mini{width:45px;height:55px;border:1px solid #d9ac61;aspect-ratio:auto}
+.home-comic-spotlight>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.home-comic-spotlight>span:nth-child(2)>small{font:700 .87rem/1.05 var(--ink-font);color:#ffdb81;text-transform:uppercase;letter-spacing:.04em}
+.home-comic-spotlight>span:nth-child(2)>strong{font:800 1.23rem/1.04 var(--ink-font);overflow-wrap:anywhere}
+.home-comic-spotlight>span:nth-child(2)>span{font-size:.87rem;font-weight:600;color:#d5e0f3;line-height:1.1}
+.home-comic-spotlight>b{font:800 1rem var(--ink-font);color:var(--gold);text-transform:uppercase;padding-right:2px}
+.ink-feature-label{font:800 1.03rem/1.1 var(--ink-font);text-transform:uppercase;color:#a61626}
+.ink-collection .ink-feature-label{color:var(--gold);padding-top:3px}
+@media(max-width:400px){.home-comic-spotlight{grid-template-columns:40px minmax(0,1fr) auto;gap:7px;padding:6px}.home-comic-spotlight>.ink-mini{width:40px;height:49px}.home-comic-spotlight>span:nth-child(2)>strong{font-size:1.12rem}.home-comic-spotlight>span:nth-child(2)>small,.home-comic-spotlight>span:nth-child(2)>span{font-size:.8rem}}

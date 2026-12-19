@@ -3,7 +3,7 @@ import {base,published,privateDesk,save,read} from './data.js';
 import {esc,link,path,button,icon,color,select,short} from './ui.js';
 
 // Archive numbers are permanent. Specials based on final scores have no story number.
-const leads={7:10,9:22,10:25,11:27,13:32,15:36};
+const leads={7:10,9:22,10:25,11:27,13:35,15:36};
 const labels={1:'Opening weekend',2:'Week two',3:'Photo finish',4:'First defeat',5:'The 200 club',6:'From the vault',7:'Breaking news',8:'The fallout',9:'Rivalry week',10:'The main event',11:'Record breakers',12:'Thanksgiving special',13:'Playoff race',14:'Season finale',15:'Wild Card',16:'Semifinals',17:'Championship'};
 const artWide=new Set([14,15,18,20,21,23,25,28,29,30,34,36]);
 const coverLines={1:'Prime time!',2:'Jugs are back!',3:'Lucky Nick!',4:'She did it!',5:'Luck runs out?',6:'Prime time!',7:'Moon shot!',8:'The favorite?',9:'HQ gets smarter',11:'Missing!',12:'Benched!',13:'Free facelift!'};
@@ -116,6 +116,7 @@ function article(d,v,id){
  return `<article class="ink-copy">
  <div class="ink-meta"><span>${issueTitle(s)}</span><strong>${num(s)}</strong></div>
  <h2 class="${long?'ink-long':''}">${esc(s.title)}</h2>
+ ${s.featureLabel?'<div class="ink-feature-label">'+esc(s.featureLabel)+' · Heroes Division Champion</div>':''}
  <p>${esc(s.byline)}</p>
  <div class="ink-actions">${readLink(s)}${s.url?button('sharearticle',icon('share')+' Share story','ink-share'):button('graphic/news/'+s.w+'/'+id,'Share card','ink-share')}</div>
  ${alt}</article>`;
@@ -146,9 +147,11 @@ export function reader(d,w,id,n){
 export function homeComic(d){
  const v=resolvePage(d,d.homeComic?.w,d.homeComic?.n),{page:s,books,all,number:i}=v;
  const near=all.slice(Math.max(0,Math.min(i-2,all.length-5)),Math.max(5,Math.min(i-2,all.length-5)+5));
+ const spotlight=all.find(p=>p.featureLabel&&p.n===35);
  const pick=s=>`<button type="button" class="home-comic-thumb" data-home-page="${s.w}/${s.n}" ${s.w===v.page.w&&s.n===v.page.n?'aria-current="true"':''} aria-label="Week ${s.w}: ${esc(s.title)}"><span class="ink-mini">${art(d,s,'mini')}</span><b>W${s.w} · ${s.n?'#'+pad(s.n):'Special'}</b></button>`;
  return `<section class="home-comic ink" data-home-comic data-w="${s.w}" data-n="${s.n}" aria-label="Pregame Bugle cover browser">
  <div class="home-comic-mast"><div class="home-comic-logo">${mast}<span class="ink-sr">The Pregame Bugle</span></div>${link('rack/'+s.w+'/0/'+s.n,'All covers','home-comic-rack')}</div>
+ ${spotlight?`${s.n===spotlight.n?'<a class="home-comic-spotlight" aria-current="true" href="'+esc(base+spotlight.url)+'">':'<button type="button" class="home-comic-spotlight" data-home-page="'+spotlight.w+'/'+spotlight.n+'">'}<span class="ink-mini">${art(d,spotlight,'mini')}</span><span><small>Heroes Division Champion</small><strong>${esc(spotlight.featureLabel)}</strong><span>Nick’s title story · Week ${spotlight.w}</span></span><b>${s.n===spotlight.n?'Read':'Open'}</b>${s.n===spotlight.n?'</a>':'</button>'}`:''}
  <div class="home-comic-nav">
  <button type="button" data-home-turn="-1" aria-label="Previous cover, newer story" ${i===0?'disabled':''}>‹ Previous</button>
  <label><span class="ink-sr">Jump to week</span><select data-home-week>${books.map(b=>`<option value="${b.w}" ${b.w===s.w?'selected':''}>Week ${b.w}</option>`).join('')}</select></label>
@@ -156,7 +159,7 @@ export function homeComic(d){
  </div>
  <div class="home-comic-book" data-home-swipe tabindex="0" aria-label="Swipe or press arrow keys to flip covers">
  <button class="home-comic-cover" type="button" data-home-open aria-label="Open full comic cover: ${esc(s.title)}"><span class="home-comic-cover-meta"><b>AVENGERS PREGAME</b><b>W${s.w} · ${num(s)}</b></span>${art(d,s)}<span class="home-comic-cover-footer"><span>${s.image?'Original cover':'Archive special'}</span><span>Tap to open</span></span></button>
- <div class="home-comic-copy"><span class="home-comic-edition">${esc(issueTitle(s))}</span><h2>${esc(s.title)}</h2><p>${esc(s.byline)}</p><div class="home-comic-actions">${s.url?`<a class="home-comic-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read full story</a>`:link(routeFor(s),'Read weekly recap','home-comic-read')}${link(routeFor(s),'Open comic reader','home-comic-secondary')}</div></div>
+ <div class="home-comic-copy"><span class="home-comic-edition">${esc(issueTitle(s))}</span><h2>${esc(s.title)}</h2>${s.featureLabel?'<div class="ink-feature-label">'+esc(s.featureLabel)+' · Heroes Division Champion</div>':''}<p>${esc(s.byline)}</p><div class="home-comic-actions">${s.url?`<a class="home-comic-read" href="${esc(base+s.url)}" ${privateDesk?'target="_blank" rel="noopener"':''}>Read full story</a>`:link(routeFor(s),'Read weekly recap','home-comic-read')}${link(routeFor(s),'Open comic reader','home-comic-secondary')}</div></div>
  </div>
  <div class="home-comic-progress"><span>Cover ${i+1} of ${all.length}</span><span>Swipe to flip</span></div>
  <div class="home-comic-thumbs" role="group" aria-label="Nearby comic covers">${near.map(pick).join('')}</div>
@@ -205,8 +208,8 @@ export function rack(d,w,id,n){
  <label class="ink-search"><span class="ink-sr">Search covers</span><input type="search" placeholder="Find a coach, week or headline" autocomplete="off" data-covers-search></label>
  <p hidden role="status" class="ink-empty">No matching covers. Try a week number or another name.</p>
  ${books.map(b=>`<section class="ink-group"><h2>Week ${b.w} <span>${labels[b.w]||''}</span></h2><div class="ink-collection">${b.pages.map(s=>{
- const keywords=[s.title,s.byline,'Week '+s.w,s.w,num(s),labels[s.w],...(s.n===34?[3,5,4,6]:matchup(d,s)||[]).map(i=>name(i)+' '+short(i))].join(' ');
- return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${s.image?'Original':s.n?'New cover':'Scorebook'}</span><b>${esc(s.title)}</b></a>`;
+ const keywords=[s.title,s.byline,s.featureLabel,...(s.searchTerms||[]),'Week '+s.w,s.w,num(s),labels[s.w],...(s.n===34?[3,5,4,6]:matchup(d,s)||[]).map(i=>name(i)+' '+short(i))].join(' ');
+ return `<a href="${esc(path(routeFor(s,id)))}" data-cover-week="${s.w}" data-cover-key="${esc(keywords.toLowerCase())}"><span class="ink-mini">${art(d,s,'mini')}</span><span>W${s.w} · ${num(s)} · ${s.image?'Original':s.n?'New cover':'Scorebook'}</span><b>${esc(s.title)}</b>${s.featureLabel?'<span class="ink-feature-label">'+esc(s.featureLabel)+'</span>':''}</a>`;
  }).join('')}</div></section>`).join('')}</div>`;
 }
 
