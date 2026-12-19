@@ -105,7 +105,7 @@ export function bestLineup(team,players){
  }
  picked.push(...flex.slice(0,2));
  const selected=picked.map(p=>p.id);
- return {score:sum(picked.map(p=>p.points)),start:selected.filter(id=>!team.starters.includes(id)),sit:team.starters.filter(id=>!selected.includes(id))};
+ return {full:picked.length===10,score:sum(picked.map(p=>p.points)),start:selected.filter(id=>!team.starters.includes(id)),sit:team.starters.filter(id=>!selected.includes(id))};
 }
 // Probability from independent whole-week score draws, using only games before the forecast.
 export function chance(weeks,a,b){
@@ -208,3 +208,22 @@ export function gradeTrades(transactions,weeks){
  }
  return res.sort((a,b)=>b.from-a.from);
 }
+
+// Counterfactual lineups retain all unrelated players and require an observed score
+// and a known position. Compare legal optima on both sides of the substitution.
+export function replayMove(weeks,id,remove,add,players,from=0){
+ const rows=[];
+ for(const w of weeks.slice(from)){
+  const g=w[id],t=g.team;
+  if(!remove.every(p=>t.players.includes(p))||add.some(p=>t.players.includes(p)))continue;
+  const seen=add.map(p=>w.slice(1).find(x=>x.team.players.includes(p)));
+  if(seen.some(x=>!x)||g.best==null||bestLineup(t,players)?.score!==g.best)continue;
+  const next={...t,players:[...t.players.filter(p=>!remove.includes(p)),...add],players_points:{...t.players_points}};
+  for(const [i,p] of add.entries())next.players_points[p]=seen[i].team.players_points[p]??0;
+  const alt=bestLineup(next,players);
+  if(!alt||!alt.full)continue;
+  rows.push({week:g.w,base:g.best,alternate:alt.score,diff:alt.score-g.best,opponent:g.against});
+ }
+ return rows;
+}
+

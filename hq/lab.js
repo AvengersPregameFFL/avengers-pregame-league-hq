@@ -1,4 +1,4 @@
-import {name,ids,standings,rec,pts,cents,swap,seed,tally,cases,bestLineup,sum,mean} from './league.js';
+import {name,ids,standings,rec,pts,cents,swap,seed,tally,cases,bestLineup,sum,mean,replayMove} from './league.js';
 import {base,pickRows} from './data.js';
 import {esc,pc,plus,crest,color,short,team,div,share,link,legacy,button,panel,intro,cards,sec,row,details,table,select,picker,tools,player,rank,heroStat,badge,tile,trophies,award,game} from './ui.js';
 export const order=arr=>arr.slice().sort((a,b)=>b.power-a.power);
@@ -74,6 +74,15 @@ export function shame(d){
 export function awards(d){
  return intro('Season honors','Trophy room','Select an award for the record behind it.')+`<div class="stack">${cards(trophies(d).map(award),'three')}${legacy('awards','All awards and races')}${legacy('records','League record book')}</div>`;
 }
+function replay(d,id,outgoing,incoming,week){
+ const rows=replayMove(d.weeks,id,outgoing,incoming,d.players,week);
+ if(!rows.length)return '<p class="muted">No weeks with verified legal lineups on both sides of this change.</p>';
+ const total=sum(rows.map(g=>g.diff)),flips=rows.filter(g=>g.base<=g.opponent&&g.alternate>g.opponent).length;
+ return row(name(id)+' · Optimal point swing',(total>0?'+':'')+pts(total))+
+  '<p>Across '+rows.length+' verified weeks, '+flips+' additional wins would have been possible against actual opponent scores.</p>'+
+  table(['Week','Best','Replayed','Change'],rows.map(r=>[r.week,pts(r.base),pts(r.alternate),pts(r.diff)]))+
+  '<small>Only weeks with both players tracked and the original player still rostered count. Other players and opponent scores stay fixed.</small>';
+}
 export function draft(d,id,pick,other){
  const header=intro('Front office','Draft Autopsy','Value relative to each player’s position. Regular season only.',share());
  if(!d.picks)return header+pending(d,'draft');
@@ -83,7 +92,7 @@ export function draft(d,id,pick,other){
  const alt=d.picks.filter(p=>p.pick_no>cur.pick_no&&p.pos===cur.pos).sort((a,b)=>b.total-a.total);
  const comp=alt.find(p=>p.pick_no===other)||alt[0];
  const label=p=>'#'+p.pick_no+' · '+(d.players[p.pid]?.name||p.pid);
- const compare=comp?select('other','Available later at '+cur.pos,alt.map(p=>[p.pick_no,label(p)]),comp.pick_no)+row('Original pick',pts(cur.total)+' · '+cur.coverage+' weeks')+row('Alternate pick',pts(comp.total)+' · '+comp.coverage+' weeks')+row('Tracked point swing',pts(comp.total-cur.total)):'<p>No later pick at this position.</p>';
+ const compare=comp?select('other','Available later at '+cur.pos,alt.map(p=>[p.pick_no,label(p)]),comp.pick_no)+row('Original pick',pts(cur.total)+' · '+cur.coverage+' weeks')+row('Alternate pick',pts(comp.total)+' · '+comp.coverage+' weeks')+row('Tracked point swing',pts(comp.total-cur.total))+details('Replay '+name(cur.roster_id)+'’s lineups',replay(d,cur.roster_id,[cur.pid],[comp.pid],0)):'<p>No later pick at this position.</p>';
  return header+`<div class="stack">${tools(picker('draftcoach','Coach',id,true),select('pick','Revisit a pick',list.map(p=>[p.pick_no,label(p)]),cur.pick_no))}
  ${panel('What if?',compare+details('How the grades work','<p>Each player’s positional draft order minus their positional rank by points in league rosters. A gains 3+ spots, B gains 1–2, C holds, D loses 1–2, F loses 3+. Waiver periods outside the league are untracked. The comparison measures player production. Actual lineup gains depend on starters.</p>'))}
  ${panel('The board',table(['Pick / coach','Tracked','Rank','Grade'],list.map(p=>[link('draft/'+id+'/'+p.pick_no,'#'+p.pick_no+' '+player(d,p.pid)+'<small>'+name(p.roster_id)+' · '+esc(p.pos)+'</small>'),pts(p.total)+'<small>'+p.coverage+' wks</small>',p.coverage?p.positionCost+' → '+p.rank:'—',badge(p.grade)])))}
@@ -99,6 +108,7 @@ export function trades(d){
   '<p class="gold">'+(sides[1]&&who.started>sides[1].started?name(who.id)+' leads in starter points.':'No starter-points leader.')+'</p>'+
   details('Undo the trade · player production',sides.map(t=>row(name(t.id)+' would keep',t.sent.map(p=>player(d,p)).join(', ')||'No players')+row('Return if retained',t.observed?pts(t.undo)+' over '+t.observed+' player-weeks':'No observed games')).join('')+
   '<p>Tracked points on all rosters, regardless of starting status. Missing weeks, draft picks and budget have no assigned value. This does not change official results.</p>')+
+  sides.filter(t=>t.sent.length&&t.got.length).map(t=>details('Reverse the deal for '+name(t.id),replay(d,t.id,t.got,t.sent,tx.from))).join('')+
   (tx.picks.length||tx.budget.length?'<small>'+tx.picks.length+' picks and '+tx.budget.length+' budget transfers excluded.</small>':''));
  });
  return header+'<div class="stack">'+(d.gaps.length?panel('Partial feed','Unavailable weeks · '+d.gaps.join(', ')+' '+button('retry/trades','Retry')):'')+(list.join('')||panel('Trade ledger',d.gaps.length?'No completed trades in the retrieved weeks.':'No completed trades across the '+d.txWeeks+' checked Sleeper transaction periods.'))+'</div>';

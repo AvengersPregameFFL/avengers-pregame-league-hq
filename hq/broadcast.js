@@ -57,7 +57,7 @@ export function home(d){
  const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,'Power #'+(form.indexOf(mine)+1))}<div class="gold">Open my report</div>`,'panel accent'):'';
  const desktop=privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):'';
  return `<div class="line sectionhead" style="margin-bottom:14px"><div class="eyebrow">${icon('live')} League HQ</div>${status(d)}</div>
- <div class="grid"><div class="stack">${news?'<div class="flash">'+news+'</div>':''}
+ <div class="grid"><div class="stack">${simulator(d)}${news?'<div class="flash">'+news+'</div>':''}
  ${lead?scoreCard(d,lead):panel('Scoreboard','No confirmed pairings for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'))}
  ${games.length>1?cards(games.slice(1).map(g=>strip(d,g)).concat([link('live',`<div class="eyebrow">${icon('live')} RedZone</div><h3 style="margin:10px 0">All games &amp; lineups</h3><small>Scores, lead changes and the title race</small>`,'game')]),'screen'):''}
  <nav class="shortcut" aria-label="Coach tools">${link('coaches',icon('coaches')+' Coaches')}${link('compare','Coach vs. Coach')}${link('lab','Analytics')}</nav>
@@ -65,8 +65,10 @@ export function home(d){
  ${cards([tile('swap','swap','Schedule Swap','Trade schedules. Keep the scores.'),tile('court','court','The Courtroom','Find the lineup that would have won.'),tile('rivals','rivals','Rivalries','Every meeting, margin and grudge.'),tile('film','film','Season rewind','Replay the season, week by week.')])}</div>
  <aside class="stack">${card}${panel('',sec(d.weeks.length===14?'Final standings':'Standings',legacy('standings','Full table','text-link'))+tableRows)}
  ${panel('',sec('Power rankings',link('power','All eight','text-link'))+form.slice(0,3).map((t,i)=>rank(t.id,i+1,rec(t.all)+' all-play',t.power.toFixed(1),d.me)).join(''))}
- ${panel('League contests',row('Pick’em · W'+picks[0].week,esc(picks[0].coach)+' · '+picks[0].total)+row('Survivor',esc(d.contests.survivor_champion?.manager||'In progress'))+'<div class="actions">'+legacy('pickem','Pick’em')+legacy('survivor','Survivor')+'</div>')}
- ${desktop}${legacy('home','Open original League HQ')}</aside></div>`;
+ ${records(d)}
+ ${panel('League contests',row('Pick’em · W'+picks[0].week,esc(picks[0].coach)+' · '+picks[0].total)+details('Show all eight coaches',table(['Coach','Correct picks'],picks.map(p=>[esc(p.coach),p.total])))+row('Survivor',esc(d.contests.survivor_champion?.manager||'In progress'))+'<div class="actions">'+legacy('pickem','Pick’em')+legacy('survivor','Survivor')+'</div>')}
+ ${desktop}${legacy('home','Original HQ · Install & alerts')}
+ <div class="actions"><a class="btn" href="https://sleeper.com/leagues/${window.APSeason.leagueId}">Sleeper</a><a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a></div></aside></div>`;
 }
 export function model(d){
  const v=validate(d.weeks);
@@ -89,5 +91,21 @@ export function redzone(d,key){
  const event=d.events.length?d.events.map(e=>row(describe(e),date(e.last))).join(''):'<p class="muted">Score changes appear here while HQ is open. Checks every 45 seconds.</p>';
  const byes=d.week===15&&d.weeks.length===14?panel('Off this round',row('First-round byes',d.seeds.slice(0,3).map(name).join(' · '))+d.live.filter(g=>g.matchup_id==null&&!d.seeds.includes(g.roster_id)).map(g=>row(name(g.roster_id),'No scheduled game')).join('')):'';
  return intro('Week '+d.week,'RedZone',status(d),button('refresh','Refresh scores'))+`<div class="stack">${cards(pairs.map(g=>strip(d,g)),'screen')}${cur?scoreCard(d,cur)+cards([lineup(cur.a),lineup(cur.b)],'two'):panel('Matchups','No posted games.') }${byes}${panel('Scoring feed',event+model(d))}${legacy('league-schedule','Full game center & lineup simulator')}</div>`;
+}
+
+
+function records(d){
+ if(d.book.verifiedThroughWeek!==d.weeks.length)return legacy('records','League record book');
+ const list=[['Longest winning streak','Win streak','snapshot-record'],['Most fantasy points scored','Points for','snapshot-points'],['Highest score','Weekly high','snapshot-weekhigh']];
+ const body=list.map(([field,label,target])=>{
+  const r=d.book.rows.find(x=>x[2]===field);
+  if(!r)return '';
+  return legacy(target,`<div><span class="tiny">${label}</span><h3>${esc(r[3])}</h3><small>${esc(r[7])}</small></div><b class="metric gold">${r[6]==='games'?r[5]+' wins':Number(r[5]).toFixed(2)}</b>`,'line sep');
+ }).join('');
+ return panel('',sec('League leaders',legacy('records','Records','text-link'))+body+link('awards','Trophy room','text-link'));
+}
+function simulator(d){
+ if(d.weeks.length>=14||d.weeks.length<12)return '';
+ return `<a class="panel accent" href="${base}${privateDesk?'index':'classic'}.html?simulator=1#standings"><span class="eyebrow">Final ${14-d.weeks.length} ${d.weeks.length===13?'week':'weeks'}</span><h2>What If? Playoff Simulator</h2><p>Pick the winners and see who gets a bye.</p></a>`;
 }
 

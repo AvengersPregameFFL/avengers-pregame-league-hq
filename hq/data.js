@@ -26,6 +26,13 @@ export async function init(){
  const [snap,opt,history,rosters,contests,book,issue,archive]=files;
  const data=assemble(snap,opt,history,cfg);
  if(String(rosters.league_id)!==cfg.leagueId||+rosters.season!==cfg.year)throw Error('Roster season does not match');
+ // Recover older starters’ positions from the non-flex slots in their historical lineups.
+ const slots=['QB','RB','RB','WR','WR','TE',null,null,'K','DEF'];
+ for(const row of data.weeks)for(const g of row.slice(1)){
+   (g.team.starters||[]).forEach((p,i)=>{
+    if(p!=='0'&&slots[i]&&!rosters.players[p]?.position)rosters.players[p]={...rosters.players[p],position:slots[i]};
+   });
+ }
  const week=Number(rosters.current_nfl_week);
  Object.assign(data,{draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:[],last:rosters.generated_at_utc,events:[],online:false,
   ownerMap:Object.fromEntries(snap.rosters.map(r=>[r.owner_id,r.roster_id])),archives:[],unavailable:[]});
@@ -57,7 +64,7 @@ export async function loadDraft(d){
   pick.roster_id=pick.roster_id||d.ownerMap[pick.picked_by];
   if(!ids.includes(pick.roster_id))throw Error('Unverified draft manager');
   const meta=pick.metadata||{};
-  d.players[pick.player_id]??={name:[meta.first_name,meta.last_name].filter(Boolean).join(' ')||pick.player_id,position:meta.position};
+  if(!d.players[pick.player_id]?.name)d.players[pick.player_id]={name:[meta.first_name,meta.last_name].filter(Boolean).join(' ')||pick.player_id,position:meta.position};
  }
  d.picks=draftRows(picks,d.weeks);
 }

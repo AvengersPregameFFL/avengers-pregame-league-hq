@@ -133,3 +133,30 @@ test('All weekly and personalized Bugle editions render with verified names',asy
   assert.ok(!/undefined|NaN/.test(article.story));
  }
 });
+
+test('Replaying a draft or trade holds unrelated players fixed and rejects unknown substitutions',async()=>{
+ const {replayMove}=await import('../hq/league.js');
+ const positions=['QB','RB','RB','WR','WR','TE','RB','WR','K','DEF'];
+ const starters=positions.map((_,i)=>String(i+1));
+ const players=Object.fromEntries(starters.map((pid,i)=>[pid,{position:positions[i]}]));
+ players.alt={position:'QB'};
+ const side={id:1,w:1,against:10500,best:10000,team:{players:starters,starters,players_points:Object.fromEntries(starters.map(id=>[id,10]))}};
+ const other={id:2,w:1,team:{players:['alt'],starters:['alt'],players_points:{alt:22}}};
+ const round=[[null,side,other]];
+ const replay=replayMove(round,1,['1'],['alt'],players);
+ assert.equal(replay[0].diff,1200);
+ assert.equal(replay[0].alternate,11200);
+ assert.deepEqual(replayMove(round,1,['1'],['missing'],players),[]);
+ assert.deepEqual(replayMove(round,1,['1'],['alt'],players,1),[]);
+ assert.deepEqual(side.team.players,starters);
+});
+test('All public broadcast screens render with real saved data and no private desk',async()=>{
+ globalThis.window={APSeason:config};globalThis.document={querySelector:()=>null};globalThis.location={pathname:'/',search:''};
+ const {home,playoffs,redzone}=await import('../hq/broadcast.js');
+ const d={...data,teams:all,contests:read('league-contests'),book:read('record-book'),issue:{cards:[{title:'League story',url:'stories/index.html'}],serial:'QA'},official:[],archives:[],history,me:0,seeds,forecast:bracket(weeks,seeds),events:[],last:rosters.generated_at_utc,week:rosters.current_nfl_week,live:rosters.weekly_matchups[rosters.current_nfl_week]||[],players:rosters.players};
+ for(const screen of [home(d),playoffs(d),redzone(d)]){
+   assert.ok(!screen.includes('Commissioner desk'));
+   assert.ok(!screen.includes('NaN'));
+ }
+ assert.ok(home(d).includes('Coach vs. Coach'));
+});

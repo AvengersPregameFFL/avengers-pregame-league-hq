@@ -107,7 +107,11 @@ async function loadSection(){
  const page=route;
  if(d.busy[page])return;
  d.busy[page]=true;
- try{await (page==='draft'?loadDraft(d):loadTrades(d));delete d.problem[page]}
+ try{
+   if(page==='draft')await loadDraft(d);
+   else await Promise.all([loadTrades(d),loadDraft(d).catch(()=>{})]);
+   delete d.problem[page];
+ }
  catch{d.problem[page]=true}
  finally{delete d.busy[page];if(page===route)draw()}
 }
