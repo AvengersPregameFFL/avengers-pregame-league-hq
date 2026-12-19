@@ -160,3 +160,13 @@ test('All public broadcast screens render with real saved data and no private de
  }
  assert.ok(home(d).includes('Coach vs. Coach'));
 });
+test('Trophy details name the franchise and return to the matching coach file',async()=>{
+ globalThis.window={APSeason:config};globalThis.document={querySelector:()=>null};globalThis.location={pathname:'/',search:''};
+ const {award,awardDetail,team}=await import('../hq/ui.js');
+ for(const id of ids){
+  const t=[id,'League champion','Championship final'];
+  assert.ok(award(t).includes('award/'+id+'/League%20champion'));
+  const html=awardDetail(t,config.year);
+  assert.ok(html.includes(team(id))&&html.includes('Open '+name(id))&&html.includes('#hq/coach/'+id+'"'));
+ }
+});

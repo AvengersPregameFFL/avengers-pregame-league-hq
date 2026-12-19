@@ -1,6 +1,6 @@
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
 import {init,read,save,poll,loadDraft,loadTrades,privateDesk,base,league,cfg} from './data.js';
-import {path,esc,award,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
+import {path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
@@ -182,7 +182,7 @@ document.addEventListener('click',async ev=>{
  }
  else if(op==='award'){
   const t=trophies(d).find(t=>t[0]===+a&&t[1]===decodeURIComponent(b));
-  if(t)dialog(`<div class="stack">${crest(+a,'lg')}<h2>${t[1]} · ${d.year}</h2><h3>${team(+a)}</h3><p>${t[2]}</p>${link('coach/'+a,'Open '+name(+a)+'’s franchise','btn primary')}</div>`)
+  if(t)dialog(awardDetail(t,d.year))
  }
  else if(op==='predict'){
   const g=d.forecast.matches.find(g=>g.r===+a&&[g.x,g.y].includes(+b)&&!g.winner);

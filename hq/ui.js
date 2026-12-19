@@ -49,6 +49,7 @@ export const trophies=(d)=>[
  ...d.official.filter(g=>g.r===3&&g.w&&g.p===1).map(g=>[g.w,'League champion','Championship final'])
 ].filter(x=>ids.includes(x[0]));
 export const award=(t)=>button('award/'+t[0]+'/'+encodeURIComponent(t[1]),icon('cup')+`<strong>${t[1]}</strong><span>${name(t[0])} · ${dYear()}</span>`,'tile cup');
+export const awardDetail=(t,year)=>`<div class="stack">${crest(t[0],'lg')}<h2>${t[1]} · ${year}</h2><h3>${team(t[0])}</h3><p>${t[2]}</p>${link('coach/'+t[0],'Open '+name(t[0])+'’s franchise','btn primary')}</div>`;
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
  const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['lab','Analytics'],['news','Bugle'],['more','More']];
