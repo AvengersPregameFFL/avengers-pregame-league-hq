@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-19T14:13:27.226369+00:00",
+  "generated_at_utc": "2026-12-19T14:29:27.954637+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -2195,5 +2195,52 @@
         ]
       }
     ]
-  }
+  },
+  "winners_bracket": [
+    {
+      "l": null,
+      "m": 1,
+      "p": null,
+      "r": 1,
+      "t1": 3,
+      "t2": 5,
+      "w": null
+    },
+    {
+      "l": null,
+      "m": 2,
+      "p": null,
+      "r": 2,
+      "t1": 1,
+      "t2": null,
+      "w": null
+    },
+    {
+      "l": null,
+      "m": 3,
+      "p": null,
+      "r": 2,
+      "t1": 8,
+      "t2": 2,
+      "w": null
+    },
+    {
+      "l": null,
+      "m": 4,
+      "p": 1,
+      "r": 3,
+      "t1": null,
+      "t2": null,
+      "w": null
+    },
+    {
+      "l": null,
+      "m": 5,
+      "p": 3,
+      "r": 3,
+      "t1": null,
+      "t2": null,
+      "w": null
+    }
+  ]
 }
