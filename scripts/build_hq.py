@@ -1,6 +1,7 @@
 """Build the Pages artifact after the Bugle sync. Source index.html stays intact in Git."""
 from pathlib import Path
 import json
+import re
 from sync_bugle_home import issue
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -10,6 +11,8 @@ def patch_once(text, old, new):
     return text.replace(old,new)
 
 def classic(source):
+    # league-share.js already owns the header action. Drop its broken duplicate.
+    source=re.sub(r'<script id="league-hq-share-ios-v1">.*?</script>', '', source, count=1, flags=re.S)
     # Keep hash routes/bookmarks, game detail modals, notifications and story links intact.
     source=patch_once(source,'<body>', '''<body><a href="./index.html#home" style="display:block;text-align:center;font:700 16px system-ui;padding:14px;background:#111e33;color:#ffda61">Return to League HQ</a>''')
     source=patch_once(source,"function state(t){var s=scenarios", """function state(t){
@@ -49,10 +52,23 @@ def bye_ids(snapshot):
     top=[t for g in groups for t in g[:2]]+[min([t for g in groups for t in g[2:]],key=rank)]
     return [t['roster_id'] for t in sorted(top,key=rank)[:3]]
 
+def portraits(source):
+    anchors=('Dakota','Mike','Travis','Aaron','Allysa','Hunter','Jake','Nick')
+    result={}
+    for index,coach in enumerate(anchors,1):
+        tag=source.split('id="coach-'+coach+'" data-coach-design=',1)[1].split('</section>',1)[0]
+        src=re.search(r'<img src="([^"]+)"',tag)[1]
+        if not src.startswith(('./assets/','https://d2ol7oe51mr4n9.cloudfront.net/')):
+            raise ValueError('Review portrait URL for '+coach)
+        result[index]=src
+    if len(set(result.values()))!=8:
+        raise ValueError('Every coach needs a unique portrait')
+    return result
+
 def run():
     data=issue()
     cards=[dict(title=c['title'],sub=c['sub'],image=c['image_home'][2:],url=c['url_home'][2:]) for c in data['cards']]
-    (ROOT/'data/hq-issue.json').write_text(json.dumps(dict(cards=cards,serial=data['serial'],date=data['date'])))
+    (ROOT/'data/hq-issue.json').write_text(json.dumps(dict(portraits=portraits((ROOT/'index.html').read_text()),cards=cards,serial=data['serial'],date=data['date'])))
     original=ROOT/'index.html'
     source=classic(original.read_text())
     byes=bye_ids(json.loads((ROOT/'data/standings-daily.json').read_text()))

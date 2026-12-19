@@ -94,3 +94,42 @@ test('Draft position values and trade receipt accounting use only tracked period
  const result=gradeTrades([tx,tx,{...tx,status:'failed',transaction_id:'55'}],sample.concat(sample));
  assert.equal(result.length,1);assert.equal(result[0].sides[0].started,700);assert.equal(result[0].sides[0].undo,400);
 });
+
+test('All eight custom portrait mappings, coach links, career sections and pair comparisons',async()=>{
+ globalThis.window={APSeason:config};
+ globalThis.document={querySelector:()=>null};
+ globalThis.location={pathname:'/',search:''};
+ const {directory,coachProfile,compare,leaderboard}=await import('../hq/coaches.js');
+ const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const portraits={};
+ for(const id of ids){
+   const anchor=id===1?'Dakota':id===5?'Allysa':name(id);
+   const section=source.split('id="coach-'+anchor+'" data-coach-design=')[1].split('</section>')[0];
+   portraits[id]=section.match(/<img src="([^"]+)"/)[1];
+ }
+ assert.equal(new Set(Object.values(portraits)).size,8);
+ const state={...data,teams:all,contests:read('league-contests'),issue:{portraits},official:[],archives:[],history};
+ const list=directory(state);
+ for(const id of ids){
+   assert.ok(list.includes(portraits[id].replace(/^\.\//,'')));
+   const profile=coachProfile(state,id);
+   for(const label of ['Trophy cabinet','Scoring by week','Matchup results','Survivor','Draft history','Pick’em','Full coach file'])assert.ok(profile.includes(label));
+   for(const other of ids.filter(i=>id!==i)){
+     const html=compare(state,id,other);
+     assert.ok([id,other].every(i=>html.includes(portraits[i].replace(/^\.\//,''))));
+     assert.equal(html.split('class="duelbars"').length-1,weeks.length);
+     assert.ok(html.includes('Head-to-head history')&&html.includes('Correct Pick’em picks'));
+   }
+ }
+ for(let i=0;i<10;i++)assert.equal((leaderboard(state,i).match(/>Compare<\/a>/g)||[]).length,8);
+});
+test('All weekly and personalized Bugle editions render with verified names',async()=>{
+ globalThis.window={APSeason:config};globalThis.document={querySelector:()=>null};globalThis.location={pathname:'/',search:''};
+ const {recap}=await import('../hq/bugle.js');
+ for(let i=1;i<=weeks.length;i++)for (const id of [0,...ids]){
+  const article=recap(data,i,id);
+  assert.ok(article.story.includes('WEEK '+i));
+  if(id)assert.ok(article.story.includes(name(id)));
+  assert.ok(!/undefined|NaN/.test(article.story));
+ }
+});

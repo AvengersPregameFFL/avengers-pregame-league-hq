@@ -20,7 +20,7 @@ export async function init(){
  if(privateDesk){
    try{
      const synced=await Promise.all(keys.map((key,i)=>json(published+'data/'+key+'.json',2400).catch(err=>{if(key==='hq-issue')return files[i];throw err})));
-     if(Date.parse(synced[0].updated_at)>=Date.parse(files[0].updated_at)){assemble(...synced.slice(0,3),cfg);files=synced}
+     if(Date.parse(synced[0].updated_at)>=Date.parse(files[0].updated_at)){assemble(...synced.slice(0,3),cfg);if(!synced[6].portraits)synced[6]=files[6];files=synced}
    }catch{}
  }
  const [snap,opt,history,rosters,contests,book,issue,archive]=files;

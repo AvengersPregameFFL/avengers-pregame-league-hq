@@ -5,24 +5,10 @@ export const order=arr=>arr.slice().sort((a,b)=>b.power-a.power);
 export const grade=t=>t.eff===null?'—':t.eff>=.94?'A':t.eff>=.9?'B':t.eff>=.86?'C':t.eff>=.82?'D':'F';
 const byId=(teams,id)=>teams.find(t=>t.id===id);
 const tape=games=>'<div class="tape">'+games.map(g=>`<span class="${g.changed?'changed':''}"><small>W${g.w}</small>${g.diff>0?'W':g.diff<0?'L':'T'}</span>`).join('')+'</div>';
-export function coach(d,id){
- const t=byId(d.teams,id),great=t.series.slice().sort((a,b)=>b.score-a.score)[0],p=pickRows(d).find(x=>x.coach===name(id));
- const cups=trophies(d).filter(c=>c[0]===id);
- const opponent=t.series.slice().sort((a,b)=>a.diff-b.diff)[0];
- return `<div class="stack" style="--team:${color(id)}">
- <section class="hero" style="--a:${color(id)};--b:${color(id)};padding:26px 16px"><div class="cluster" style="justify-content:center">${crest(id,'lg')}</div><h1>${team(id)}</h1><p>${name(id)} · ${div(id)} · ${rec(t.record)} · ${t.streak}</p>
- <div class="cluster" style="justify-content:center;margin-top:15px">${button('pin/'+id,d.me===id?'My franchise ✓':'Make this my HQ','primary')}${button('graphic/coach/'+id,'Share card','soft')}</div></section>
- ${cards([heroStat('Power rank','#'+(order(d.teams).indexOf(t)+1),t.power.toFixed(1)+' rating'),heroStat('All-play',rec(t.all),pc(t.q)+' win share')])}
- ${cards([panel('Season report',row('Points for',pts(t.pf))+row('Against',pts(t.pa))+row('Lineup grade',grade(t)+' · '+(t.eff===null?'Unverified':pc(t.eff)))+row('Pick’em',p?p.total+' through W'+p.week:'—')+row('Recoverable losses',cases(d.weeks).filter(g=>g.id===id).length)+link('court/'+id,'Review lineup decisions','text-link')),
- panel('Game log',tape(t.series)+details('All results',table(['Week','Opponent','Score'],t.series.map(g=>[g.w,name(g.opp),pts(g.score)+' – '+pts(g.against)])))+link('rivals/'+id+'/'+opponent.opp,'Compare rivals','text-link'))],'two')}
- ${panel('Your Pregame Bugle',`<h3>${name(id)}’s high mark came in Week ${great.w}</h3><p>${pts(great.score)} against ${name(great.opp)}. ${great.diff>0?'That bought a '+pts(great.diff)+'-point win.':'Even that wasn’t enough for a win.'} The toughest result came in Week ${opponent.w}, ${pts(opponent.score)} to ${pts(opponent.against)} against ${name(opponent.opp)}.</p>`+link('news/'+d.weeks.length+'/'+id,'Open the franchise edition','text-link'))}
- ${sec('Trophy cabinet',legacy('coach-'+(id===1?'Dakota':id===5?'Allysa':name(id)),'Full coach file','text-link'))}
- ${cups.length?cards(cups):'<p class="muted">No confirmed season titles yet.</p>'}</div>`;
-}
 export function hub(d){
  return intro('The multiverse','League analytics','Eight franchises · '+d.weeks.length+' completed weeks',share())+`<div class="stack">
  ${cards([tile('swap','swap','The TVA · Schedule Swap','Change opponents and replay the standings.'),tile('court','court','The Courtroom','See which lineup decisions cost a win.'),tile('power','lab','Power rankings','Track all-play, momentum and schedule luck.'),tile('dynasty','cup','Dynasty Index','Compare franchise results across archived seasons.'),tile('rivals','rivals','Rivalry Central','Look up any two coaches and settle the series.'),tile('draft','draft','Draft Autopsy','Grade each pick against its position group.'),tile('trades','swap','Trade Autopsy','Check returns and replay the other side.'),tile('shame','court','Hall of Shame','Lowest scores, worst losses and missed wins.'),tile('awards','cup','Trophy room','Open each official championship record.')],'three')}
- ${sec('Franchises',legacy('coach-comparison','Compare coaches','text-link'))}
+ ${sec('Franchises',link('compare','Coach vs. Coach','text-link'))}
  ${cards(d.teams.map(t=>link('coach/'+t.id,`<div class="row">${crest(t.id,'md')}<div><h3>${name(t.id)}</h3><small>${short(t.id)} · ${rec(t.record)}</small></div></div>`,'panel')))}</div>`;
 }
 export function power(d,w){

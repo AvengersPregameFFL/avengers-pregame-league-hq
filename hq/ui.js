@@ -5,6 +5,7 @@ export const pc=p=>(100*p).toFixed(1)+'%',plus=n=>n>0?'+'+n:String(n),team=id=>c
 export const date=v=>new Date(v).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';
 export const short=id=>({1:'Juggernauts',2:'InfinityBrocklet',3:'Fantastic Four Skin',4:'Justice League',5:'Wanda WacksEmOff',6:'Venom',7:'Loki Down Bad',8:'Flash 23 Blast'})[id];
 const art={
+ coaches:'M8 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M1 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2 M16 4a4 4 0 0 1 0 7 M18 14q5 1 5 7',
  home:'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',
  live:'M3 12h4l3-8 4 16 3-8h4',
  news:'M5 5h16v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2z M6 9v10 M10 9h7 M10 13h7 M10 17h4',
@@ -50,9 +51,9 @@ export const trophies=(d)=>[
 export const award=(t)=>button('award/'+t[0]+'/'+encodeURIComponent(t[1]),icon('cup')+`<strong>${t[1]}</strong><span>${name(t[0])} · ${dYear()}</span>`,'tile cup');
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
- const items=[['home','HQ'],['live','RedZone'],['lab','Analytics'],['news','Bugle'],['more','More']];
- const section=({playoffs:'live',power:'lab',coach:'lab',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
- const nav=items.map(([key,label])=>link(key,icon(key)+label).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
+ const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['lab','Analytics'],['news','Bugle'],['more','More']];
+ const section=({playoffs:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
+ const nav=items.map(([key,label])=>link(key,icon(key)+label,'nav-'+key).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
  for(const id of ['desktop','dock'])document.getElementById(id).innerHTML=nav;
  document.querySelector('.brand').href=path('home');
 }

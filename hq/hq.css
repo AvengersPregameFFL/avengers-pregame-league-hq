@@ -220,3 +220,50 @@ label select,label input{min-width:0;width:100%;text-overflow:ellipsis}
  @keyframes fill-in{from{transform:scaleX(0)}}
  @keyframes cinema{from{transform:scale(1)}to{transform:scale(1.055)}}
 }
+.shortcut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--base);gap:3px;border-radius:12px;border:1px solid var(--edge);padding:5px}
+.shortcut a{padding:8px 4px;text-align:center;font-weight:700;line-height:1.15;color:#e4edff}
+.shortcut a.on,.shortcut a:hover{background:#283d5d;color:var(--gold)}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.photo-card{border-radius:14px;border:1px solid #324966;overflow:hidden;background:var(--base);display:flex;flex-direction:column}
+.photo-card:hover{border-color:var(--gold)}
+.face{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at center,color-mix(in srgb,var(--team) 21%,#121d33),#0b1326);aspect-ratio:1;width:100%;border-bottom:3px solid var(--team)}
+.face>img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:center top;z-index:1}
+.coach-caption{padding:13px 15px;display:flex;flex-direction:column;gap:7px;flex:1 1 auto}
+.coach-caption h2{font-weight:800;font-size:2rem;font-style:italic}
+.coach-caption>strong{line-height:1.22;overflow-wrap:anywhere}
+.coach-meta{margin-top:auto;border-top:1px solid var(--edge);padding-top:9px;color:var(--sub);font-size:.95rem}
+.coach-meta b{color:var(--gold)}
+.duel .face{aspect-ratio:1.06}
+.duel .coach-caption{text-align:center}
+.profile-hero{background:linear-gradient(106deg,var(--base) 47%,color-mix(in srgb,var(--team) 19%,#0b172b));border:1px solid var(--edge);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center}
+.profile-hero>.stack{padding:clamp(16px,3vw,42px)}
+.profile-hero .face{aspect-ratio:1.15;border:0;height:100%}
+.profile-hero .face>img{object-position:center top}
+.profile-hero h1{font-size:clamp(3rem,7vw,5.6rem);color:var(--team)}
+.comparison{display:grid;grid-template-columns:minmax(64px,1fr) minmax(95px,2fr) minmax(64px,1fr);align-items:center;gap:5px;border-bottom:1px solid var(--edge);padding:11px 0}
+.comparison b:last-child{text-align:right}
+.comparison span{text-align:center;color:var(--sub);font-size:.97rem}
+.comparison:last-of-type{margin-bottom:9px;border:0}
+.duelbars{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:8px;margin-top:12px}
+.barline{border-radius:4px;overflow:hidden;isolation:isolate;background:#243751;position:relative;text-align:right;padding:3px 7px;margin:3px 0;font-size:.92rem}
+.barline b{background:#0b1426cf;border-radius:3px;padding:1px 5px}
+.barline i{position:absolute;inset:0 auto 0 0;z-index:-1;transition:width .4s}
+@media(max-width:1115px){#desktop a{padding-inline:9px}.brand{width:145px}}
+@media(max-width:960px){#dock .nav-lab{display:none}.faces{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.duel .face{aspect-ratio:1.1}.profile-hero .face{min-height:260px}}
+@media(max-width:620px){
+ .profile-hero{grid-template-columns:minmax(0,1fr)}
+ .profile-hero .face{height:auto;min-height:0}
+ .profile-hero .stack{gap:10px}
+ .coach-caption{padding:11px;gap:7px}
+ .coach-caption h2{font-size:1.55rem}
+ .coach-caption .crest{width:28px;height:28px}
+ .coach-caption .tiny{font-size:.82rem;letter-spacing:.04em}
+ .coach-meta{font-size:.88rem}
+ .face{aspect-ratio:1}
+ .shortcut a{font-size:.93rem}
+ .duel .coach-caption h2{font-size:1.35rem}
+ .faces{gap:9px}
+ .shortcut svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.face>img{transition:transform .32s}.photo-card:hover .face>img{transform:scale(1.035)}.photo-card{animation:enter .28s ease-out}}
+.my-face{flex-shrink:0;width:78px;border-radius:10px;overflow:hidden}.my-face .crest.lg{width:66px;height:66px}.my-face .face{aspect-ratio:1}

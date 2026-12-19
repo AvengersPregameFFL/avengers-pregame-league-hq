@@ -1,4 +1,5 @@
 import {name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
+import {portrait} from './coaches.js';
 import {base,privateDesk,pickRows} from './data.js';
 import {crest,icon,esc,pc,team,color,short,date,link,legacy,button,panel,sec,intro,share,cards,row,details,table,rank,tile,heroStat,award,trophies,player,badge,div} from './ui.js';
 export function pairings(d){
@@ -53,12 +54,13 @@ export function home(d){
  const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d);
  const form=d.teams.slice().sort((a,b)=>b.power-a.power),picks=pickRows(d);
  const tableRows=d.teams.map((t,i)=>rank(t.id,i+1,d.weeks.length===14?d.seeds.includes(t.id)?'#'+(1+d.seeds.indexOf(t.id))+' · '+(d.seeds.indexOf(t.id)<3?'Round 1 bye':'Wild Card'):'Outside title bracket':div(t.id),rec(t.record),d.me)).join('');
- const card=mine?link('coach/'+d.me,`<div class="row">${crest(d.me,'md')}<div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,'Power #'+(form.indexOf(mine)+1))}<div class="gold">Open my report</div>`,'panel accent'):'';
+ const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,'Power #'+(form.indexOf(mine)+1))}<div class="gold">Open my report</div>`,'panel accent'):'';
  const desktop=privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):'';
  return `<div class="line sectionhead" style="margin-bottom:14px"><div class="eyebrow">${icon('live')} League HQ</div>${status(d)}</div>
  <div class="grid"><div class="stack">${news?'<div class="flash">'+news+'</div>':''}
  ${lead?scoreCard(d,lead):panel('Scoreboard','No confirmed pairings for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'))}
  ${games.length>1?cards(games.slice(1).map(g=>strip(d,g)).concat([link('live',`<div class="eyebrow">${icon('live')} RedZone</div><h3 style="margin:10px 0">All games &amp; lineups</h3><small>Scores, lead changes and the title race</small>`,'game')]),'screen'):''}
+ <nav class="shortcut" aria-label="Coach tools">${link('coaches',icon('coaches')+' Coaches')}${link('compare','Coach vs. Coach')}${link('lab','Analytics')}</nav>
  ${cover(d)}${sec('Inside the league',link('lab','All analytics','text-link'))}
  ${cards([tile('swap','swap','Schedule Swap','Trade schedules. Keep the scores.'),tile('court','court','The Courtroom','Find the lineup that would have won.'),tile('rivals','rivals','Rivalries','Every meeting, margin and grudge.'),tile('film','film','Season rewind','Replay the season, week by week.')])}</div>
  <aside class="stack">${card}${panel('',sec(d.weeks.length===14?'Final standings':'Standings',legacy('standings','Full table','text-link'))+tableRows)}

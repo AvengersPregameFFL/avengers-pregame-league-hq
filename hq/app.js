@@ -1,8 +1,9 @@
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
 import {init,read,save,poll,loadDraft,loadTrades,privateDesk,base,league,cfg} from './data.js';
 import {path,esc,award,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
+import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
-import {hub,coach,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
+import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
 let d,route='home',args=[],desk,timer,spoken,photo,loading=false,toastTimer,playTimer;
@@ -21,8 +22,9 @@ async function copy(text){
 async function shareLink(){
  const title=document.title,url=location.href;
  if(privateDesk){
-   const text=root.innerText.split('Original HQ')[0].trim();
-   await copy(text);return
+   const box=root.cloneNode(true);
+   box.querySelectorAll('nav,button,select,footer,.crest,.tools,details:not([open])').forEach(el=>el.remove());
+   await copy([...box.querySelectorAll('h1,h2,h3,p,.comparison,.rank,.coach-meta,.sep,.line,table,.score')].filter(e=>!e.parentElement.closest('.comparison,.rank,.sep,.line,table')).map(e=>[...e.childNodes].map(n=>n.textContent.trim()).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').slice(0,3500)||document.title);return
  }
  if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e.name==='AbortError')return}}
  await copy(url);
@@ -38,7 +40,7 @@ function more(){
  cards([
  panel('Game day',tools(link('live','RedZone','btn'),link('playoffs','Bracket','btn'),legacy('league-schedule','Game Center'),legacy('nfl','NFL'),legacy('player-watch','Player Watch'),legacy('home','Install & alerts'))),
  panel('Competitions',tools(legacy('standings','Standings'),legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),link('predictions','Pick archive','btn'))),
- panel('Franchises',tools(link('lab','All analytics','btn'),legacy('teams','Coach files'),legacy('accuracy','Efficiency'),legacy('coach-comparison','Head to head'),legacy('draft-boards','Draft board'),link('awards','Trophies','btn'))),
+ panel('Franchises',tools(link('coaches','Coaches','btn'),link('compare','Coach vs. Coach','btn'),link('lab','All analytics','btn'),legacy('teams','Original coach files'),legacy('accuracy','Efficiency'),legacy('coach-comparison','Head to head'),legacy('draft-boards','Draft board'),link('awards','Trophies','btn'))),
  panel('League history',tools(legacy('rivalries','Rivalry stories'),legacy('records','Records'),link('film','Season rewind','btn'),'<a class="btn" href="'+base+'stories/archive.html">Bugle archive</a><a class="btn" href="'+base+'commissioner-dues.html">Dues</a>'))
  ],'two')+tools('<a class="btn" href="https://sleeper.com/leagues/'+cfg.leagueId+'">Open Sleeper</a>','<a class="btn" href="https://discord.com/channels/1385692871704973473/1551370792695242763">War Room</a>',legacy('home','Original HQ'),share())+'</div>';
 }
@@ -57,7 +59,10 @@ function display(){
   case 'live':return redzone(d,a);
   case 'playoffs':return playoffs(d);
   case 'power':return power(d,week(a));
-  case 'coach':return coach(d,valid(a,d.me||1));
+  case 'coaches':return directory(d);
+  case 'coach':return coachProfile(d,valid(a,d.me||1));
+  case 'compare':return compare(d,valid(a,d.me||1),valid(b,8));
+  case 'leaders':return leaderboard(d,Number.isInteger(a)&&a>=0&&a<=9?a:0);
   case 'swap':return multiverse(d,x,z,c==='perfect'?'perfect':'normal');
   case 'court':return court(d,all(a),b?week(b):0);
   case 'rivals':return rivals(d,x,z);
@@ -150,6 +155,7 @@ document.addEventListener('change',ev=>{
   move(route+'/'+a+'/'+b+(args[2]==='perfect'?'/perfect':''));
  }else if(k==='caseweek'||k==='defendant')move('court/'+get('defendant')+'/'+get('caseweek'));
  else if(k==='period'||k==='edition')move(route+'/'+get('period')+'/'+get('edition'));
+ else if(k==='metric')move('leaders/'+n);
  else if(k==='chapter')move('film/'+n);
  else if(['pick','other','draftcoach'].includes(k))move('draft/'+get('draftcoach')+'/'+(k==='draftcoach'?0:get('pick'))+'/'+(k==='other'?n:0));
 });
