@@ -2,7 +2,7 @@
 """Synchronize League HQ headlines and social cover metadata from published Bugle."""
 from pathlib import Path
 from html import escape, unescape
-import re
+import re, json
 from urllib.parse import unquote, quote, urlsplit
 from posixpath import normpath
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +41,10 @@ def issue():
 def sync():
     d=issue()
     cards=d["cards"]
-    path=ROOT/"index.html"
+    # The modern index is rendered by hq/app.js; the original editorial markup lives in Classic HQ.
+    path=ROOT/"classic.html"
+    if not path.exists():
+        path=ROOT/"index.html"
     src=path.read_text()
     panel=[]
     rows=[]
@@ -70,5 +73,14 @@ def sync():
     replace(r'const BUGLE_SHARE_TEXT="[^"]*";',lambda m:'const BUGLE_SHARE_TEXT="Alright, fuckers. Another week, another Pregame Bugle. Issue '+d["serial"]+'. '+d["label"]+'.";')
     src=re.sub(r"url.searchParams.set\('issue','[^']*'\)",lambda m:"url.searchParams.set('issue','"+d["serial"]+"-"+max(c["number"] for c in cards)+"')",src,count=1)
     path.write_text(src)
+    # Synchronize current headline metadata without removing the established archive or portraits.
+    meta_path=ROOT/"data/hq-issue.json"
+    if meta_path.exists():
+        metadata=json.loads(meta_path.read_text())
+        metadata.update(label=d["label"], serial=d["serial"], date=d["date"], cards=[{
+            "n":int(c["number"]), "title":c["title"], "sub":c["sub"],
+            "url":c["url_home"].removeprefix("./"), "image":c["image_home"].removeprefix("./")
+        } for c in cards])
+        meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2)+"\n")
 if __name__=="__main__":
     sync()
