@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-18T22:00:34.830148+00:00",
+  "generated_at_utc": "2026-12-19T01:19:33.183717+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -653,6 +653,12 @@
       "status": "Active",
       "team": "KC"
     },
+    "9506": {
+      "name": "Sean Tucker",
+      "position": "RB",
+      "status": "Active",
+      "team": "TB"
+    },
     "9509": {
       "name": "Bijan Robinson",
       "position": "RB",
@@ -929,7 +935,7 @@
         "8146",
         "8150",
         "8228",
-        "CLE",
+        "9506",
         "KC"
       ],
       "reserve": [
@@ -938,7 +944,7 @@
       "roster_id": 5,
       "starters": [
         "1166",
-        "8228",
+        "9506",
         "13345",
         "7547",
         "7564",
@@ -1649,14 +1655,14 @@
           "8146",
           "8150",
           "8228",
-          "CLE",
+          "9506",
           "KC"
         ],
         "points": 0.0,
         "roster_id": 5,
         "starters": [
           "1166",
-          "8228",
+          "9506",
           "13345",
           "7547",
           "7564",
@@ -2021,14 +2027,14 @@
           "8146",
           "8150",
           "8228",
-          "CLE",
+          "9506",
           "KC"
         ],
         "points": 0.0,
         "roster_id": 5,
         "starters": [
           "1166",
-          "8228",
+          "9506",
           "13345",
           "7547",
           "7564",
