@@ -34,7 +34,7 @@ export async function init(){
    });
  }
  const week=Number(rosters.current_nfl_week);
- Object.assign(data,{draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:[],last:rosters.generated_at_utc,events:[],online:false,
+ Object.assign(data,{schedule:{...snap.matchups,...rosters.weekly_matchups},draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:[],last:rosters.generated_at_utc,events:[],online:false,
   ownerMap:Object.fromEntries(snap.rosters.map(r=>[r.owner_id,r.roster_id])),archives:[],unavailable:[]});
  const previous=archive.seasons.filter(year=>year<cfg.year&&Number.isInteger(year));
  await Promise.all(previous.map(async year=>{try{const hist=await json(base+'data/seasons/'+year+'/coach-history.json');if(hist.season!==year||!ids.every(i=>hist.coaches[name(i)]))throw Error();data.archives.push(hist)}catch{data.unavailable.push(year)}}));
@@ -55,6 +55,15 @@ export async function poll(data){
    data.bracketDelayed=!Array.isArray(official);
    return events;
  }catch{data.online=false;return []}
+}
+export async function loadSimSchedule(d){
+ const missing=[];
+ for(let w=Math.max(12,d.weeks.length+1);w<=14;w++){
+   const rows=d.schedule?.[w]||[];
+   const pairs=new Map();for(const g of rows)if(g.matchup_id!=null&&ids.includes(g.roster_id))pairs.set(g.matchup_id,(pairs.get(g.matchup_id)||0)+1);
+   if(pairs.size!==4||[...pairs.values()].some(n=>n!==2))missing.push(w);
+ }
+ await Promise.all(missing.map(async w=>{try{const rows=await json(league+'/matchups/'+w,7000);if(Array.isArray(rows))d.schedule[w]=rows}catch{}}));
 }
 export async function loadDraft(d){
  if(d.picks)return;

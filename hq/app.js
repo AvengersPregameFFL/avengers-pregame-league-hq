@@ -1,10 +1,11 @@
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
-import {init,read,save,poll,loadDraft,loadTrades,privateDesk,base,league,cfg} from './data.js';
+import {init,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js';
 import {path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
 import {home,redzone,playoffs,update,pairings} from './broadcast.js';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
 import {rack,bindReader,bindHomeComic,fitStrip} from './comic.js';
+import {simulatorPage,bindSimulator} from './simulator.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
 let d,route='home',args=[],desk,timer,spoken,photo,loading=false,toastTimer,playTimer;
@@ -39,7 +40,7 @@ async function makeCard(params){
 function more(){
  return intro('Avengers Pregame','League directory')+'<div class="stack">'+(privateDesk?link('desk',icon('bot')+' Private commissioner desk','btn primary'):'')+
  cards([
- panel('Game day',tools(link('live','RedZone','btn'),link('playoffs','Bracket','btn'),legacy('league-schedule','Game Center'),legacy('nfl','NFL'),legacy('player-watch','Player Watch'),legacy('home','Install & alerts'))),
+ panel('Game day',tools(link('live','RedZone','btn'),link('playoffs','Bracket','btn'),link('simulator','What If? Simulator','btn'),legacy('league-schedule','Game Center'),legacy('nfl','NFL'),legacy('player-watch','Player Watch'),legacy('home','Install & alerts'))),
  panel('Competitions',tools(legacy('standings','Standings'),legacy('pickem','Pick’em'),legacy('survivor','Survivor'),legacy('primetime','Prime time'),link('predictions','Pick archive','btn'))),
  panel('Franchises',tools(link('coaches','Coaches','btn'),link('compare','Coach vs. Coach','btn'),link('lab','All analytics','btn'),legacy('teams','Original coach files'),legacy('accuracy','Efficiency'),legacy('coach-comparison','Head to head'),legacy('draft-boards','Draft board'),link('awards','Trophies','btn'))),
  panel('League history',tools(legacy('rivalries','Rivalry stories'),legacy('records','Records'),link('film','Season rewind','btn'),'<a class="btn" href="'+path('rack')+'">Bugle covers</a><a class="btn" href="'+base+'commissioner-dues.html">Dues</a>'))
@@ -48,7 +49,7 @@ function more(){
 function parse(){
  const [prefix,key,...parts]=location.hash.slice(1).split('/');
  route=prefix==='hq'&&key?key:'home';
- args=parts.map(v=>/^\d{1,5}$/.test(v)?Number(v):v==='perfect'?'perfect':0);
+ args=route==='simulator'?[Number(parts[0])||0,parts[1]||null]:parts.map(v=>/^\d{1,5}$/.test(v)?Number(v):v==='perfect'?'perfect':0);
 }
 function display(){
  const [a,b,c]=args,week=w=>Number.isInteger(w)&&w>=1&&w<=d.weeks.length?w:d.weeks.length;
@@ -59,6 +60,7 @@ function display(){
   case 'lab':return hub(d);
   case 'live':return redzone(d,a);
   case 'playoffs':return playoffs(d);
+  case 'simulator':return simulatorPage(d,a,b);
   case 'power':return power(d,week(a));
   case 'coaches':return directory(d);
   case 'coach':return coachProfile(d,valid(a,d.me||1));
@@ -106,6 +108,7 @@ function draw(focus=false){
  }catch(e){console.error(e);root.innerHTML=panel('Section unavailable','Unable to verify the information here. '+link('home','Return to HQ','text-link'))+foot(d)}
 }
 async function loadSection(){
+ if(route==='simulator'){if(!d.busy.simulator){d.busy.simulator=true;try{await loadSimSchedule(d)}finally{delete d.busy.simulator;if(route==='simulator'&&!root.contains(document.activeElement?.closest('[data-sim-score]')||null))draw()}}return;}
  if(!['draft','trades'].includes(route))return;
  const page=route;
  if(d.busy[page])return;
@@ -154,6 +157,7 @@ async function tick(manual=false){
 }
 bindReader({state:()=>d,root,modal,body,dialog,toast,move,copy});
 bindHomeComic({state:()=>d,root,move});
+bindSimulator({state:()=>d,root,move,copy,toast,retry:()=>loadSimSchedule(d)});
 document.querySelector('.skip').addEventListener('click',ev=>{ev.preventDefault();root.focus()});
 document.addEventListener('change',ev=>{
  const el=ev.target,k=el.dataset.field,n=Number(el.value),get=key=>Number(root.querySelector('[data-field="'+key+'"]')?.value)||0;
@@ -176,6 +180,7 @@ document.addEventListener('click',async ev=>{
  const [op,...params]=command.split('/'),[a,b]=params;
  try{
  if(op==='share')await shareLink();
+ else if(op==='sharesim'){const url=location.origin+location.pathname+'#hq/simulator';try{if(navigator.share){await navigator.share({title:'What If? · Avengers Pregame',text:'Pick winners and rewrite the playoff bracket.',url});return}}catch(err){if(err.name==='AbortError')return}await copy(url);}
  else if(op==='pin'){d.me=d.me===+a?0:+a;save('mine',d.me);profile();draw();toast(d.me?'Home personalized for '+name(d.me):'Personalization removed')}
  else if(op==='graphic')await makeCard(params);
  else if(op==='sendcard')await navigator.share({files:[photo.file]});

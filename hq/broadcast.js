@@ -1,6 +1,7 @@
 import {name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
 import {portrait} from './coaches.js';
 import {homeComic} from './comic.js';
+import {simulatorBanner} from './simulator.js';
 import {base,privateDesk,pickRows} from './data.js';
 import {crest,icon,esc,pc,team,color,short,date,link,legacy,button,panel,sec,intro,share,cards,row,details,table,rank,tile,heroStat,award,trophies,player,badge,div} from './ui.js';
 export function pairings(d){
@@ -55,7 +56,7 @@ export function home(d){
  const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,'Power #'+(form.indexOf(mine)+1))}<div class="gold">Open my report</div>`,'panel accent'):'';
  const desktop=privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):'';
  return `<div class="line sectionhead" style="margin-bottom:14px"><div class="eyebrow">${icon('live')} League HQ</div>${status(d)}</div>
- <div class="grid"><div class="stack">${simulator(d)}${news?'<div class="flash">'+news+'</div>':''}
+ <div class="grid"><div class="stack">${simulatorBanner(d)}${news?'<div class="flash">'+news+'</div>':''}
  ${lead?scoreCard(d,lead):panel('Scoreboard','No confirmed pairings for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'))}
  ${cover(d)}
  ${games.length>1?cards(games.slice(1).map(g=>strip(d,g)).concat([link('live',`<div class="eyebrow">${icon('live')} RedZone</div><h3 style="margin:10px 0">All games &amp; lineups</h3><small>Scores, lead changes and the title race</small>`,'game')]),'screen'):''}
@@ -74,15 +75,15 @@ export function model(d){
  return details('How these estimates work',`<p>We compare every regular-season score for each team with every score for its opponent. Each week has equal weight. Ties split evenly. The bracket combines each possible path, with official winners locked in.</p><p>For games underway, we keep points already scored and estimate each zero-point starter from that slot’s past scores. A player who finishes on zero can skew this estimate. These are scenarios, not betting lines.</p><p>${v.n?'Walk-forward check · '+v.n+' games from Week 5 onward, each using only earlier results. Mean squared probability error (Brier score) '+v.brier.toFixed(3)+' vs 0.250 for 50/50. Lower is better. Small sample.':'Too few prior weeks to back-test.'}</p>`);
 }
 export function playoffs(d){
- if(d.weeks.length!==14)return intro('Postseason','Playoff race')+legacy('standings','Open the What If simulator');
+ if(d.weeks.length!==14)return intro('Postseason','Playoff race')+simulatorBanner(d)+link('simulator','Open the What If simulator','btn primary')+legacy('standings','Classic standings');
  const [a,b,c,x,y]=d.seeds,r=d.forecast;
  const pair=(a,b,p,w)=>`<div class="sep">${[a,b].map((id,i)=>id?link('coach/'+id,`<span class="row">${crest(id)} #${d.seeds.indexOf(id)+1} ${name(id)}</span><strong class="gold">${w?(w===id?'Won':''):p!=null?pc(i?1-p:p):''}</strong>`,'line'):'<div class="muted">Awaiting winner</div>').join('')}</div>`;
  const wild=r.matches.find(g=>g.r===1),s1=r.matches.find(g=>g.r===2&&g.x===a),s2=r.matches.find(g=>g.r===2&&g.x===b),fin=r.matches.find(g=>g.r===3);
  const match=g=>pair(g.x,g.y,g.p,g.winner);
- return intro('Road to the championship','Endgame HQ','Five franchises · Three rounds · One champion',share())+`<div class="stack">${d.bracketDelayed||(!d.online&&d.week>15)?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
+ return intro('Road to the championship','Endgame HQ','Five franchises · Three rounds · One champion',share())+`<div class="stack">${simulatorBanner(d)}${d.bracketDelayed||(!d.online&&d.week>15)?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
  ${cards([panel('W15 · Wild Card',match(wild)+'<p class="muted">Byes · '+[a,b,c].map(name).join(', ')+'</p>','accent'),panel('W16 · Semifinals',(s1?match(s1):pair(a,null))+match(s2),'accent'),panel('W17 · Final',fin?match(fin)+(fin.winner?'<h3 class="gold">'+name(fin.winner)+' wins the championship</h3>':''):pair(s1?.winner,s2?.winner) ,'accent')],'three')}
  ${panel('Championship estimates',d.seeds.slice().sort((a,b)=>r.odds[b]-r.odds[a]).map(i=>`<div class="sep"><div class="line"><span class="row">${crest(i)} ${name(i)}</span><strong class="metric">${pc(r.odds[i])}</strong></div><div class="meter"><i style="width:${r.odds[i]*100}%;background:${color(i)}"></i></div></div>`).join('')+model(d))}
- <div class="actions">${link('live','RedZone','btn primary')}${legacy('road-to-championship','What If simulator')}</div></div>`;
+ <div class="actions">${link('live','RedZone','btn primary')}${link('simulator','What If? Simulator','btn primary')}${legacy('road-to-championship','Classic bracket')}</div></div>`;
 }
 export function redzone(d,key){
  const pairs=pairings(d),cur=pairs.find(g=>g.key===Number(key))||pairs[0];
@@ -103,8 +104,3 @@ function records(d){
  }).join('');
  return panel('',sec('League leaders',legacy('records','Records','text-link'))+body+link('awards','Trophy room','text-link'));
 }
-function simulator(d){
- if(d.weeks.length>=14||d.weeks.length<12)return '';
- return `<a class="panel accent" href="${base}${privateDesk?'index':'classic'}.html?simulator=1#standings"><span class="eyebrow">Final ${14-d.weeks.length} ${d.weeks.length===13?'week':'weeks'}</span><h2>What If? Playoff Simulator</h2><p>Pick the winners and see who gets a bye.</p></a>`;
-}
-

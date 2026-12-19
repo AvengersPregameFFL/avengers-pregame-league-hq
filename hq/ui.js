@@ -53,7 +53,7 @@ export const awardDetail=(t,year)=>`<div class="stack">${crest(t[0],'lg')}<h2>${
 const dYear=()=>window.APSeason.year;
 export function navigation(route){
  const items=[['home','HQ'],['live','RedZone'],['coaches','Coaches'],['lab','Analytics'],['news','Bugle'],['more','More']];
- const section=({rack:'news',playoffs:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
+ const section=({rack:'news',playoffs:'live',simulator:'live',power:'lab',coach:'coaches',compare:'coaches',leaders:'coaches',court:'lab',swap:'lab',dynasty:'lab',rivals:'lab',draft:'lab',trades:'lab',shame:'lab',film:'news',predictions:'news',desk:'more',awards:'more'})[route]||route;
  const nav=items.map(([key,label])=>link(key,icon(key)+label,'nav-'+key).replace('<a ',key===section?'<a aria-current="page" ':'<a ')).join('');
  for(const id of ['desktop','dock'])document.getElementById(id).innerHTML=nav;
  document.querySelector('.brand').href=path('home');
