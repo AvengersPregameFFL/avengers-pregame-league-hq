@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-20T00:59:38.059069+00:00",
+  "generated_at_utc": "2026-12-20T06:23:06.125389+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -1518,7 +1518,7 @@
           "MIN",
           "SF"
         ],
-        "points": 43.8,
+        "points": 101.84,
         "roster_id": 2,
         "starters": [
           "4984",
@@ -1533,13 +1533,13 @@
           "MIN"
         ],
         "starters_points": [
-          0.0,
+          41.54,
           0.0,
           28.2,
           15.6,
           0.0,
           0.0,
-          0.0,
+          16.5,
           0.0,
           0.0,
           0.0
@@ -1564,7 +1564,7 @@
           "9753",
           "SEA"
         ],
-        "points": 15.7,
+        "points": 14.7,
         "roster_id": 3,
         "starters": [
           "9228",
@@ -1588,7 +1588,7 @@
           0.0,
           0.0,
           0.0,
-          8.0
+          7.0
         ]
       },
       {
@@ -1658,7 +1658,7 @@
           "9506",
           "KC"
         ],
-        "points": 0.0,
+        "points": 9.2,
         "roster_id": 5,
         "starters": [
           "1166",
@@ -1681,7 +1681,7 @@
           0.0,
           0.0,
           0.0,
-          0.0,
+          9.2,
           0.0
         ]
       },
@@ -1703,7 +1703,7 @@
           "9758",
           "TB"
         ],
-        "points": 33.7,
+        "points": 48.9,
         "roster_id": 6,
         "starters": [
           "9758",
@@ -1721,7 +1721,7 @@
           0.0,
           0.0,
           0.0,
-          0.0,
+          15.2,
           0.0,
           13.8,
           19.9,
@@ -1749,7 +1749,7 @@
           "8129",
           "LV"
         ],
-        "points": 0.0,
+        "points": 50.5,
         "roster_id": 7,
         "starters": [
           "4046",
@@ -1767,10 +1767,10 @@
           0.0,
           0.0,
           0.0,
+          29.3,
           0.0,
           0.0,
-          0.0,
-          0.0,
+          21.2,
           0.0,
           0.0,
           0.0
@@ -1795,7 +1795,7 @@
           "BUF",
           "DEN"
         ],
-        "points": 29.58,
+        "points": 41.08,
         "roster_id": 8,
         "starters": [
           "8183",
@@ -1812,7 +1812,7 @@
         "starters_points": [
           29.58,
           0.0,
-          0.0,
+          11.5,
           0.0,
           0.0,
           0.0,
