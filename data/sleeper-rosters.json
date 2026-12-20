@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-19T22:11:58.723814+00:00",
+  "generated_at_utc": "2026-12-20T00:59:38.059069+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -1472,7 +1472,7 @@
           "9488",
           "PIT"
         ],
-        "points": 0.0,
+        "points": 17.5,
         "roster_id": 1,
         "starters": [
           "12522",
@@ -1490,7 +1490,7 @@
           0.0,
           0.0,
           0.0,
-          0.0,
+          17.5,
           0.0,
           0.0,
           0.0,
@@ -1564,7 +1564,7 @@
           "9753",
           "SEA"
         ],
-        "points": 7.0,
+        "points": 15.7,
         "roster_id": 3,
         "starters": [
           "9228",
@@ -1581,14 +1581,14 @@
         "starters_points": [
           0.0,
           0.0,
+          7.7,
           0.0,
           0.0,
           0.0,
           0.0,
           0.0,
           0.0,
-          0.0,
-          7.0
+          8.0
         ]
       },
       {
@@ -1611,7 +1611,7 @@
           "JAX",
           "LAR"
         ],
-        "points": 11.2,
+        "points": 16.2,
         "roster_id": 4,
         "starters": [
           "6770",
@@ -1627,7 +1627,7 @@
         ],
         "starters_points": [
           0.0,
-          2.6,
+          7.6,
           0.0,
           0.0,
           0.0,
@@ -1703,7 +1703,7 @@
           "9758",
           "TB"
         ],
-        "points": 15.8,
+        "points": 33.7,
         "roster_id": 6,
         "starters": [
           "9758",
@@ -1724,7 +1724,7 @@
           0.0,
           0.0,
           13.8,
-          2.0,
+          19.9,
           0.0,
           0.0,
           0.0
