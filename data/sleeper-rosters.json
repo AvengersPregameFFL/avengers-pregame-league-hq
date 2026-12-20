@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-20T13:21:53.465159+00:00",
+  "generated_at_utc": "2026-12-20T18:25:20.475912+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -1472,7 +1472,7 @@
           "9488",
           "PIT"
         ],
-        "points": 17.5,
+        "points": 49.44,
         "roster_id": 1,
         "starters": [
           "12522",
@@ -1487,16 +1487,16 @@
           "PIT"
         ],
         "starters_points": [
-          0.0,
-          0.0,
+          15.94,
+          0.3,
           0.0,
           17.5,
           0.0,
           0.0,
           0.0,
           0.0,
-          0.0,
-          0.0
+          4.7,
+          11.0
         ]
       },
       {
@@ -1518,7 +1518,7 @@
           "MIN",
           "SF"
         ],
-        "points": 101.84,
+        "points": 102.14,
         "roster_id": 2,
         "starters": [
           "4984",
@@ -1534,7 +1534,7 @@
         ],
         "starters_points": [
           41.54,
-          0.0,
+          0.3,
           28.2,
           15.6,
           0.0,
@@ -1564,7 +1564,7 @@
           "9753",
           "SEA"
         ],
-        "points": 14.7,
+        "points": 28.28,
         "roster_id": 3,
         "starters": [
           "9228",
@@ -1579,13 +1579,13 @@
           "SEA"
         ],
         "starters_points": [
-          0.0,
-          0.0,
+          8.88,
+          4.5,
           7.7,
           0.0,
           0.0,
           0.0,
-          0.0,
+          0.2,
           0.0,
           0.0,
           7.0
@@ -1611,7 +1611,7 @@
           "JAX",
           "LAR"
         ],
-        "points": 16.2,
+        "points": 36.4,
         "roster_id": 4,
         "starters": [
           "6770",
@@ -1626,16 +1626,16 @@
           "JAX"
         ],
         "starters_points": [
-          0.0,
+          8.4,
           7.6,
           0.0,
           0.0,
-          0.0,
-          0.0,
+          2.1,
+          -0.3,
           0.0,
           8.6,
           0.0,
-          0.0
+          10.0
         ]
       },
       {
@@ -1658,7 +1658,7 @@
           "9506",
           "KC"
         ],
-        "points": 9.2,
+        "points": 28.8,
         "roster_id": 5,
         "starters": [
           "1166",
@@ -1674,13 +1674,13 @@
         ],
         "starters_points": [
           0.0,
+          0.8,
           0.0,
           0.0,
+          3.2,
           0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
+          12.6,
+          3.0,
           9.2,
           0.0
         ]
@@ -1703,7 +1703,7 @@
           "9758",
           "TB"
         ],
-        "points": 48.9,
+        "points": 63.1,
         "roster_id": 6,
         "starters": [
           "9758",
@@ -1718,7 +1718,7 @@
           "TB"
         ],
         "starters_points": [
-          0.0,
+          0.2,
           0.0,
           0.0,
           15.2,
@@ -1726,8 +1726,8 @@
           13.8,
           19.9,
           0.0,
-          0.0,
-          0.0
+          1.0,
+          13.0
         ]
       },
       {
@@ -1749,7 +1749,7 @@
           "8129",
           "LV"
         ],
-        "points": 50.5,
+        "points": 51.7,
         "roster_id": 7,
         "starters": [
           "4046",
@@ -1771,7 +1771,7 @@
           0.0,
           0.0,
           21.2,
-          0.0,
+          1.2,
           0.0,
           0.0
         ]
@@ -1795,7 +1795,7 @@
           "BUF",
           "DEN"
         ],
-        "points": 41.08,
+        "points": 58.08,
         "roster_id": 8,
         "starters": [
           "8183",
@@ -1816,8 +1816,8 @@
           0.0,
           0.0,
           0.0,
-          0.0,
-          0.0,
+          4.2,
+          12.8,
           0.0,
           0.0
         ]
