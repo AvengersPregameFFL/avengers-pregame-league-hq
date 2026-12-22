@@ -151,7 +151,7 @@ export function bracket(weeks,seeds,official=[],live=[]){
     if(result?.w===x||result?.w===y){p=Number(result.w===x);finals[r+'-'+x+'-'+y]=result.w}
     else {
       const l=live.find(g=>g.roster_id===x),m=live.find(g=>g.roster_id===y);
-      if(l&&m&&l.matchup_id!=null&&l.matchup_id===m.matchup_id&&Number.isFinite(l.points)&&Number.isFinite(m.points)){
+      if(l&&m&&((l.matchup_id!=null&&l.matchup_id===m.matchup_id)||(r===2&&result&&l.matchup_id==null&&m.matchup_id==null&&l.finished&&m.finished))&&Number.isFinite(l.points)&&Number.isFinite(m.points)){
         p=remainingChance(weeks,l,m);
       }
     }
@@ -169,7 +169,7 @@ export function remainingChance(weeks,l,m){
    const past=w[g.roster_id].team.starters_points;
    const liveSlots=g.starters_points||[];
    if(!liveSlots.length||past.length!==liveSlots.length)return w[g.roster_id].score;
-   return cents(g.points)+sum(past.map((n,i)=>liveSlots[i]===0&&g.starters?.[i]!=='0'?cents(n):0));
+   return cents(g.points)+sum(past.map((n,i)=>liveSlots[i]===0&&!g.finished?.[i]&&g.starters?.[i]!=='0'?cents(n):0));
  });
  const other=draw(m);
  return mean(draw(l).flatMap(x=>other.map(y=>(Math.sign(x-y)+1)/2)));

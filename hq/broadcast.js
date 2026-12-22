@@ -1,5 +1,6 @@
+import {semifinalHeadline} from './final-four.js';
 import {weekly} from './legacy.js';
-import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js';
+import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js?v=216';
 import {portrait} from './coaches.js';
 import {homeComic} from './comic.js?v=213';
 import {simulatorBanner} from './simulator.js';
@@ -16,12 +17,12 @@ export function pairings(d){
   const r=d.teams.map(t=>t.id);
   const [a,b]=[g,m].sort((x,y)=>r.indexOf(x.roster_id)-r.indexOf(y.roster_id));
   const p=champ?.w?Number(champ.w===a.roster_id):remainingChance(d.weeks,a,b);
-  pair.push({a,b,key:g.matchup_id,p,title,label:title?['Wild Card','Semifinal','Championship'][d.week-15]:d.week>14?(champ?.p===3?'Third place':d.week>=16&&!champ&&!d.official.some(q=>q.r===d.week-14&&q.t1&&q.t2)?'Matchup':'Consolation'):'Regular season',winner:champ?.w});
+  pair.push({a,b,key:d.week===16&&title?100+champ.m:g.matchup_id,p,title,label:title?['Wild Card','Semifinal','Championship'][d.week-15]:d.week>14?(champ?.p===3?'Third place':d.week>=16&&!champ&&!d.official.some(q=>q.r===d.week-14&&q.t1&&q.t2)?'Matchup':'Consolation'):'Regular season',winner:champ?.w});
  }
- if(d.week===16&&!pair.length&&d.live.length===8&&d.live.every(g=>g.matchup_id==null&&g.points===0)){
+ if(d.week===16&&d.live.length===8){
    for(const g of d.official.filter(g=>g.r===2&&g.t1&&g.t2)){
      const [a,b]=[g.t1,g.t2].map(id=>d.live.find(t=>t.roster_id===id));
-     if(a&&b)pair.push({a,b,key:g.m,p:remainingChance(d.weeks,a,b),title:true,label:'Semifinal · Preview'});
+     if(a&&b&&a.matchup_id==null&&b.matchup_id==null)pair.push({a,b,key:100+g.m,p:g.w?Number(g.w===g.t1):remainingChance(d.weeks,a,b),title:true,winner:g.w,label:'Semifinal'});
    }
  }
  return pair.sort((a,b)=>Number(b.title)-Number(a.title)||Number([b.a.roster_id,b.b.roster_id].includes(d.me))-Number([a.a.roster_id,a.b.roster_id].includes(d.me)));
@@ -113,28 +114,9 @@ function quickLinks(d){
  ];
  return '<nav class="action-row" aria-label="League shortcuts">'+tools.map(([route,key,title])=>link(route,icon(key)+'<span>'+title+'</span>')).join('')+'</nav>';
 }
-function semifinalHeadline(d,games){
- const card=({a,b,key,p,winner})=>{
-  const x=a.roster_id,y=b.roster_id;
-  const series=d.weeks.filter(w=>w[x].opp===y);
-  const wx=series.filter(w=>w[x].diff>0).length,wy=series.filter(w=>w[x].diff<0).length;
-  const history=series.length?(wx===wy?'Series tied ':name(wx>wy?x:y)+' leads ')+Math.max(wx,wy)+'–'+Math.min(wx,wy):'Compare coaches';
-  const started=winner||a.points||b.points||[a,b].some(g=>g.starters_points?.some(v=>v));
-  const side=(g,prob)=>{
-   const id=g.roster_id;
-   return `<div class="sf-side">${portrait(d,id,true)}<div><b>#${d.seeds.indexOf(id)+1} ${name(id)}</b><span>${short(id)}</span>
-   <strong${started?' data-score="'+id+'"':''}>${started?pts(cents(g.points)):pc(prob)}</strong></div></div>`;
-  };
-  return `<div class="sf-game" style="--left:${color(x)};--right:${color(y)}">
-   ${link('live/'+key,side(a,p)+'<em>VS</em>'+side(b,1-p),'sf-pair')}
-   <div class="sf-tools">${link('compare/'+x+'/'+y,history)}<span>${winner?name(winner)+' wins':started?'Score':'Win estimate'}</span>${link('live/'+key,'Matchup →')}</div></div>`;
- };
- return `<section class="sf-head"><div class="sf-top"><span>Week 16 · Final Four</span>${link('playoffs','Bracket →')}</div>
- <h1>The Semifinals</h1><p>Four coaches. Two tickets to the championship.</p>${games.map(card).join('')}</section>`;
-}
 export function home(d){
  const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d),winner=titleWinner(d.official);
- const semis=d.week===16?games.filter(g=>g.title).sort((g,h)=>g.key-h.key):[];
+ const semis=d.week===16?games.filter(g=>g.title).sort((g,h)=>d.seeds.indexOf(g.a.roster_id)-d.seeds.indexOf(h.a.roster_id)):[];
  const double=semis.length===2;
  const feature=winner?titleCard(d,winner):double?semifinalHeadline(d,semis):lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
  const comic=cover(d);
@@ -146,15 +128,16 @@ export function home(d){
  return `<div class="new-home">
  <div class="hq-meta"><div class="eyebrow">${d.year} ${phase}</div>${status(d)}</div>
  ${d.weeks.length>=12&&d.weeks.length<14?simulatorBanner(d):''}
+ ${double?feature:''}
  ${news&&!winner?'<div class="flash">'+news+'</div>':''}
- <div class="hq-feature"><div class="stack">${feature}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
+ <div class="hq-feature"><div class="stack">${double?'':feature}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
  ${weekly(d)}<div class="hq-below"><div class="stack">${card}${comic?standingsCard(d):records(d)}</div>
  <div class="stack">${postseason(d)}${contestCard(d)}${comic?records(d):''}</div></div>
  ${privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):''}</div>`;
 }
 export function model(d){
  const v=validate(d.weeks);
- return details('How these estimates work',`<p>We compare every regular-season score for each team with every score for its opponent. Each week has equal weight. Ties split evenly. The bracket combines each possible path, with official winners locked in.</p><p>For games underway, we keep points already scored and estimate each zero-point starter from that slot’s past scores. A player who finishes on zero can skew this estimate. These are scenarios, not betting lines.</p><p>${v.n?'Walk-forward check · '+v.n+' games from Week 5 onward, each using only earlier results. Mean squared probability error (Brier score) '+v.brier.toFixed(3)+' vs 0.250 for 50/50. Lower is better. Small sample.':'Too few prior weeks to back-test.'}</p>`);
+ return details('How these estimates work',`<p>We compare every regular-season score for each team with every score for its opponent. Each week has equal weight. Ties split evenly. The bracket combines each possible path, with official winners locked in.</p><p>For games underway, we keep points already scored and estimate zero-point starters from past scores in their slots. In Week 16 we exclude confirmed NFL finals. A player who finishes on zero can skew this estimate. These are scenarios, not betting lines.</p><p>${v.n?'Walk-forward check · '+v.n+' games from Week 5 onward, each using only earlier results. Mean squared probability error (Brier score) '+v.brier.toFixed(3)+' vs 0.250 for 50/50. Lower is better. Small sample.':'Too few prior weeks to back-test.'}</p>`);
 }
 export function playoffs(d){
  if(d.weeks.length!==14)return intro('Postseason','Playoff race')+simulatorBanner(d)+link('season','Current standings','btn primary');
@@ -172,7 +155,7 @@ export function redzone(d,key){
  const lineup=g=>panel(name(g.roster_id)+' · '+pts(cents(g.points)),table(['Starter','Points'],(g.starters||[]).map((p,i)=>[player(d,p),pts(cents(g.starters_points?.[i]??0))])));
  const event=d.events.length?d.events.map(e=>row(describe(e),date(e.last))).join(''):'<p class="muted">Score changes appear here while HQ is open. Checks every 45 seconds.</p>';
  const byes=d.week===15&&d.weeks.length===14?panel('Off this round',row('First-round byes',d.seeds.slice(0,3).map(name).join(' · '))+d.live.filter(g=>g.matchup_id==null&&!d.seeds.includes(g.roster_id)).map(g=>row(name(g.roster_id),'No scheduled game')).join('')):'';
- return intro('Week '+d.week,'RedZone',status(d),button('refresh','Refresh scores'))+`<div class="stack">${cards(pairs.map(g=>strip(d,g)),'screen')}${cur?scoreCard(d,cur)+cards([lineup(cur.a),lineup(cur.b)],'two'):panel('Matchups','No posted games.') }${byes}${panel('Scoring feed',event+model(d))}${legacy('league-schedule','Full game center & lineup simulator')}</div>`;
+ return intro('Week '+d.week,'RedZone',status(d),button('refresh','Refresh scores')+share())+`<div class="stack">${cards(pairs.map(g=>strip(d,g)),'screen')}${cur?scoreCard(d,cur)+cards([lineup(cur.a),lineup(cur.b)],'two'):panel('Matchups','No posted games.') }${byes}${panel('Scoring feed',event+model(d))}${legacy('league-schedule','Full game center & lineup simulator')}</div>`;
 }
 
 

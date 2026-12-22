@@ -1,9 +1,10 @@
+import {countdown,markFinals,refreshNFL} from './final-four.js';
 import {wrapped,lineupPage,museum} from './legacy.js';
-import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
+import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js?v=216';
 import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js?v=213';
 import {date,path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
-import {home,redzone,playoffs,update,pairings} from './broadcast.js?v=214';
+import {home,redzone,playoffs,update,pairings} from './broadcast.js?v=216';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
 import {issues,rack,bindReader,bindHomeComic,fitStrip} from './comic.js?v=213';
 import {seasonPage} from './season.js?v=213';
@@ -116,13 +117,26 @@ function profile(){
  el.querySelector('select').setAttribute('aria-label','Personalize League HQ');
  document.documentElement.style.setProperty('--team',coaches[d.me]?.[3]||'#ffda61')
 }
-function refreshModel(){d.forecast=bracket(d.weeks,d.seeds,d.official,d.live)}
+function trial(box){
+ const inputs=[...box.querySelectorAll('input')];
+ const [a,b]=inputs.map(i=>cents(i.valueAsNumber));
+ const names=inputs.map(i=>name(+i.dataset.id));
+ box.querySelector('output').textContent=inputs.some(i=>!i.value||!i.validity.valid)?'Enter two valid scores':a===b?'Tied · tiebreaker needed':names[a>b?0:1]+' by '+pts(Math.abs(a-b));
+}
+root.addEventListener('input',e=>{
+ const box=e.target.closest('.ff-trial');
+ if(!box)return;
+ d.trial??={};
+ for(const el of box.querySelectorAll('input'))d.trial[el.dataset.id]=el.value;
+ trial(box);
+});
+function refreshModel(){markFinals(d);d.forecast=bracket(d.weeks,d.seeds,d.official,d.live)}
 function draw(focus=false){
  const old=new Map([...root.querySelectorAll('[data-score]')].map(n=>[n.dataset.score,n.textContent]));
  const previously=document.activeElement?.dataset?.field;
  const expanded=focus?[]:[...root.querySelectorAll('details[open] summary')].map(el=>el.innerText);
  try{
-   root.innerHTML=display()+(d.opening?'':foot(d));navigation(route);if(route==='news')fitStrip();
+   root.innerHTML=display()+(d.opening?'':foot(d));navigation(route);root.querySelectorAll('.ff-trial').forEach(trial);if(route==='news')fitStrip();
    if(route==='news'&&root.querySelector('.ink[data-n]')){const {w,n}=root.querySelector('.ink').dataset;save('last-leaf',{w:+w,n:+n})}
    if(['compare','court','coach','awards','wrapped','lineup','swap'].includes(route)){
      const back=document.createElement('div');back.className='trail';
@@ -187,11 +201,11 @@ async function tick(manual=false){
  if(loading||document.hidden||!d||d.opening)return;
  loading=true;
  try{
-  const before=d.online,week=d.week,old=JSON.stringify([d.live,d.official]),events=await poll(d);
+  const before=d.online,week=d.week,old=JSON.stringify([d.live,d.official,d.nfl,d.nflFresh]),[events]=await Promise.all([poll(d),refreshNFL(d)]);
   refreshModel();
-  const changed=old!==JSON.stringify([d.live,d.official])||before!==d.online||week!==d.week;
-  if(changed&&['home','live','playoffs','awards','predictions','season','coach','dynasty','simulator'].includes(route)&&!modal.open&&!root.contains(document.activeElement?.closest('select,input,textarea')||null))draw();
-  else document.querySelectorAll('.status').forEach(el=>{el.classList.toggle('fresh',d.online);el.textContent=(d.online?'Sleeper':'Saved scores')+' · '+date(d.last)});
+  const changed=old!==JSON.stringify([d.live,d.official,d.nfl,d.nflFresh])||before!==d.online||week!==d.week;
+  if((changed||d.pendingDraw)&&['home','live','playoffs','awards','predictions','season','coach','dynasty','simulator'].includes(route)&&!modal.open&&!root.contains(document.activeElement?.closest('select,input,textarea')||null)){d.pendingDraw=false;draw()}
+  else {if(changed&&route==='home')d.pendingDraw=true;document.querySelectorAll('.status').forEach(el=>{el.classList.toggle('fresh',d.online);el.textContent=(d.online?'Sleeper':'Saved scores')+' · '+date(d.last)});}
   if(manual)toast(d.online?'Scores refreshed':'Sleeper unavailable. Showing saved scores.');
   else if(events.length)toast(update(d));
  }finally{loading=false}
@@ -311,4 +325,11 @@ async function boot(){
   root.innerHTML=panel('League update pending','<p>Cannot verify this snapshot. '+esc(error.message)+'</p><div class="actions">'+legacy('home','Open original HQ')+'<a class="btn" href="">Reload</a></div>');
  }
 }
+setInterval(()=>{
+ const node=root.querySelector('[data-kick]');
+ if(!node||document.hidden)return;
+ const left=Number(node.dataset.kick)-Date.now();
+ if(left>0)node.textContent=countdown(left);
+ else {draw();tick()}
+},1000);
 boot();
