@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 15,
-  "generated_at_utc": "2026-12-21T18:59:39.664446+00:00",
+  "generated_at_utc": "2026-12-22T01:28:16.452314+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -1472,7 +1472,7 @@
           "9488",
           "PIT"
         ],
-        "points": 115.06,
+        "points": 117.06,
         "roster_id": 1,
         "starters": [
           "12522",
@@ -1493,7 +1493,7 @@
           17.5,
           4.1,
           13.1,
-          0.0,
+          2.0,
           8.4,
           12.9,
           9.0
@@ -1611,7 +1611,7 @@
           "JAX",
           "LAR"
         ],
-        "points": 113.78,
+        "points": 114.78,
         "roster_id": 4,
         "starters": [
           "6770",
@@ -1632,7 +1632,7 @@
           21.4,
           17.6,
           12.5,
-          0.0,
+          1.0,
           8.6,
           11.9,
           13.0
@@ -1658,7 +1658,7 @@
           "9506",
           "KC"
         ],
-        "points": 154.48,
+        "points": 158.48,
         "roster_id": 5,
         "starters": [
           "1166",
@@ -1682,7 +1682,7 @@
           34.1,
           5.1,
           9.2,
-          0.0
+          4.0
         ]
       },
       {
@@ -1749,7 +1749,7 @@
           "8129",
           "LV"
         ],
-        "points": 90.7,
+        "points": 92.54,
         "roster_id": 7,
         "starters": [
           "4046",
@@ -1764,12 +1764,12 @@
           "LV"
         ],
         "starters_points": [
-          0.0,
+          0.24,
           0.0,
           9.6,
           29.3,
           8.7,
-          0.0,
+          1.6,
           21.2,
           13.9,
           5.0,
@@ -1795,7 +1795,7 @@
           "BUF",
           "DEN"
         ],
-        "points": 141.88,
+        "points": 141.58,
         "roster_id": 8,
         "starters": [
           "8183",
@@ -1811,7 +1811,7 @@
         ],
         "starters_points": [
           29.58,
-          0.0,
+          -0.3,
           11.5,
           10.4,
           19.4,
