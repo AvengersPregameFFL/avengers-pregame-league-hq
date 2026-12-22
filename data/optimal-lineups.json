@@ -1,6 +1,6 @@
 {
   "league_id": "1395849826633019392",
-  "generated_at": "2026-12-21T20:16:59.750033+00:00",
+  "generated_at": "2026-12-22T17:59:45.460232+00:00",
   "roster_positions": [
     "QB",
     "RB",
@@ -910,6 +910,70 @@
       "actual": 152.28,
       "optimal": 165.68,
       "efficiency": 91.91
+    },
+    {
+      "week": 15,
+      "roster_id": 1,
+      "manager": "Dk25313",
+      "actual": 130.06,
+      "optimal": 166.4,
+      "efficiency": 78.16
+    },
+    {
+      "week": 15,
+      "roster_id": 2,
+      "manager": "InfinityBrocklet",
+      "actual": 163.24,
+      "optimal": 178.14,
+      "efficiency": 91.64
+    },
+    {
+      "week": 15,
+      "roster_id": 3,
+      "manager": "TGriffy93",
+      "actual": 125.1,
+      "optimal": 143.5,
+      "efficiency": 87.18
+    },
+    {
+      "week": 15,
+      "roster_id": 4,
+      "manager": "Mexipez1999",
+      "actual": 130.18,
+      "optimal": 139.48,
+      "efficiency": 93.33
+    },
+    {
+      "week": 15,
+      "roster_id": 5,
+      "manager": "dentalhygenius",
+      "actual": 160.48,
+      "optimal": 190.34,
+      "efficiency": 84.31
+    },
+    {
+      "week": 15,
+      "roster_id": 6,
+      "manager": "hboogie1003",
+      "actual": 154.3,
+      "optimal": 172.44,
+      "efficiency": 89.48
+    },
+    {
+      "week": 15,
+      "roster_id": 7,
+      "manager": "fondlerballer",
+      "actual": 108.36,
+      "optimal": 126.96,
+      "efficiency": 85.35
+    },
+    {
+      "week": 15,
+      "roster_id": 8,
+      "manager": "noreilly1993",
+      "actual": 166.68,
+      "optimal": 172.34,
+      "efficiency": 96.72
     }
   ]
 }
