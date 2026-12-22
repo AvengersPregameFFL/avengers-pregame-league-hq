@@ -43,8 +43,8 @@ for (label,path),rect in zip(ART,panel_positions):
         canvas.paste(art, (x0+12+(692-art.width)//2, y0+9+(y1-y0-18-art.height)//2))
         d.line((725, y0+26, 725, y1-26), fill="#f4ce69", width=3)
         d.text((755, y0+56), "WILD CARD FINAL", fill="#f4ce69", font=subfont)
-        d.text((755, y0+116), "NO MORE", fill="#fff1d5", font=titlefont)
-        d.text((755, y0+172), "FOUR", fill="#fff1d5", font=titlefont)
+        d.text((755, y0+116), "ALYSSA", fill="#fff1d5", font=titlefont)
+        d.text((755, y0+172), "ADVANCES", fill="#fff1d5", font=titlefont)
         d.text((755, y0+262), "Alyssa  160.48", fill="#fff1d5", font=labelfont)
         d.text((755, y0+307), "DEF.", fill="#f4ce69", font=subfont)
         d.text((755, y0+351), "Travis  125.10", fill="#fff1d5", font=labelfont)
@@ -60,7 +60,7 @@ for (label,path),rect in zip(ART,panel_positions):
     d.text((x0+13,y1-35),label,fill="#fff1d5",font=font)
 canvas.save(DEST,"PNG",optimize=True)
 revision = ISSUE["serial"] + "-" + max(c["number"] for c in ISSUE["cards"])
-if revision == "12.22-037": revision += "-final"
+if revision == "12.22-037": revision += "-wandaful"
 versioned = ROOT / "stories" / ("bugle-share-" + revision + ".png")
 canvas.save(versioned,"PNG",optimize=True)
 (ROOT / "stories" / "bugle-share.json").write_text(json.dumps({"serial": ISSUE["serial"], "revision": revision, "cover": versioned.name}, indent=2)+"\n")
