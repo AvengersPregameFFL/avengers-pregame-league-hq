@@ -9,7 +9,7 @@ import {crest,icon,esc,pc,team,color,short,date,link,legacy,button,panel,sec,int
 export function pairings(d){
  const pair=[];
  for(const g of d.live){
-  if(g.matchup_id==null||!ids.includes(g.roster_id)||pair.some(p=>p.key===g.matchup_id))continue;
+  if(g.matchup_id==null||!ids.includes(g.roster_id)||pair.some(p=>p.a.matchup_id===g.matchup_id))continue;
   const m=d.live.find(m=>m.matchup_id===g.matchup_id&&g.roster_id!==m.roster_id);
   if(!m||![g.points,m.points].every(Number.isFinite))continue;
   const champ=d.official.find(r=>r.r===d.week-14&&[r.t1,r.t2].includes(g.roster_id)&&[r.t1,r.t2].includes(m.roster_id));
