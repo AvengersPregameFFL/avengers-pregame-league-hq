@@ -113,14 +113,35 @@ function quickLinks(d){
  ];
  return '<nav class="action-row" aria-label="League shortcuts">'+tools.map(([route,key,title])=>link(route,icon(key)+'<span>'+title+'</span>')).join('')+'</nav>';
 }
+function semifinalHeadline(d,games){
+ const card=({a,b,key,p,winner})=>{
+  const x=a.roster_id,y=b.roster_id;
+  const series=d.weeks.filter(w=>w[x].opp===y);
+  const wx=series.filter(w=>w[x].diff>0).length,wy=series.filter(w=>w[x].diff<0).length;
+  const history=series.length?(wx===wy?'Series tied ':name(wx>wy?x:y)+' leads ')+Math.max(wx,wy)+'–'+Math.min(wx,wy):'Compare coaches';
+  const started=winner||a.points||b.points||[a,b].some(g=>g.starters_points?.some(v=>v));
+  const side=(g,prob)=>{
+   const id=g.roster_id;
+   return `<div class="sf-side">${portrait(d,id,true)}<div><b>#${d.seeds.indexOf(id)+1} ${name(id)}</b><span>${short(id)}</span>
+   <strong${started?' data-score="'+id+'"':''}>${started?pts(cents(g.points)):pc(prob)}</strong></div></div>`;
+  };
+  return `<div class="sf-game" style="--left:${color(x)};--right:${color(y)}">
+   ${link('live/'+key,side(a,p)+'<em>VS</em>'+side(b,1-p),'sf-pair')}
+   <div class="sf-tools">${link('compare/'+x+'/'+y,history)}<span>${winner?name(winner)+' wins':started?'Score':'Win estimate'}</span>${link('live/'+key,'Matchup →')}</div></div>`;
+ };
+ return `<section class="sf-head"><div class="sf-top"><span>Week 16 · Final Four</span>${link('playoffs','Bracket →')}</div>
+ <h1>The Semifinals</h1><p>Four coaches. Two tickets to the championship.</p>${games.map(card).join('')}</section>`;
+}
 export function home(d){
  const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d),winner=titleWinner(d.official);
- const feature=winner?titleCard(d,winner):lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
+ const semis=d.week===16?games.filter(g=>g.title).sort((g,h)=>g.key-h.key):[];
+ const double=semis.length===2;
+ const feature=winner?titleCard(d,winner):double?semifinalHeadline(d,semis):lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
  const comic=cover(d);
  const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,rec(mine.all)+' all-play')}`,'panel accent'):'';
  const byes=d.week===15&&d.weeks.length===14&&!winner;
  const phase=winner?'Season complete':d.week===17?'Championship':d.week>=15?'Playoffs':d.weeks.length>=12?'Playoff race':'Regular season';
- const additional=(winner?[]:games.slice(1)).map(g=>strip(d,g));
+ const additional=(winner?[]:double?games.filter(g=>!g.title):games.slice(1)).map(g=>strip(d,g));
  if(byes)additional.push(link('playoffs','<span class="tiny">First-round byes</span><strong>'+d.seeds.slice(0,3).map(name).join(' · ')+'</strong>','game bye-card'));
  return `<div class="new-home">
  <div class="hq-meta"><div class="eyebrow">${d.year} ${phase}</div>${status(d)}</div>

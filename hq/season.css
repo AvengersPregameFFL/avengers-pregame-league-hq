@@ -254,3 +254,26 @@ select{appearance:none;padding-right:2.3rem;background-image:url("data:image/svg
  .sb-header .tools .btn .icon{display:none}
 }
 @media(max-width:355px){.sb-header .tools .btn{font-size:.92rem;padding-inline:6px}}
+
+/* Two equally weighted games, with both matchups visible before the tools. */
+.sf-head{min-width:0;container-type:inline-size;padding:clamp(10px,2vw,18px);border-radius:18px;border:1px solid #426991;background:radial-gradient(ellipse at top,#214575,#081931 68%);color:white}
+.sf-head .sf-top,.sf-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:800;font-size:.84rem}
+.sf-top span{text-transform:uppercase;letter-spacing:.08em;color:#ffdb73}
+.sf-head a{color:#fff;text-decoration:none}
+.sf-head a:focus-visible,.sf-head a:hover{outline:2px solid #ffdc72;outline-offset:2px}
+.sf-head h1{font:italic 1000 clamp(1.7rem,8cqi,3rem)/1.05 system-ui;text-align:center;letter-spacing:-.045em;margin:8px 0 4px;text-transform:uppercase}
+.sf-head>p{text-align:center;margin:0;color:#e3efff;font-size:clamp(.88rem,3.5cqi,1rem);line-height:1.35}
+.sf-game{margin-top:12px;border:1px solid #385477;border-radius:12px;background:linear-gradient(105deg,color-mix(in srgb,var(--left) 19%,#08162e),#08162e 50%,color-mix(in srgb,var(--right) 19%,#08162e))}
+.sf-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:10px 2%;gap:1.5%;border-radius:12px}
+.sf-pair em{color:#ffda68;font-weight:1000;font-size:.9rem}
+.sf-side{display:flex;align-items:center;gap:6%;min-width:0;overflow-wrap:anywhere}
+.sf-side:last-child{flex-direction:row-reverse;text-align:right}
+.sf-side .face{flex:0 0 34%;aspect-ratio:1;border-radius:50%;height:auto;min-height:0;border:2px solid var(--team)}
+.sf-side b,.sf-side strong,.sf-side span{display:block;line-height:1.2}
+.sf-side b{font-size:clamp(1rem,4cqi,1.4rem);color:white}
+.sf-side span{font-size:.86rem;color:#d5e5ff;margin:3px 0}
+.sf-side strong{font-size:clamp(1.08rem,4.4cqi,1.55rem);color:#ffdc77;font-variant-numeric:tabular-nums}
+.sf-tools{border-top:1px solid #ffffff28;padding:0 3%;color:#c0d2e8;font-size:clamp(.78rem,3cqi,.91rem)}
+.sf-tools a,.sf-top a{display:inline-flex;align-items:center;min-height:40px}
+.sf-tools a:last-child{color:#ffda68}
+@container(max-width:430px){.sf-side span{display:none}.sf-side .face{flex-basis:36%}.sf-tools{justify-content:space-around}}

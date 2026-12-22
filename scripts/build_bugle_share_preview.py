@@ -60,6 +60,7 @@ for (label,path),rect in zip(ART,panel_positions):
     d.text((x0+13,y1-35),label,fill="#fff1d5",font=font)
 canvas.save(DEST,"PNG",optimize=True)
 revision = ISSUE["serial"] + "-" + max(c["number"] for c in ISSUE["cards"])
+if revision == "12.22-037": revision += "-final"
 versioned = ROOT / "stories" / ("bugle-share-" + revision + ".png")
 canvas.save(versioned,"PNG",optimize=True)
 (ROOT / "stories" / "bugle-share.json").write_text(json.dumps({"serial": ISSUE["serial"], "revision": revision, "cover": versioned.name}, indent=2)+"\n")
