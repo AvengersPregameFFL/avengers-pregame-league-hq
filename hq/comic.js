@@ -5,7 +5,7 @@ import {esc,link,path,button,icon,color,select,short} from './ui.js';
 // The Bugle is editorial. Only numbered, linked articles belong in this collection.
 
 const labels={6:'From the vault',7:'Breaking news',8:'The fallout',9:'Rivalry week',10:'The main event',11:'Record breakers',12:'Thanksgiving special',13:'Playoff race',15:'Wild Card',16:'Semifinals',17:'Championship'};
-const artWide=new Set([14,15,18,20,21,23,25,28,29,30,34,36]);
+const artWide=new Set([14,15,18,20,21,23,25,28,29,30,34,36,37]);
 const coverLines={1:'Prime time!',2:'Jugs are back!',3:'Lucky Nick!',4:'She did it!',5:'Luck runs out?',6:'Prime time!',7:'Moon shot!',8:'The favorite?',9:'HQ gets smarter',11:'Missing!',12:'Benched!',13:'Free facelift!'};
 const pad=n=>String(n).padStart(3,'0');
 const num=s=>'No. '+pad(s.n);
@@ -49,7 +49,7 @@ export function resolvePage(d,w,n){
  const books=issues(d),slot=books.findIndex(b=>b.w===w);
  if(!books.length)return {books,pages:[],page:null,all:[],number:-1};
  const index=slot<0?0:slot,{pages}=books[index];
- const lead=d.year===2026&&({7:10,9:22,10:25,11:27,13:35,15:36})[w];
+ const lead=d.year===2026&&({7:10,9:22,10:25,11:27,13:35,15:37})[w];
  const page=pages.find(s=>s.n===n)||pages.find(s=>s.n===lead)||pages[0];
  const all=books.flatMap(b=>b.pages);
  return {books,index,pages,page,all,number:all.indexOf(page)};
@@ -70,6 +70,7 @@ function art(d,s,size='main'){
  <b class="${!tiny&&caption.length>8?'ink-phrase':''}">${esc(tiny?name(s.coach):caption)}</b><span>${name(s.coach)} · ${'Story '+pad(s.n)}</span></span>`;
 }
 function matchup(d,s){
+ if(s.year===2026&&s.n===37)return [5,3];
  if(s.year===2026&&s.n===36)return [3,5];
  const games=d.weeks[s.w-1];
  if(!games||!s.coach)return null;

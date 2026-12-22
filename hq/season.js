@@ -1,5 +1,5 @@
 import {name,ids,standings,rec,pts,titleWinner} from './league.js';
-import {link,esc,crest,share,sec,color,legacy,panel,select,details,tools,pc,div} from './ui.js';
+import {row,link,esc,crest,share,sec,color,legacy,panel,select,details,tools,pc,div} from './ui.js';
 import {issues} from './comic.js';
 import {base} from './data.js';
 

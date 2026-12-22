@@ -38,6 +38,17 @@ export function verifiedBracket(raw,prior=[]){
  if(prior.filter(g=>g.w).length>raw.filter(g=>g.w).length)return prior;
  return raw;
 }
+// Week rollover can precede the Sleeper bracket update. Respect any official correction.
+function playoffState(data){
+ const wild=data.official.find(g=>g.r===1);
+ const semi=data.official.find(g=>g.r===2&&g.t1===1);
+ const scores=data.schedule[15]||[];
+ data.pendingWild=false;
+ if(+cfg.year!==2026||data.week<16||wild?.t1!==3||wild.t2!==5||wild.w||!semi||semi.t2||
+   ![3,5].every(id=>scores.some(g=>g.roster_id===id&&g.matchup_id===1&&g.points===(id===3?125.1:160.48))))return;
+ data.pendingWild=true;
+ data.official=data.official.map(g=>g===wild?{...g,w:5,l:3}:g===semi?{...g,t2:5}:g);
+}
 export async function init(){
  const keys=['standings-daily','optimal-lineups','coach-history','sleeper-rosters','league-contests','record-book','hq-issue','coach-seasons'];
  const fallback={1:{league_id:cfg.leagueId,rows:[]},4:{},5:{rows:[]},6:{archive:[],portraits:{}},7:{seasons:[]}};
@@ -64,6 +75,7 @@ export async function init(){
  const confirmed=verifiedBracket(rosters.winners_bracket);
  Object.assign(data,{schedule:{...snap.matchups,...rosters.weekly_matchups},draft:snap.league.draft_id,players:rosters.players,history,contests,book,issue,archive,week,live:rosters.weekly_matchups[week]||[],official:confirmed,books:[],last:rosters.generated_at_utc,events:[],online:false,
   ownerMap:Object.fromEntries(snap.rosters.map(r=>[r.owner_id,r.roster_id])),archives:[],unavailable:[]});
+ playoffState(data);
  await loadArchive(data,archive);
  return data;
 }
@@ -85,6 +97,7 @@ async function loadArchive(data,archive){
 export async function archiveOnly(){
  const archive=await local('coach-seasons');
  const data={archives:[],unavailable:[],books:[],year:cfg.year,weeks:[],official:[],issue:{},opening:true};
+ playoffState(data);
  await loadArchive(data,archive);
  if(!data.books.length)return null;
  data.books.sort((a,b)=>b.year-a.year);
@@ -102,7 +115,7 @@ export async function poll(data){
    }
    const week=Number(state.week);
    const [live,official]=await Promise.all([json(league+'/matchups/'+week),week>=15?json(league+'/winners_bracket').catch(()=>null):[]]);
-   if(week>=15)data.official=verifiedBracket(official,data.official);
+
    if(week<data.week||!Array.isArray(live)||live.length!==8||!ids.every(id=>live.some(g=>g.roster_id===id&&Number.isFinite(g.points))))throw Error('Incomplete score feed');
    for(const g of live){
      if(g.matchup_id!=null&&live.filter(x=>x.matchup_id===g.matchup_id).length!==2)throw Error('Unpaired live score');
@@ -111,6 +124,11 @@ export async function poll(data){
    const last=new Date().toISOString();
    data.events=[...events.map(ev=>({...ev,last})),...data.week===week?data.events:[]].slice(0,25);
    Object.assign(data,{week,live,online:true,last});
+   if(week>=15&&Array.isArray(official)&&official.length){
+     const fallback=data.pendingWild?[]:data.official;
+     const next=verifiedBracket(official,fallback);
+     if(next.length){data.official=next;playoffState(data)}
+   }
    data.bracketDelayed=!Array.isArray(official);
    return events;
  }catch{data.online=false;return []}

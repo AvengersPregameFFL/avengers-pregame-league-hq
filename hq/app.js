@@ -1,12 +1,12 @@
 import {wrapped,lineupPage,museum} from './legacy.js';
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js';
-import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js';
+import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js?v=213';
 import {date,path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
-import {home,redzone,playoffs,update,pairings} from './broadcast.js';
+import {home,redzone,playoffs,update,pairings} from './broadcast.js?v=213';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
-import {issues,rack,bindReader,bindHomeComic,fitStrip} from './comic.js';
-import {seasonPage} from './season.js';
+import {issues,rack,bindReader,bindHomeComic,fitStrip} from './comic.js?v=213';
+import {seasonPage} from './season.js?v=213';
 import {simulatorPage,bindSimulator} from './simulator.js';
 import {film,news,recap,chapters,predictions,graphic} from './bugle.js';
 const root=document.querySelector('#content'),modal=document.querySelector('#modal'),body=document.querySelector('#modal-content');
