@@ -1,4 +1,4 @@
-import {semifinalHeadline} from './final-four.js';
+import {semifinalHeadline} from './final-four.js?v=218';
 import {weekly} from './legacy.js';
 import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js?v=216';
 import {portrait} from './coaches.js';

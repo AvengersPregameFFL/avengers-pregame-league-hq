@@ -324,3 +324,9 @@ select{appearance:none;padding-right:2.3rem;background-image:url("data:image/svg
 .ff .ff-side .face-1>img,.ff .ff-side .face-8>img,.ff .ff-side .face-2>img{object-position:center top}
 .ff .ff-side .face-5>img{object-position:center 16%}
 @container(min-width:658px) and (max-width:770px){.ff-games{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.ff-cup{width:34px}}
+
+.ff-margin{padding:7px 4px;background:#091c36;color:#ffe18a;text-align:center;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ff-clock .ff-refresh{min-height:44px;border:1px solid #6999ce;border-radius:12px;background:#12345d;color:#fff;padding:8px 18px;font:inherit;cursor:pointer}
+.ff-refresh:focus-visible{outline:3px solid #ffda72;outline-offset:3px}
+.ff-refresh:disabled{cursor:progress}
+.ff-label span{overflow-wrap:anywhere}

@@ -1,10 +1,10 @@
-import {countdown,markFinals,refreshNFL} from './final-four.js';
+import {countdown,markFinals,refreshNFL} from './final-four.js?v=218';
 import {wrapped,lineupPage,museum} from './legacy.js';
 import {coaches,ids,name,rec,pts,cents,standings,seed,bracket} from './league.js?v=216';
 import {init,archiveOnly,published,read,save,poll,loadDraft,loadTrades,loadSimSchedule,privateDesk,base,league,cfg} from './data.js?v=213';
 import {date,path,esc,awardDetail,icon,share,button,link,legacy,cards,details,select,panel,sec,intro,foot,trophies,navigation,row,crest,tools} from './ui.js';
 import {directory,compare,leaderboard,coachProfile} from './coaches.js';
-import {home,redzone,playoffs,update,pairings} from './broadcast.js?v=217';
+import {home,redzone,playoffs,update,pairings} from './broadcast.js?v=218';
 import {hub,multiverse,court,shame,dynasty,awards,rivals,power,draft,trades} from './lab.js';
 import {issues,rack,bindReader,bindHomeComic,fitStrip} from './comic.js?v=213';
 import {seasonPage} from './season.js?v=213';
@@ -252,7 +252,12 @@ document.addEventListener('click',async ev=>{
  else if(op==='graphic')await makeCard(params);
  else if(op==='sendcard')await navigator.share({files:[photo.file]});
  else if(op==='copynews')await copy(recap(d,+a,+b).story);
- else if(op==='refresh')await tick(true);
+ else if(op==='refresh'){
+   if(loading)return toast('Checking scores…');
+   const btn=ev.target.closest('button'),label=btn.textContent;
+   btn.disabled=true;btn.textContent='Checking…';
+   try{await tick(true)}finally{btn.disabled=false;btn.textContent=label}
+ }
  else if(op==='play'){d.playing=!d.playing;if(d.playing&&args[0]>=chapters(d).length)move('film/1');else{draw();play()}}
  else if(op==='narrate'){
   const c=chapters(d)[(args[0]||1)-1];window.speechSynthesis.cancel();spoken=true;

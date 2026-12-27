@@ -1,5 +1,5 @@
 import {name,pts,cents,rec} from './league.js';
-import {link,esc,pc,short,player,date,color} from './ui.js';
+import {button,link,esc,pc,short,player,date,color} from './ui.js';
 import {portrait} from './coaches.js';
 import {json} from './data.js';
 // ESPN Week 16 schedule fallback, Dec 22. Never infer a final from elapsed time.
@@ -70,6 +70,8 @@ export function semifinalHeadline(d,games){
   const series=d.weeks.flatMap((w,i)=>w[x].opp===y?[{w:i+1,a:w[x].score,b:w[y].score}]:[]);
   const wx=series.filter(s=>s.a>s.b).length,wy=series.filter(s=>s.b>s.a).length;
   const history=!series.length?'First meeting':(wx===wy?'Tied ':name(wx>wy?x:y)+' leads ')+Math.max(wx,wy)+'–'+Math.min(wx,wy);
+  const gap=cents(a.points)-cents(b.points);
+  const margin=gap?name(gap>0?x:y)+(winner?' won by ':' leads by ')+pts(Math.abs(gap)):winner?'Tied on points':'Tie game';
   const side=(g,prob)=>{
    const id=g.roster_id,rank=d.seeds.indexOf(id)+1,record=d.teams.find(t=>t.id===id);
    return `<div class="ff-side" style="--tone:${color(id)}">${portrait(art,id,true)}
@@ -84,8 +86,9 @@ export function semifinalHeadline(d,games){
   const action=preview&&!started?link('news/16/0/'+preview.n,'Read preview','ff-action'):link('live/'+key,started?'Game center':'View matchup','ff-action');
   const scenario=(g,id)=>`<label>${name(id)}<input inputmode="decimal" type="number" step="0.01" max="999" min="-99" data-id="${id}" value="${esc(d.trial?.[id]??pts(cents(g.points)))}"></label>`;
   const compare=series.map(s=>`<div class="ff-line"><b>${name(x)} ${pts(s.a)}</b><span>W${s.w}</span><b>${name(y)} ${pts(s.b)}</b></div>`).join('');
-  return `<section class="ff-card"><div class="ff-line ff-label"><span>Game 0${index+1}</span><span>${winner?'Final':history}</span></div>
+  return `<section class="ff-card"><div class="ff-line ff-label"><span>Game 0${index+1}</span><span>${winner?'Final':'Series · '+history}</span></div>
    ${link('live/'+key,side(a,p)+'<i>VS</i>'+side(b,1-p),'ff-pair')}
+   ${started?'<div class="ff-margin">'+margin+'</div>':''}
    <div class="ff-bar" aria-hidden="true" style="background:${color(y)}"><div style="background:${color(x)};width:${p*100}%"></div></div>
    <div class="ff-row">${action}${link('compare/'+x+'/'+y,'Compare')}</div>
    <details><summary>${name(x)} vs. ${name(y)} · Series &amp; starters</summary>
@@ -96,7 +99,7 @@ export function semifinalHeadline(d,games){
  const finalist=(g,i)=>g.winner?name(g.winner):'Game '+(i+1)+' winner';
  const odds=games.flatMap(g=>[g.a,g.b]).map(g=>g.roster_id);
  const top=pre?`<span>Kickoff · ${date(kickoff)}</span><b data-kick="${kickoff}">${countdown(kickoff-Date.now())}</b>`:
- games.every(g=>g.winner)?'Semifinals complete':d.online?'Week 16 · Scoreboard':'Week 16 · Saved scores';
+ games.every(g=>g.winner)?'Semifinals complete':button('refresh','Refresh scores','ff-refresh');
  return `<section class="ff"><div class="ff-line ff-top"><span>Week 16 · Playoffs</span>${link('playoffs','Full bracket →')}</div>
  <h1>The Final Four</h1><div class="ff-clock">${top}</div>
  <div class="ff-games">${card(games[0],0)}<div class="ff-medal">${trophy}</div>${card(games[1],1)}</div>
