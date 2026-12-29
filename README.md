@@ -1,22 +1,30 @@
-# Avengers Pregame League HQ
+<p align="center"><img src="icons/icon.svg" width="116" alt="Avengers League HQ logo"></p>
+<h1 align="center">Avengers Pregame FFL</h1>
+<p align="center"><strong>League HQ</strong><br>Scores, playoff brackets, franchise history and The Pregame Bugle</p>
 
-Installable comic-book fantasy football league web app.
+<p align="center"><a href="https://avengerspregameffl.github.io/avengers-pregame-league-hq/"><strong>Open League HQ</strong></a> · <a href="https://avengerspregameffl.github.io/avengers-pregame-league-hq/stories/"><strong>Read The Pregame Bugle</strong></a></p>
 
-## Deployment
+## Commissioner’s desk
 
-This repository is configured for **GitHub Pages** using the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`.
+| Task | Open |
+|---|---|
+| Edit the homepage | [Main page](index.html) · [Issue data](data/hq-issue.json) |
+| Publish league news | [Stories](stories/) · [Story index](stories/index.html) |
+| Update headlines and share artwork | [Headline sync](scripts/sync_bugle_home.py) · [Share preview](scripts/build_bugle_share_preview.py) |
+| Manage the installed web app | [Manifest](manifest.webmanifest) · [Offline cache](service-worker.js) · [League logo](icons/icon.svg) |
+| Check publication | [Deployment history](https://github.com/AvengersPregameFFL/avengers-pregame-league-hq/actions/workflows/deploy-pages.yml) · [Workflow](.github/workflows/deploy-pages.yml) |
+| Review work | [Issues](https://github.com/AvengersPregameFFL/avengers-pregame-league-hq/issues) · [Pull requests](https://github.com/AvengersPregameFFL/avengers-pregame-league-hq/pulls) · [Branches](https://github.com/AvengersPregameFFL/avengers-pregame-league-hq/branches) · [Changes](https://github.com/AvengersPregameFFL/avengers-pregame-league-hq/commits/main) |
 
-1. Add the existing PWA package files to the repository root: `index.html`, `manifest.webmanifest`, `service-worker.js`, and `icons/`.
-2. In **Settings → Pages**, select **GitHub Actions** as the build and deployment source.
-3. Push changes to `main`. The workflow publishes automatically.
-4. Open the GitHub Pages URL in Chrome or Safari and install to the home screen.
+## Publishing
 
-The PWA's service worker may cache app assets. For reliable updates, update the service worker cache version whenever the published app changes.
+1. Edit the source story or league data. Check dates, scores, team names and image links before merging.
+2. A push to `main` starts the Pages workflow. It also runs hourly at 20 minutes past the hour and supports manual runs.
+3. The workflow prepares the headlines and share cover before publishing. Check the latest deployment, then open the homepage and story on a phone.
 
-## Data and privacy
+When changing cached app assets, review the cache version in [service-worker.js](service-worker.js). For a stale page, compare the installed app with a fresh browser tab.
 
-This repository is currently **public**. Do not commit access tokens, credentials, private league information, or unpublished personal information. Existing league data embedded in HTML will be publicly viewable once published.
+## Branch guide
 
-## Current status
+Use `editorial/` for stories, `design/` for visual changes, `feature/` for new tools and `fix/` for corrections. Review existing `preview/` and `backup/` branches before removing anything.
 
-Deployment automation configured; the original app files must be uploaded before the website can go live. Live Google Sheets synchronization is not configured.
+**Public repository.** Website files and committed history can be read by anyone. Keep credentials, private league conversations and unpublished personal details out of this repository.
