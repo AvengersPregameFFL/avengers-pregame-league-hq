@@ -2,7 +2,7 @@ import {semifinalHeadline} from './final-four.js?v=218';
 import {weekly} from './legacy.js';
 import {titleWinner,name,ids,pts,cents,rec,seed,bracket,remainingChance,validate,scoreEvents} from './league.js?v=216';
 import {portrait} from './coaches.js';
-import {homeComic} from './comic.js?v=213';
+import {homeComic} from './comic.js?v=219';
 import {simulatorBanner} from './simulator.js';
 import {base,privateDesk,pickRows} from './data.js';
 import {crest,icon,esc,pc,team,color,short,date,link,legacy,button,panel,sec,intro,share,cards,row,details,table,rank,tile,heroStat,award,trophies,player,badge,div} from './ui.js';
@@ -114,23 +114,38 @@ function quickLinks(d){
  ];
  return '<nav class="action-row" aria-label="League shortcuts">'+tools.map(([route,key,title])=>link(route,icon(key)+'<span>'+title+'</span>')).join('')+'</nav>';
 }
+function semiDesk(d){
+ if(d.year!==2026||d.week!==17||titleWinner(d.official))return '';
+ const scores=d.schedule[16]||[];
+ const games=[[5,1,39],[2,8,38]].map(([a,b,n])=>{
+   const match=d.official.find(g=>g.r===2&&[g.t1,g.t2].includes(a)&&[g.t1,g.t2].includes(b));
+   const [x,y]=[a,b].map(id=>scores.find(t=>t.roster_id===id)?.points);
+   if(!match||!Number.isFinite(x)||!Number.isFinite(y)||x===y)return null;
+   const id=match.w||(x>y?a:b);
+   return {id,other:id===a?b:a,confirmed:!!match.w,story:link('news/16/0/'+n,name(a)+' '+x.toFixed(2)+' · '+name(b)+' '+y.toFixed(2)+' →','text-link')};
+ });
+ if(!games.every(Boolean))return '';
+ const pending=games.some(g=>!g.confirmed);
+ return panel(pending?'Projected championship':'Championship matchup','<h2>'+games.map(g=>name(g.id)).join(' vs ')+'</h2><p>Third place · '+games.map(g=>name(g.other)).join(' vs ')+'</p>'+(pending?'<p class="gold">Based on Week 16 scores. Awaiting Sleeper’s bracket.</p>':'')+'<div class="eyebrow">Semifinal recaps</div>'+games.map(g=>'<div class="sep">'+g.story+'</div>').join(''),'accent');
+}
 export function home(d){
  const games=pairings(d),lead=games[0],mine=d.teams.find(t=>t.id===d.me),news=update(d),winner=titleWinner(d.official);
  const semis=d.week===16?games.filter(g=>g.title).sort((g,h)=>d.seeds.indexOf(g.a.roster_id)-d.seeds.indexOf(h.a.roster_id)):[];
  const double=semis.length===2;
- const feature=winner?titleCard(d,winner):double?semifinalHeadline(d,semis):lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
+ const desk=semiDesk(d);
+ const feature=winner?titleCard(d,winner):double?semifinalHeadline(d,semis):desk&&!lead?.title?desk:lead?marquee(d,lead):panel('Scoreboard','No confirmed matchups for Week '+d.week+'. '+link('playoffs','Open playoffs','text-link'));
  const comic=cover(d);
  const card=mine?link('coach/'+d.me,`<div class="row"><div class="my-face">${portrait(d,d.me,true)}</div><div><span class="tiny">My franchise</span><h3>${team(d.me)}</h3></div></div>${row(rec(mine.record)+' · '+mine.streak,rec(mine.all)+' all-play')}`,'panel accent'):'';
  const byes=d.week===15&&d.weeks.length===14&&!winner;
  const phase=winner?'Season complete':d.week===17?'Championship':d.week>=15?'Playoffs':d.weeks.length>=12?'Playoff race':'Regular season';
- const additional=(winner?[]:double?games.filter(g=>!g.title):games.slice(1)).map(g=>strip(d,g));
+ const additional=(winner?[]:double?games.filter(g=>!g.title):games.slice(feature===desk?0:1)).map(g=>strip(d,g));
  if(byes)additional.push(link('playoffs','<span class="tiny">First-round byes</span><strong>'+d.seeds.slice(0,3).map(name).join(' · ')+'</strong>','game bye-card'));
  return `<div class="new-home">
  <div class="hq-meta"><div class="eyebrow">${d.year} ${phase}</div>${status(d)}</div>
  ${d.weeks.length>=12&&d.weeks.length<14?simulatorBanner(d):''}
  ${double?feature:''}
  ${news&&!winner?'<div class="flash">'+news+'</div>':''}
- <div class="hq-feature"><div class="stack">${double?'':feature}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
+ <div class="hq-feature"><div class="stack">${double?'':feature}${lead?.title&&desk?desk:""}${quickLinks(d)}${additional.length?cards(additional,'screen'):''}</div>${comic||standingsCard(d)}</div>
  ${weekly(d)}<div class="hq-below"><div class="stack">${card}${comic?standingsCard(d):records(d)}</div>
  <div class="stack">${postseason(d)}${contestCard(d)}${comic?records(d):''}</div></div>
  ${privateDesk?link('desk',icon('bot')+' Commissioner desk','btn'):''}</div>`;
@@ -145,7 +160,7 @@ export function playoffs(d){
  const pair=(a,b,p,w)=>`<div class="sep">${[a,b].map((id,i)=>id?link('coach/'+id,`<span class="row">${crest(id)} #${d.seeds.indexOf(id)+1} ${name(id)}</span><strong class="gold">${w?(w===id?'Won':''):p!=null?pc(i?1-p:p):''}</strong>`,'line'):'<div class="muted">Awaiting winner</div>').join('')}</div>`;
  const wild=r.matches.find(g=>g.r===1),s1=r.matches.find(g=>g.r===2&&g.x===a),s2=r.matches.find(g=>g.r===2&&g.x===b),fin=r.matches.find(g=>g.r===3);
  const match=g=>g?pair(g.x,g.y,g.p,g.winner):pair(null,null);
- return intro(d.year+' postseason','Playoff bracket','',share())+`<div class="stack">${!titleWinner(d.official)&&(d.bracketDelayed||(!d.online&&d.week>15&&!d.official.length))?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
+ return intro(d.year+' postseason','Playoff bracket','',share())+`<div class="stack">${semiDesk(d)}${!titleWinner(d.official)&&(d.bracketDelayed||(!d.online&&d.week>15&&!d.official.length))?'<div class="flash">Official bracket unavailable. Unconfirmed games remain open.</div>':''}
  ${cards([panel('W15 · Wild Card',match(wild)+(d.year===2026&&wild?.winner===5&&d.schedule[15]?.some(g=>g.roster_id===5&&g.points===160.48)?link('news/15/0/37','Alyssa 160.48 · Travis 125.10 →','text-link')+(d.pendingWild?'<p>Based on final scores. Sleeper bracket pending.</p>':''):'')+'<p class="muted">Byes · '+[a,b,c].map(name).join(', ')+'</p>','accent'),panel('W16 · Semifinals',(s1?match(s1):pair(a,null))+match(s2),'accent'),panel('W17 · Final',fin?match(fin)+(fin.winner?'<h3 class="gold">'+name(fin.winner)+' wins the championship</h3>':''):pair(s1?.winner,s2?.winner) ,'accent')],'three')}
  ${panel('Championship estimates',d.seeds.slice().sort((a,b)=>r.odds[b]-r.odds[a]).map(i=>`<div class="sep"><div class="line"><span class="row">${crest(i)} ${name(i)}</span><strong class="metric">${pc(r.odds[i])}</strong></div><div class="meter"><i style="width:${r.odds[i]*100}%;background:${color(i)}"></i></div></div>`).join('')+model(d))}
  <div class="actions">${link('live','RedZone','btn primary')}${link('simulator','What If? Simulator','btn')}${link('predictions','My picks','btn')}</div></div>`;
