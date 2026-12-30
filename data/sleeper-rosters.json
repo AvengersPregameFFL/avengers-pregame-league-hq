@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 17,
-  "generated_at_utc": "2026-12-30T07:55:39.832378+00:00",
+  "generated_at_utc": "2026-12-30T16:08:00.095143+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -557,6 +557,12 @@
       "status": "Active",
       "team": "NYG"
     },
+    "8134": {
+      "name": "Khalil Shakir",
+      "position": "WR",
+      "status": "Active",
+      "team": "BUF"
+    },
     "8137": {
       "name": "George Pickens",
       "position": "WR",
@@ -700,6 +706,12 @@
       "position": "DEF",
       "status": null,
       "team": "BUF"
+    },
+    "CLE": {
+      "name": "Cleveland Browns",
+      "position": "DEF",
+      "status": null,
+      "team": "CLE"
     },
     "DEN": {
       "name": "Denver Broncos",
@@ -934,20 +946,20 @@
       "owner_id": "1263695176933576704",
       "players": [
         "10859",
-        "11635",
-        "1166",
         "12492",
         "12526",
         "13269",
         "13279",
         "13345",
+        "3163",
         "7042",
         "7547",
         "7564",
+        "8134",
         "8146",
         "8150",
         "9506",
-        "HOU"
+        "CLE"
       ],
       "reserve": [],
       "roster_id": 5,
@@ -955,13 +967,13 @@
         "13269",
         "9506",
         "13345",
-        "12492",
+        "7547",
         "7564",
         "10859",
         "12526",
         "8146",
         "7042",
-        "HOU"
+        "CLE"
       ],
       "taxi": [],
       "team_name": "🔮✨Wanda WacksEmOff✨🔮"
@@ -1834,7 +1846,7 @@
     ],
     "17": [
       {
-        "matchup_id": null,
+        "matchup_id": 2,
         "players": [
           "11786",
           "12481",
@@ -1881,7 +1893,7 @@
         ]
       },
       {
-        "matchup_id": null,
+        "matchup_id": 1,
         "players": [
           "10236",
           "11604",
@@ -2020,23 +2032,23 @@
         ]
       },
       {
-        "matchup_id": null,
+        "matchup_id": 1,
         "players": [
           "10859",
-          "11635",
-          "1166",
           "12492",
           "12526",
           "13269",
           "13279",
           "13345",
+          "3163",
           "7042",
           "7547",
           "7564",
+          "8134",
           "8146",
           "8150",
           "9506",
-          "HOU"
+          "CLE"
         ],
         "points": 0.0,
         "roster_id": 5,
@@ -2044,13 +2056,13 @@
           "13269",
           "9506",
           "13345",
-          "12492",
+          "7547",
           "7564",
           "10859",
           "12526",
           "8146",
           "7042",
-          "HOU"
+          "CLE"
         ],
         "starters_points": [
           0.0,
@@ -2157,7 +2169,7 @@
         ]
       },
       {
-        "matchup_id": null,
+        "matchup_id": 2,
         "players": [
           "10226",
           "11560",
@@ -2394,20 +2406,20 @@
         "matchup_id": null,
         "players": [
           "10859",
-          "11635",
-          "1166",
           "12492",
           "12526",
           "13269",
           "13279",
           "13345",
+          "3163",
           "7042",
           "7547",
           "7564",
+          "8134",
           "8146",
           "8150",
           "9506",
-          "HOU"
+          "CLE"
         ],
         "points": 0.0,
         "roster_id": 5,
@@ -2415,13 +2427,13 @@
           "13269",
           "9506",
           "13345",
-          "12492",
+          "7547",
           "7564",
           "10859",
           "12526",
           "8146",
           "7042",
-          "HOU"
+          "CLE"
         ],
         "starters_points": [
           0.0,
@@ -2586,30 +2598,30 @@
       "w": 5
     },
     {
-      "l": null,
+      "l": 1,
       "m": 2,
       "p": null,
       "r": 2,
       "t1": 1,
       "t2": 5,
-      "w": null
+      "w": 5
     },
     {
-      "l": null,
+      "l": 8,
       "m": 3,
       "p": null,
       "r": 2,
       "t1": 8,
       "t2": 2,
-      "w": null
+      "w": 2
     },
     {
       "l": null,
       "m": 4,
       "p": 1,
       "r": 3,
-      "t1": null,
-      "t2": null,
+      "t1": 5,
+      "t2": 2,
       "w": null
     },
     {
@@ -2617,8 +2629,8 @@
       "m": 5,
       "p": 3,
       "r": 3,
-      "t1": null,
-      "t2": null,
+      "t1": 1,
+      "t2": 8,
       "w": null
     }
   ]
