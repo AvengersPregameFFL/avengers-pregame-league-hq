@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 17,
-  "generated_at_utc": "2026-12-30T22:07:05.759420+00:00",
+  "generated_at_utc": "2026-12-31T02:44:39.353136+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -813,7 +813,7 @@
       ],
       "roster_id": 1,
       "starters": [
-        "6804",
+        "3294",
         "5850",
         "12527",
         "9488",
@@ -822,7 +822,7 @@
         "7588",
         "12501",
         "11786",
-        "LAC"
+        "PIT"
       ],
       "taxi": [],
       "team_name": "Juggernauts Jumbo Package"
@@ -1868,7 +1868,7 @@
         "points": 0.0,
         "roster_id": 1,
         "starters": [
-          "6804",
+          "3294",
           "5850",
           "12527",
           "9488",
@@ -1877,7 +1877,7 @@
           "7588",
           "12501",
           "11786",
-          "LAC"
+          "PIT"
         ],
         "starters_points": [
           0.0,
@@ -2239,7 +2239,7 @@
         "points": 0.0,
         "roster_id": 1,
         "starters": [
-          "6804",
+          "3294",
           "5850",
           "12527",
           "9488",
@@ -2248,7 +2248,7 @@
           "7588",
           "12501",
           "11786",
-          "LAC"
+          "PIT"
         ],
         "starters_points": [
           0.0,
