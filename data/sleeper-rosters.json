@@ -1,6 +1,6 @@
 {
   "current_nfl_week": 17,
-  "generated_at_utc": "2026-12-31T18:48:14.515216+00:00",
+  "generated_at_utc": "2027-01-01T00:39:28.307884+00:00",
   "league_id": "1395849826633019392",
   "league_name": "Avengers Pregame FFL",
   "notes": "Current roster ownership is live at sync time. Weekly matchups retain the starters recorded by Sleeper for each requested week; historical ownership may differ.",
@@ -412,6 +412,12 @@
       "position": "RB",
       "status": "Active",
       "team": "TEN"
+    },
+    "6083": {
+      "name": "Matt Gay",
+      "position": "K",
+      "status": "Active",
+      "team": "LV"
     },
     "6650": {
       "name": "Chase McLaughlin",
@@ -833,13 +839,13 @@
       "players": [
         "10236",
         "11604",
-        "12185",
         "13298",
         "1479",
         "2216",
         "2449",
         "4034",
         "4984",
+        "6083",
         "6790",
         "7594",
         "8112",
@@ -858,8 +864,8 @@
         "11604",
         "6790",
         "2449",
-        "12185",
-        "MIN"
+        "6083",
+        "SF"
       ],
       "taxi": [],
       "team_name": ""
@@ -1897,13 +1903,13 @@
         "players": [
           "10236",
           "11604",
-          "12185",
           "13298",
           "1479",
           "2216",
           "2449",
           "4034",
           "4984",
+          "6083",
           "6790",
           "7594",
           "8112",
@@ -1922,8 +1928,8 @@
           "11604",
           "6790",
           "2449",
-          "12185",
-          "MIN"
+          "6083",
+          "SF"
         ],
         "starters_points": [
           0.0,
@@ -2268,13 +2274,13 @@
         "players": [
           "10236",
           "11604",
-          "12185",
           "13298",
           "1479",
           "2216",
           "2449",
           "4034",
           "4984",
+          "6083",
           "6790",
           "7594",
           "8112",
@@ -2293,8 +2299,8 @@
           "11604",
           "6790",
           "2449",
-          "12185",
-          "MIN"
+          "6083",
+          "SF"
         ],
         "starters_points": [
           0.0,
